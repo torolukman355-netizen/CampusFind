@@ -169,29 +169,33 @@ public class AdminPage extends JPanel {
                 "Daftar seluruh laporan — klik salah satu baris untuk melihat detail & foto",
                 sortedItems);
 
-        JTabbedPane laporanTabs = new JTabbedPane();
-        laporanTabs.setFont(Fonts.sans(12.5f, Font.BOLD));
-        laporanTabs.setBackground(Theme.CARD_BACKGROUND);
-        laporanTabs.setForeground(Theme.TEXT_PRIMARY);
-        laporanTabs.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel laporanSectionPanel = new JPanel(new BorderLayout(0, 16));
+        laporanSectionPanel.setOpaque(false);
+        laporanSectionPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        laporanTabs.addTab("Dilaporkan (" + daftarDilaporkan.size() + ")",
-                buatTabelBarang("Barang Dilaporkan",
-                        "Laporan baru yang masih menunggu verifikasi petugas — klik baris untuk detail & foto",
-                        daftarDilaporkan));
-        laporanTabs.addTab("Barang Hilang (" + daftarHilang.size() + ")",
-                buatTabelBarang("Daftar Barang Hilang",
-                        "Seluruh laporan kehilangan barang oleh mahasiswa — klik baris untuk detail & foto",
-                        daftarHilang));
-        laporanTabs.addTab("Barang Ditemukan (" + daftarDitemukan.size() + ")",
-                buatTabelBarang("Daftar Barang Ditemukan",
-                        "Seluruh laporan barang temuan di kampus — klik baris untuk detail & foto",
-                        daftarDitemukan));
-        laporanTabs.addTab("Selesai (" + daftarSelesai.size() + ")",
-                buatTabelBarang("Barang Sudah Dikembalikan",
-                        "Barang yang telah selesai diserahterimakan kepada pemiliknya",
-                        daftarSelesai));
-        laporanTabs.addTab("Distribusi Status", kartuStatus);
+        CardLayout laporanTabLayout = new CardLayout();
+        JPanel laporanTabContent = new JPanel(laporanTabLayout);
+        laporanTabContent.setOpaque(false);
+
+        laporanTabContent.add(buatTabelBarang("Barang Dilaporkan",
+                "Laporan baru yang masih menunggu verifikasi petugas — klik baris untuk detail & foto",
+                daftarDilaporkan), "DILAPORKAN");
+        laporanTabContent.add(buatTabelBarang("Daftar Barang Hilang",
+                "Seluruh laporan kehilangan barang oleh mahasiswa — klik baris untuk detail & foto",
+                daftarHilang), "HILANG");
+        laporanTabContent.add(buatTabelBarang("Daftar Barang Ditemukan",
+                "Seluruh laporan barang temuan di kampus — klik baris untuk detail & foto",
+                daftarDitemukan), "DITEMUKAN");
+        laporanTabContent.add(buatTabelBarang("Barang Sudah Dikembalikan",
+                "Barang yang telah selesai diserahterimakan kepada pemiliknya",
+                daftarSelesai), "SELESAI");
+        laporanTabContent.add(kartuStatus, "STATUS");
+
+        JPanel tabBar = buildLaporanTabBar(laporanTabLayout, laporanTabContent,
+                daftarDilaporkan.size(), daftarHilang.size(), daftarDitemukan.size(), daftarSelesai.size());
+
+        laporanSectionPanel.add(tabBar, BorderLayout.NORTH);
+        laporanSectionPanel.add(laporanTabContent, BorderLayout.CENTER);
 
         kartuHakAkses = buatKartuHakAkses(appSession);
         kartuHakAkses.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -208,7 +212,7 @@ public class AdminPage extends JPanel {
                 kartuPengguna), "PENGGUNA");
         contentCardContainer.add(wrapSection("Laporan & Status Barang",
                 "Data barang dipisahkan berdasarkan kategori Dilaporkan, Hilang, Ditemukan, dan Selesai.",
-                laporanTabs), "LAPORAN");
+                laporanSectionPanel), "LAPORAN");
         contentCardContainer.add(wrapSection("Ringkasan Klaim",
                 "Rekapitulasi status pengajuan dan verifikasi klaim mahasiswa.",
                 kartuKlaim), "KLAIM");
@@ -404,6 +408,71 @@ public class AdminPage extends JPanel {
         scroll.getVerticalScrollBar().setUnitIncrement(16);
         scroll.getViewport().setBackground(Theme.PAGE_BACKGROUND);
         return scroll;
+    }
+
+    private JPanel buildLaporanTabBar(CardLayout tabLayout,
+                                      JPanel tabContent,
+                                      int cDilaporkan,
+                                      int cHilang,
+                                      int cDitemukan,
+                                      int cSelesai) {
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        bar.setOpaque(false);
+        bar.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        final String[] activeKey = {"DILAPORKAN"};
+        Map<String, JButton> tabBtns = new LinkedHashMap<>();
+
+        String[][] tabs = {
+                {"DILAPORKAN", "Dilaporkan (" + cDilaporkan + ")"},
+                {"HILANG", "Barang Hilang (" + cHilang + ")"},
+                {"DITEMUKAN", "Barang Ditemukan (" + cDitemukan + ")"},
+                {"SELESAI", "Selesai (" + cSelesai + ")"},
+                {"STATUS", "Distribusi Status"}
+        };
+
+        for (String[] t : tabs) {
+            String key = t[0];
+            String title = t[1];
+            JButton btn = new JButton(title) {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    boolean active = key.equals(activeKey[0]);
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    if (active) {
+                        g2.setColor(Theme.BUTTON_DARK_BG);
+                        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
+                    } else {
+                        g2.setColor(getModel().isRollover() ? new Color(0xEB, 0xE5, 0xDA) : Theme.CARD_BACKGROUND);
+                        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
+                        g2.setColor(Theme.CARD_BORDER);
+                        g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
+                    }
+                    g2.dispose();
+                    setForeground(active ? Color.WHITE : Theme.TEXT_PRIMARY);
+                    super.paintComponent(g);
+                }
+            };
+            btn.setFont(Fonts.sans(13.5f, Font.BOLD));
+            btn.setFocusPainted(false);
+            btn.setBorderPainted(false);
+            btn.setContentAreaFilled(false);
+            btn.setOpaque(false);
+            btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            btn.setBorder(BorderFactory.createEmptyBorder(11, 20, 11, 20));
+            btn.addActionListener(e -> {
+                activeKey[0] = key;
+                tabLayout.show(tabContent, key);
+                for (JButton b : tabBtns.values()) {
+                    b.repaint();
+                }
+            });
+            tabBtns.put(key, btn);
+            bar.add(btn);
+        }
+
+        return bar;
     }
 
     private RoundedPanel buatTabelBarang(String judul, String keterangan, List<Item> daftarBarang) {
