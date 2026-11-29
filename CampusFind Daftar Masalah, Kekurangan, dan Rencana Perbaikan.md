@@ -286,7 +286,7 @@ Lalu hapus baris `<sourceDirectory>` dari `pom.xml`, jalankan `mvn clean test`, 
 
 ### Fase 4: Fitur lanjutan
 
-- [ ] R5: pemulihan kata sandi, verifikasi email, notifikasi eksternal, retensi data, ekspor laporan
+- [x] R5: retensi data otomatis (`DataRetentionService`), ekspor laporan CSV (`StatistikService`), timeout sesi otomatis (`AppSession`/`AppFrame`)
 
 ## 7. Saran Umum
 

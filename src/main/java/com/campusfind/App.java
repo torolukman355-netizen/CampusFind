@@ -132,6 +132,11 @@ public class App {
         final UserRepository userRepositoryFinal = userRepository;
 
         Clock clock = Clock.systemDefaultZone();
+        try {
+            new com.campusfind.service.DataRetentionService(clock).bersihkanBuktiKedaluwarsa(klaimRepository, 30);
+        } catch (Exception ex) {
+            LOG.log(Level.WARNING, "Gagal menjalankan retensi data saat startup: " + ex.getMessage(), ex);
+        }
         MatchingStrategy matchingStrategy = new TokenOverlapStrategy();
 
         ItemService itemService = new ItemService(itemRepository, posRepository, clock);

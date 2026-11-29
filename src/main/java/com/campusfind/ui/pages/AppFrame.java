@@ -74,6 +74,30 @@ public class AppFrame extends JFrame {
         // Langsung buka halaman beranda (Galeri Barang) tanpa memaksa login di awal.
         // Login akan diminta otomatis saat pengguna mencoba melapor atau mengklaim barang.
         controller.navigateToTemuan();
+        pasangPemantauSesi(appSession);
+    }
+
+    private void pasangPemantauSesi(AppSession appSession) {
+        if (appSession == null) {
+            return;
+        }
+        java.awt.Toolkit.getDefaultToolkit().addAWTEventListener(
+                event -> appSession.touch(),
+                java.awt.AWTEvent.MOUSE_EVENT_MASK | java.awt.AWTEvent.KEY_EVENT_MASK
+        );
+        javax.swing.Timer idleTimer = new javax.swing.Timer(60_000, e -> {
+            if (appSession.isPrivilegedSessionExpired()) {
+                controller.logout();
+                javax.swing.JOptionPane.showMessageDialog(
+                        this,
+                        "Sesi Anda berakhir otomatis karena tidak ada aktivitas selama 15 menit.",
+                        "Sesi Berakhir",
+                        javax.swing.JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+        });
+        idleTimer.setRepeats(true);
+        idleTimer.start();
     }
 
     public AppFrame(ItemService itemService,

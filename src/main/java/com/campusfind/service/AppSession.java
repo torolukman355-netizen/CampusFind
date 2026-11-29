@@ -15,13 +15,38 @@ import java.util.Objects;
  */
 public class AppSession {
 
+    public static final long PRIVILEGED_IDLE_TIMEOUT_MILLIS = 15 * 60 * 1000L;
+
     private User user;
+    private volatile long lastActivityMillis = System.currentTimeMillis();
 
     /**
      * Memulai sesi untuk pengguna yang sudah terautentikasi.
      */
     public void login(User user) {
         this.user = Objects.requireNonNull(user, "user tidak boleh null");
+        touch();
+    }
+
+    /**
+     * Memperbarui waktu aktivitas terakhir pengguna.
+     */
+    public void touch() {
+        this.lastActivityMillis = System.currentTimeMillis();
+    }
+
+    /**
+     * Memeriksa apakah sesi akun istimewa (Petugas/Admin) telah melewati batas waktu tidak aktif.
+     */
+    public boolean isPrivilegedSessionExpired() {
+        if (user == null) {
+            return false;
+        }
+        Role role = user.getRole();
+        if (role != Role.PETUGAS && role != Role.ADMIN) {
+            return false;
+        }
+        return (System.currentTimeMillis() - lastActivityMillis) > PRIVILEGED_IDLE_TIMEOUT_MILLIS;
     }
 
     /**
