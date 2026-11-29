@@ -269,9 +269,9 @@ Lalu hapus baris `<sourceDirectory>` dari `pom.xml`, jalankan `mvn clean test`, 
 
 ### Fase 2: Kerapian build
 
-- [ ] R1: pindah ke `src/main/java/com/campusfind/...`
-- [ ] R2: bersihkan `.gitignore`, hapus `.m2-repo`, `.DS_Store`, skrip hardcode
-- [ ] R3: `README.md`, CI, JaCoCo, Checkstyle/SpotBugs, tes memakai `@TempDir`
+- [x] R1: pindah ke `src/main/java/com/campusfind/...`
+- [x] R2: bersihkan `.gitignore`, hapus `.m2-repo`, `.DS_Store`, skrip hardcode
+- [x] R3: `README.md`, CI, JaCoCo, Checkstyle/SpotBugs, tes memakai `@TempDir`
 
 ### Fase 3: Logika dan desain
 
