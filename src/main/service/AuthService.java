@@ -348,6 +348,51 @@ public class AuthService {
         return userRepository.deleteById(targetId);
     }
 
+    /**
+     * Memperbarui profil pengguna yang sedang login (nama, email, dan kata sandi opsional).
+     */
+    public User updateProfilSendiri(String namaBaru, String emailBaru, String passwordBaruOpsional) {
+        if (!session.isLoggedIn()) {
+            throw new AksesDitolakException("Silakan masuk terlebih dahulu untuk memperbarui profil.");
+        }
+        String namaBersih = namaBaru == null ? "" : namaBaru.trim();
+        String emailBersih = emailBaru == null ? "" : emailBaru.trim();
+        if (namaBersih.isEmpty()) {
+            throw new ValidationException("Nama lengkap tidak boleh kosong.");
+        }
+        if (emailBersih.isEmpty() || !emailBersih.contains("@")) {
+            throw new ValidationException("Format email tidak valid.");
+        }
+        String passBaru = passwordBaruOpsional == null ? "" : passwordBaruOpsional;
+        if (!passBaru.isBlank() && passBaru.length() < 6) {
+            throw new ValidationException("Kata sandi baru minimal 6 karakter.");
+        }
+
+        User aktif = session.getUser();
+        if (userRepository != null) {
+            Optional<User> pemilikEmail = userRepository.findByEmail(emailBersih);
+            if (pemilikEmail.isPresent()
+                    && !pemilikEmail.get().getNomorIdentitas().equalsIgnoreCase(aktif.getNomorIdentitas())) {
+                throw new ValidationException("Email tersebut sudah digunakan oleh akun lain.");
+            }
+        }
+
+        String passwordFinal = passBaru.isBlank() ? aktif.getPasswordHash() : passBaru;
+        User pengganti = buatUser(
+                aktif.getRole(),
+                namaBersih,
+                aktif.getNomorIdentitas(),
+                emailBersih,
+                passwordFinal,
+                aktif.isAktif()
+        );
+        if (userRepository != null) {
+            userRepository.save(pengganti);
+        }
+        session.login(pengganti);
+        return pengganti;
+    }
+
     private void pastikanAksesAdmin() {
         if (session.isLoggedIn() && !session.getUser().punyaHak(HakAkses.MANAJEMEN_PENGGUNA)) {
             throw new AksesDitolakException("Hanya Administrator yang berwenang mengelola pengguna.");

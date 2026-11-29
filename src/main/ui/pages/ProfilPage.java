@@ -21,11 +21,17 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import java.awt.Frame;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.BorderLayout;
@@ -52,6 +58,7 @@ import java.util.List;
 public class ProfilPage extends ResponsivePage {
 
     private final NavigationController controller;
+    private final AppSession appSession;
     private final PageHeader header;
     private final JPanel statRow;
 
@@ -61,6 +68,7 @@ public class ProfilPage extends ResponsivePage {
                       AppSession appSession) {
         super(960);
         this.controller = controller;
+        this.appSession = appSession;
 
         User user = appSession != null ? appSession.getUser() : null;
         String nama = user != null ? user.getNama() : "Pengguna";
@@ -177,6 +185,10 @@ public class ProfilPage extends ResponsivePage {
         }
 
         if (controller != null) {
+            JButton btnEditProfil = createOutlineButton("Edit Profil");
+            btnEditProfil.addActionListener(e -> bukaDialogEditProfil());
+            actionsPanel.add(btnEditProfil);
+
             FlatButton btnNotif = new FlatButton("Notifikasi");
             btnNotif.setFont(Fonts.sans(12f, Font.BOLD));
             btnNotif.addActionListener(e -> controller.showNotifikasi());
@@ -204,6 +216,116 @@ public class ProfilPage extends ResponsivePage {
 
         card.add(detailGrid, BorderLayout.CENTER);
         return card;
+    }
+
+    private void bukaDialogEditProfil() {
+        User user = appSession != null ? appSession.getUser() : null;
+        if (user == null || controller == null || controller.getAuthService() == null) {
+            return;
+        }
+        Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
+        JDialog dialog = new JDialog(parent, "Edit Profil Saya", true);
+        dialog.setLayout(new BorderLayout());
+        dialog.setSize(430, 400);
+        dialog.setLocationRelativeTo(this);
+        dialog.setResizable(false);
+
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setBackground(Theme.PAGE_BACKGROUND);
+        content.setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
+
+        JLabel title = new JLabel("Perbarui Profil Akun");
+        title.setFont(Fonts.sans(16f, Font.BOLD));
+        title.setForeground(Theme.TEXT_PRIMARY);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        content.add(title);
+
+        JLabel sub = new JLabel("ID: " + user.getNomorIdentitas() + "  •  " + user.getLabelRole());
+        sub.setFont(Fonts.sans(11.5f, Font.PLAIN));
+        sub.setForeground(Theme.TEXT_MUTED);
+        sub.setAlignmentX(Component.LEFT_ALIGNMENT);
+        content.add(sub);
+        content.add(Box.createVerticalStrut(14));
+
+        JTextField txtNama = new JTextField(user.getNama());
+        txtNama.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtNama.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtNama.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JTextField txtEmail = new JTextField(user.getEmail());
+        txtEmail.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtEmail.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtEmail.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPasswordField txtPassBaru = new JPasswordField();
+        txtPassBaru.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtPassBaru.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtPassBaru.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPasswordField txtKonfirmasi = new JPasswordField();
+        txtKonfirmasi.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtKonfirmasi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtKonfirmasi.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        tambahFieldProfil(content, "Nama Lengkap", txtNama);
+        tambahFieldProfil(content, "Email Kampus", txtEmail);
+        tambahFieldProfil(content, "Kata Sandi Baru (opsional, min. 6 karakter)", txtPassBaru);
+        tambahFieldProfil(content, "Konfirmasi Kata Sandi Baru", txtKonfirmasi);
+
+        content.add(Box.createVerticalStrut(10));
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        btnRow.setOpaque(false);
+        btnRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JButton btnBatal = createOutlineButton("Batal");
+        btnBatal.addActionListener(e -> dialog.dispose());
+
+        FlatButton btnSimpan = new FlatButton("Simpan Perubahan");
+        btnSimpan.setFont(Fonts.sans(12f, Font.BOLD));
+        btnSimpan.addActionListener(e -> {
+            String pass1 = new String(txtPassBaru.getPassword());
+            String pass2 = new String(txtKonfirmasi.getPassword());
+            if (!pass1.isBlank() && !pass1.equals(pass2)) {
+                JOptionPane.showMessageDialog(dialog,
+                        "Konfirmasi kata sandi baru tidak cocok.",
+                        "Validasi Gagal", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            try {
+                controller.getAuthService().updateProfilSendiri(
+                        txtNama.getText().trim(),
+                        txtEmail.getText().trim(),
+                        pass1
+                );
+                dialog.dispose();
+                controller.navigateToProfil();
+                JOptionPane.showMessageDialog(this,
+                        "Profil Anda berhasil diperbarui.",
+                        "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(dialog, ex.getMessage(),
+                        "Gagal Memperbarui Profil", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        btnRow.add(btnBatal);
+        btnRow.add(btnSimpan);
+        content.add(btnRow);
+
+        dialog.add(content, BorderLayout.CENTER);
+        dialog.setVisible(true);
+    }
+
+    private void tambahFieldProfil(JPanel container, String label, Component field) {
+        JLabel lbl = new JLabel(label);
+        lbl.setFont(Fonts.sans(11.5f, Font.BOLD));
+        lbl.setForeground(Theme.TEXT_SECONDARY);
+        lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        container.add(lbl);
+        container.add(Box.createVerticalStrut(4));
+        container.add(field);
+        container.add(Box.createVerticalStrut(10));
     }
 
     private JPanel createAvatarCircle(String initials) {
