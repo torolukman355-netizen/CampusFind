@@ -79,17 +79,17 @@ public class PetugasPage extends JPanel {
 
     private static final Logger LOG = Logger.getLogger(PetugasPage.class.getName());
 
-    // Palet Warna UI Profesional
-    private static final Color COLOR_PAGE_BG = new Color(248, 250, 252);     // Slate 50
-    private static final Color COLOR_CARD_BG = Color.WHITE;
-    private static final Color COLOR_CARD_BORDER = new Color(226, 232, 240);  // Slate 200
-    private static final Color COLOR_PRIMARY = new Color(30, 41, 59);         // Slate 800
-    private static final Color COLOR_HEADER_DARK = new Color(15, 23, 42);     // Slate 900
-    private static final Color COLOR_ACCENT_BLUE = new Color(37, 99, 235);    // Blue 600
-    private static final Color COLOR_ACCENT_AMBER = new Color(217, 119, 6);   // Amber 600
-    private static final Color COLOR_ACCENT_PURPLE = new Color(124, 58, 237); // Purple 600
-    private static final Color COLOR_ACCENT_GREEN = new Color(5, 150, 105);   // Emerald 600
-    private static final Color COLOR_ACCENT_RED = new Color(220, 38, 38);     // Red 600
+    // Palet Warna UI Warm Cream & Espresso
+    private static final Color COLOR_PAGE_BG = new Color(251, 248, 242);     // Warm Cream #FBF8F2
+    private static final Color COLOR_CARD_BG = new Color(255, 253, 249);     // Soft Ivory #FFFDF9
+    private static final Color COLOR_CARD_BORDER = new Color(232, 225, 213); // Warm Border #E8E1D5
+    private static final Color COLOR_PRIMARY = new Color(42, 36, 32);        // Deep Espresso #2A2420
+    private static final Color COLOR_HEADER_DARK = new Color(42, 36, 32);    // Deep Espresso #2A2420
+    private static final Color COLOR_ACCENT_BLUE = new Color(92, 75, 60);    // Warm Umber #5C4B3C
+    private static final Color COLOR_ACCENT_AMBER = new Color(180, 83, 9);   // Warm Amber
+    private static final Color COLOR_ACCENT_PURPLE = new Color(122, 92, 68); // Roasted Chestnut
+    private static final Color COLOR_ACCENT_GREEN = new Color(22, 101, 52);  // Forest Olive Green
+    private static final Color COLOR_ACCENT_RED = new Color(179, 64, 47);    // Terracotta Red #B3402F
 
     private final ItemService itemService;
     private final KlaimService klaimService;
@@ -234,15 +234,15 @@ public class PetugasPage extends JPanel {
         progressWorker.setPreferredSize(new Dimension(80, 14));
         progressWorker.setVisible(false);
 
-        JButton btnScanMatch = createModernButton("⚡ Pindai Matching", new Color(139, 92, 246), Color.WHITE);
+        JButton btnScanMatch = createModernButton("⚡ Pindai Matching", new Color(122, 92, 68), Color.WHITE);
         btnScanMatch.setToolTipText("Jalankan algoritma pencocokan cerdas di latar belakang (SwingWorker)");
         btnScanMatch.addActionListener(e -> jalankanSmartMatchingSemua());
 
-        JButton btnCariQR = createModernButton("🔍 Lacak via QR Code", new Color(51, 65, 85), Color.WHITE);
+        JButton btnCariQR = createModernButton("🔍 Lacak via QR Code", new Color(74, 67, 60), Color.WHITE);
         btnCariQR.setToolTipText("Lacak dan verifikasi barang fisik menggunakan QR Code unik");
         btnCariQR.addActionListener(e -> dialogLacakBarangQR());
 
-        JButton btnRefresh = createModernButton("🔄 Segarkan", new Color(71, 85, 105), Color.WHITE);
+        JButton btnRefresh = createModernButton("🔄 Segarkan", new Color(110, 101, 92), Color.WHITE);
         btnRefresh.setToolTipText("Muat ulang seluruh antrean data");
         btnRefresh.addActionListener(e -> {
             refreshAllQueues();
@@ -359,9 +359,9 @@ public class PetugasPage extends JPanel {
         table.setRowHeight(38);
         table.setFont(Fonts.sans(12f, Font.PLAIN));
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setGridColor(new Color(241, 245, 249));
-        table.setSelectionBackground(new Color(238, 242, 255));
-        table.setSelectionForeground(new Color(30, 27, 75));
+        table.setGridColor(new Color(232, 225, 213));
+        table.setSelectionBackground(new Color(237, 230, 218));
+        table.setSelectionForeground(COLOR_PRIMARY);
         table.setShowVerticalLines(false);
         table.setShowHorizontalLines(true);
         table.setFillsViewportHeight(true);
@@ -369,8 +369,8 @@ public class PetugasPage extends JPanel {
         JTableHeader header = table.getTableHeader();
         header.setPreferredSize(new Dimension(0, 38));
         header.setFont(Fonts.sans(12f, Font.BOLD));
-        header.setBackground(new Color(241, 245, 249));
-        header.setForeground(new Color(51, 65, 85));
+        header.setBackground(new Color(244, 239, 230));
+        header.setForeground(COLOR_PRIMARY);
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, COLOR_CARD_BORDER));
         header.setReorderingAllowed(false);
 
@@ -428,7 +428,7 @@ public class PetugasPage extends JPanel {
 
             JPanel pillPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 5));
             pillPanel.setOpaque(true);
-            pillPanel.setBackground(isSelected ? new Color(238, 242, 255) : (row % 2 == 0 ? Color.WHITE : new Color(248, 250, 252)));
+            pillPanel.setBackground(isSelected ? new Color(237, 230, 218) : (row % 2 == 0 ? COLOR_CARD_BG : COLOR_PAGE_BG));
 
             JLabel badge = new JLabel(text, SwingConstants.CENTER) {
                 @Override
@@ -463,11 +463,11 @@ public class PetugasPage extends JPanel {
             setFont(Fonts.sans(12f, Font.PLAIN));
 
             if (!isSelected) {
-                c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(248, 250, 252));
+                c.setBackground(row % 2 == 0 ? COLOR_CARD_BG : COLOR_PAGE_BG);
                 c.setForeground(COLOR_PRIMARY);
             } else {
-                c.setBackground(new Color(238, 242, 255));
-                c.setForeground(new Color(30, 27, 75));
+                c.setBackground(new Color(237, 230, 218));
+                c.setForeground(COLOR_PRIMARY);
             }
             return c;
         }
@@ -1148,6 +1148,14 @@ public class PetugasPage extends JPanel {
         Item item = itemService.findById(id).orElse(null);
         if (item == null) return;
 
+        if (item.getStatus() != StatusItem.DIKLAIM) {
+            JOptionPane.showMessageDialog(this,
+                    "Serah terima hanya dapat dilakukan untuk barang berstatus DIKLAIM.\n" +
+                            "Setujui klaim terlebih dahulu sebelum menyerahkan barang.",
+                    "Status Belum Siap", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         if (petugasService.isTerkunci(item)) {
             JOptionPane.showMessageDialog(this, "Barang ini sudah diserahterimakan dan terkunci permanen!", "Data Terkunci", JOptionPane.WARNING_MESSAGE);
             return;
@@ -1248,7 +1256,7 @@ public class PetugasPage extends JPanel {
                     || item.getStatus() == StatusItem.DIKLAIM
                     || item.getStatus() == StatusItem.DIKEMBALIKAN
                     || item.getStatus() == StatusItem.DISERAHKAN) {
-                boolean siapSerah = item.getStatus() == StatusItem.DALAM_PROSES_KLAIM || item.getStatus() == StatusItem.DIKLAIM;
+                boolean siapSerah = item.getStatus() == StatusItem.DIKLAIM;
                 modelSerahTerima.addRow(new Object[]{
                         item.getId(),
                         item.getNama(),

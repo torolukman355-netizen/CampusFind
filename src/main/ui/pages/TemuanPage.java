@@ -137,11 +137,11 @@ public class TemuanPage extends ResponsivePage {
 
         JLabel titleLabel = new JLabel("Galeri Barang");
         titleLabel.setFont(Fonts.sans(26f, Font.BOLD));
-        titleLabel.setForeground(new Color(0x0F, 0x17, 0x2A));
+        titleLabel.setForeground(Theme.TEXT_PRIMARY);
 
         JLabel subLabel = new JLabel("Telusuri barang hilang dan temuan di kampus.");
         subLabel.setFont(Fonts.sans(14f, Font.PLAIN));
-        subLabel.setForeground(new Color(0x64, 0x74, 0x8B));
+        subLabel.setForeground(Theme.TEXT_MUTED);
 
         left.add(titleLabel);
         left.add(Box.createVerticalStrut(4));
@@ -156,10 +156,10 @@ public class TemuanPage extends ResponsivePage {
         searchField.setPreferredSize(new Dimension(340, 42));
         searchField.setFont(Fonts.sans(13.5f, Font.PLAIN));
         searchField.setBorder(BorderFactory.createCompoundBorder(
-                new com.campusfind.ui.components.RoundedBorder(new Color(0xCB, 0xD5, 0xE1), 20, 1.0f),
+                new com.campusfind.ui.components.RoundedBorder(Theme.INPUT_BORDER, 20, 1.0f),
                 BorderFactory.createEmptyBorder(0, 16, 0, 16)
         ));
-        searchField.setBackground(Color.WHITE);
+        searchField.setBackground(Theme.INPUT_BACKGROUND);
         searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyReleased(KeyEvent e) {
@@ -203,9 +203,9 @@ public class TemuanPage extends ResponsivePage {
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
                 boolean isSelected = key.equals(selectedCategory);
-                Color bg = isSelected ? new Color(0x1E, 0x1B, 0x4B) : Color.WHITE;
-                Color fg = isSelected ? Color.WHITE : new Color(0x33, 0x41, 0x55);
-                Color border = isSelected ? new Color(0x1E, 0x1B, 0x4B) : new Color(0xE2, 0xE8, 0xF0);
+                Color bg = isSelected ? Theme.BUTTON_DARK_BG : Theme.INPUT_BACKGROUND;
+                Color fg = isSelected ? Color.WHITE : Theme.TEXT_PRIMARY;
+                Color border = isSelected ? Theme.BUTTON_DARK_BG : Theme.CARD_BORDER;
 
                 g2.setColor(bg);
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
@@ -254,7 +254,7 @@ public class TemuanPage extends ResponsivePage {
 
         // Segmented Control Pill (Semua, Hilang, Temuan)
         JPanel typeSegment = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 3));
-        typeSegment.setBackground(new Color(0xF1, 0xF5, 0xF9));
+        typeSegment.setBackground(new Color(0xEB, 0xE5, 0xDA));
         typeSegment.setBorder(BorderFactory.createEmptyBorder(2, 4, 2, 4));
 
         btnFilterSemua = createTypeSegmentButton("Semua", "SEMUA");
@@ -287,7 +287,7 @@ public class TemuanPage extends ResponsivePage {
         // Checkbox: Sembunyikan yang sudah diklaim / selesai
         cbSembunyikanDiklaim = new JCheckBox("Sembunyikan yang sudah diklaim", true);
         cbSembunyikanDiklaim.setFont(Fonts.sans(12f, Font.PLAIN));
-        cbSembunyikanDiklaim.setForeground(new Color(0x47, 0x55, 0x69));
+        cbSembunyikanDiklaim.setForeground(Theme.TEXT_SECONDARY);
         cbSembunyikanDiklaim.setOpaque(false);
         cbSembunyikanDiklaim.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         cbSembunyikanDiklaim.addActionListener(e -> applyFilterAndSearch());
@@ -298,7 +298,7 @@ public class TemuanPage extends ResponsivePage {
         // Bagian Kanan: Label total barang ("8 barang")
         countLabel = new JLabel("0 barang");
         countLabel.setFont(Fonts.sans(13f, Font.BOLD));
-        countLabel.setForeground(new Color(0x64, 0x74, 0x8B));
+        countLabel.setForeground(Theme.TEXT_MUTED);
         JPanel rightGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 8));
         rightGroup.setOpaque(false);
         rightGroup.add(countLabel);
@@ -316,12 +316,12 @@ public class TemuanPage extends ResponsivePage {
 
                 boolean isSelected = typeKey.equals(selectedTypeFilter);
                 if (isSelected) {
-                    g2.setColor(new Color(0x4F, 0x46, 0xE5)); // Indigo
+                    g2.setColor(Theme.BUTTON_DARK_BG);
                     g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
                 }
 
                 g2.setFont(Fonts.sans(12.5f, isSelected ? Font.BOLD : Font.PLAIN));
-                g2.setColor(isSelected ? Color.WHITE : new Color(0x47, 0x55, 0x69));
+                g2.setColor(isSelected ? Color.WHITE : Theme.TEXT_SECONDARY);
                 java.awt.FontMetrics fm = g2.getFontMetrics();
                 int x = (getWidth() - fm.stringWidth(getText())) / 2;
                 int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
@@ -371,7 +371,13 @@ public class TemuanPage extends ResponsivePage {
             protected List<Item> doInBackground() {
                 posNameMap = posService.findAll().stream()
                         .collect(Collectors.toMap(PosPenyimpanan::getId, PosPenyimpanan::getNama, (a, b) -> a));
-                return itemService.findAll();
+                // Katalog publik hanya menampilkan laporan yang sudah diverifikasi.
+                // Laporan yang masih menunggu verifikasi / ditolak tetap terlihat di
+                // dashboard pemiliknya masing-masing.
+                return itemService.findAll().stream()
+                        .filter(i -> i.getStatus() != StatusItem.DILAPORKAN
+                                && i.getStatus() != StatusItem.DITOLAK)
+                        .toList();
             }
 
             @Override

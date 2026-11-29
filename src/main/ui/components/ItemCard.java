@@ -4,6 +4,7 @@ import com.campusfind.model.Item;
 import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.ui.theme.Fonts;
+import com.campusfind.ui.theme.Theme;
 
 import javax.imageio.ImageIO;
 import javax.swing.JButton;
@@ -45,16 +46,16 @@ public class ItemCard extends JPanel {
     private static final int IMAGE_HEIGHT = 225;
     private static final int CORNER_RADIUS = 14;
 
-    private static final Color CARD_BG = Color.WHITE;
-    private static final Color CARD_BORDER = new Color(0xE2, 0xE8, 0xF0);
-    private static final Color CARD_HOVER_BORDER = new Color(0x81, 0x8C, 0xF8);
+    private static final Color CARD_BG = new Color(0xFF, 0xFD, 0xF9);
+    private static final Color CARD_BORDER = new Color(0xE8, 0xE1, 0xD5);
+    private static final Color CARD_HOVER_BORDER = new Color(0x5C, 0x4B, 0x3C);
 
-    private static final Color PRIMARY_BTN_BG = new Color(0x4F, 0x46, 0xE5); // Indigo
-    private static final Color PRIMARY_BTN_HOVER = new Color(0x43, 0x38, 0xCA);
-    private static final Color OUTLINE_BTN_BORDER = new Color(0x4F, 0x46, 0xE5);
-    private static final Color OUTLINE_BTN_TEXT = new Color(0x4F, 0x46, 0xE5);
-    private static final Color DISABLED_BTN_BG = new Color(0xF1, 0xF5, 0xF9);
-    private static final Color DISABLED_BTN_TEXT = new Color(0x94, 0xA3, 0xB8);
+    private static final Color PRIMARY_BTN_BG = new Color(0x2B, 0x26, 0x22); // Espresso Dark
+    private static final Color PRIMARY_BTN_HOVER = new Color(0x3E, 0x37, 0x31);
+    private static final Color OUTLINE_BTN_BORDER = new Color(0x5C, 0x4B, 0x3C);
+    private static final Color OUTLINE_BTN_TEXT = new Color(0x5C, 0x4B, 0x3C);
+    private static final Color DISABLED_BTN_BG = new Color(0xF4, 0xEF, 0xE6);
+    private static final Color DISABLED_BTN_TEXT = new Color(0x8F, 0x87, 0x7E);
 
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("d MMM", new Locale("id", "ID"));
@@ -157,7 +158,7 @@ public class ItemCard extends JPanel {
         String title = (item != null) ? item.getNama() : "Nama Barang";
         JLabel titleLabel = new JLabel(title);
         titleLabel.setFont(Fonts.sans(15f, Font.BOLD));
-        titleLabel.setForeground(new Color(0x0F, 0x17, 0x2A));
+        titleLabel.setForeground(Theme.TEXT_PRIMARY);
         titleLabel.setBounds(14, 12, CARD_WIDTH - 28, 22);
         bottomPanel.add(titleLabel);
 
@@ -169,7 +170,7 @@ public class ItemCard extends JPanel {
         }
         JLabel subLabel = new JLabel("📍 " + lokasi + tanggal);
         subLabel.setFont(Fonts.sans(12f, Font.PLAIN));
-        subLabel.setForeground(new Color(0x64, 0x74, 0x8B));
+        subLabel.setForeground(Theme.TEXT_MUTED);
         subLabel.setBounds(14, 38, CARD_WIDTH - 28, 18);
         bottomPanel.add(subLabel);
 
@@ -262,7 +263,7 @@ public class ItemCard extends JPanel {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-                Color currentBg = getModel().isRollover() ? new Color(0xEE, 0xF2, 0xFF) : Color.WHITE;
+                Color currentBg = getModel().isRollover() ? Theme.CARD_BACKGROUND : Color.WHITE;
                 g2.setColor(currentBg);
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
 

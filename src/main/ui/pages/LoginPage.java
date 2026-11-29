@@ -75,26 +75,26 @@ public class LoginPage extends JPanel {
     private JLabel regErrorLabel;
     private JButton regDaftarButton;
 
-    // Color Palette
-    private static final Color NAVY_BG = new Color(0x0B, 0x13, 0x2B);
-    private static final Color NAVY_CIRCLE_TOP = new Color(0x1E, 0x1B, 0x4B, 190);
-    private static final Color NAVY_CIRCLE_BOTTOM = new Color(0x15, 0x1E, 0x33, 230);
-    private static final Color CARD_NAVY_BG = new Color(0x18, 0x22, 0x38);
-    private static final Color CARD_NAVY_BORDER = new Color(0x27, 0x35, 0x4F);
+    // Color Palette (Warm Cream & Espresso)
+    private static final Color NAVY_BG = new Color(0x2A, 0x24, 0x20);          // Deep Espresso
+    private static final Color NAVY_CIRCLE_TOP = new Color(0x5C, 0x4B, 0x3C, 140);
+    private static final Color NAVY_CIRCLE_BOTTOM = new Color(0x3E, 0x37, 0x31, 190);
+    private static final Color CARD_NAVY_BG = new Color(0x38, 0x30, 0x2B);     // Roasted Cocoa Card
+    private static final Color CARD_NAVY_BORDER = new Color(0x4D, 0x42, 0x3B);
 
-    private static final Color RIGHT_PANEL_BG = new Color(0xF1, 0xF5, 0xF9);
-    private static final Color WHITE_CARD_BG = Color.WHITE;
-    private static final Color WHITE_CARD_BORDER = new Color(0xE2, 0xE8, 0xF0);
+    private static final Color RIGHT_PANEL_BG = new Color(0xFB, 0xF8, 0xF2);   // Warm Cream
+    private static final Color WHITE_CARD_BG = new Color(0xFF, 0xFD, 0xF9);    // Soft Ivory Card
+    private static final Color WHITE_CARD_BORDER = new Color(0xE8, 0xE1, 0xD5);
 
-    private static final Color PRIMARY_INDIGO = new Color(0x4F, 0x46, 0xE5);
-    private static final Color PRIMARY_INDIGO_HOVER = new Color(0x43, 0x38, 0xCA);
-    private static final Color PRIMARY_INDIGO_PRESSED = new Color(0x37, 0x30, 0xA3);
+    private static final Color PRIMARY_INDIGO = new Color(0x2B, 0x26, 0x22);   // Espresso Dark
+    private static final Color PRIMARY_INDIGO_HOVER = new Color(0x3E, 0x37, 0x31);
+    private static final Color PRIMARY_INDIGO_PRESSED = new Color(0x1E, 0x1A, 0x17);
 
-    private static final Color TEXT_DARK = new Color(0x0F, 0x17, 0x2A);
-    private static final Color TEXT_LABEL = new Color(0x33, 0x41, 0x55);
-    private static final Color TEXT_MUTED = new Color(0x64, 0x74, 0x8B);
-    private static final Color TEXT_NAVY_MUTED = new Color(0x94, 0xA3, 0xB8);
-    private static final Color ERROR_RED = new Color(0xEF, 0x44, 0x44);
+    private static final Color TEXT_DARK = new Color(0x2A, 0x24, 0x20);        // Deep Espresso
+    private static final Color TEXT_LABEL = new Color(0x4A, 0x43, 0x3C);       // Cocoa Gray
+    private static final Color TEXT_MUTED = new Color(0x6E, 0x65, 0x5C);       // Warm Taupe
+    private static final Color TEXT_NAVY_MUTED = new Color(0xC9, 0xBF, 0xB3);  // Warm Sand Text
+    private static final Color ERROR_RED = new Color(0xB3, 0x40, 0x2F);        // Terracotta Red
 
     public LoginPage(NavigationController controller, AuthService authService, AppSession appSession) {
         super(new GridLayout(1, 2));

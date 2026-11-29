@@ -50,7 +50,7 @@ public class SuccessDialog extends JDialog {
         content.add(title);
 
         content.add(Box.createVerticalStrut(8));
-        JLabel msgLbl = new JLabel("<html><body style='width: 320px; text-align: center; font-family: sans-serif; font-size: 13px; color: #475569;'>" +
+        JLabel msgLbl = new JLabel("<html><body style='width: 320px; text-align: center; font-family: sans-serif; font-size: 13px; color: #6E655C;'>" +
                 message + "</body></html>");
         msgLbl.setAlignmentX(CENTER_ALIGNMENT);
         content.add(msgLbl);

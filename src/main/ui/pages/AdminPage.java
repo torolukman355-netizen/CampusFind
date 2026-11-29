@@ -102,7 +102,7 @@ public class AdminPage extends ResponsivePage {
         long totalHilang = statistikService.hitungPerJenis(items, JenisLaporan.HILANG);
         long totalTemuan = statistikService.hitungPerJenis(items, JenisLaporan.TEMUAN);
         int persenKembali = (int) Math.round(statistikService.hitungTingkatPengembalianPersen(items));
-        String rataWaktu = statistikService.formatRataRataWaktuPengembalian(items);
+        String rataWaktu = statistikService.formatRataRataWaktuPengembalian(items, daftarKlaim);
 
         statRow = new JPanel(new GridLayout(1, 5, 14, 0));
         statRow.setOpaque(false);
@@ -451,8 +451,8 @@ public class AdminPage extends ResponsivePage {
         tabel.setForeground(Theme.TEXT_PRIMARY);
         tabel.setBackground(Theme.INPUT_BACKGROUND);
         tabel.setGridColor(Theme.CARD_DIVIDER);
-        tabel.setSelectionBackground(new Color(0xEE, 0xF2, 0xFF));
-        tabel.setSelectionForeground(new Color(0x1E, 0x1B, 0x4B));
+        tabel.setSelectionBackground(new Color(0xED, 0xE6, 0xDA));
+        tabel.setSelectionForeground(Theme.TEXT_PRIMARY);
         tabel.setShowVerticalLines(false);
         tabel.setFillsViewportHeight(true);
 
@@ -557,7 +557,7 @@ public class AdminPage extends ResponsivePage {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(getModel().isRollover() ? new Color(0x43, 0x38, 0xCA) : new Color(0x4F, 0x46, 0xE5));
+                g2.setColor(getModel().isRollover() ? Theme.BUTTON_DARK_HOVER : Theme.BUTTON_DARK_BG);
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
                 g2.dispose();
                 super.paintComponent(g);

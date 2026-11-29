@@ -157,7 +157,7 @@ public class LaporPage extends ResponsivePage {
     private void updateNoticeBannerWidth(int contentWidth) {
         int textWrap = Math.min(800, Math.max(240, contentWidth - 64));
         noticeText.setText(String.format(
-                "<html><body style='margin:0;padding:0;'><center><table width='%d' cellpadding='0' cellspacing='0'><tr><td align='center' style='font-family:sans-serif;font-size:13px;color:#0F172A;line-height:1.45;text-align:center;'>" +
+                "<html><body style='margin:0;padding:0;'><center><table width='%d' cellpadding='0' cellspacing='0'><tr><td align='center' style='font-family:sans-serif;font-size:13px;color:#2A2420;line-height:1.45;text-align:center;'>" +
                         "Barang Anda hilang dan sudah ditemukan orang lain di katalog? " +
                         "<b>Gunakan fitur Klaim Barang untuk verifikasi kepemilikan.</b>" +
                         "</td></tr></table></center></body></html>",
@@ -341,7 +341,7 @@ public class LaporPage extends ResponsivePage {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(0xF1, 0xF5, 0xF9)); // Slate 100
+                g2.setColor(new Color(0xEB, 0xE5, 0xDA)); // Warm Sand
                 g2.fillRoundRect(0, 0, getWidth(), getHeight(), Theme.INPUT_RADIUS + 2, Theme.INPUT_RADIUS + 2);
                 g2.dispose();
                 super.paintComponent(g);
@@ -382,9 +382,9 @@ public class LaporPage extends ResponsivePage {
                 if (active) {
                     Graphics2D g2 = (Graphics2D) g.create();
                     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                    g2.setColor(Color.WHITE);
+                    g2.setColor(Theme.INPUT_BACKGROUND);
                     g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), Theme.INPUT_RADIUS, Theme.INPUT_RADIUS));
-                    g2.setColor(new Color(0xE2, 0xE8, 0xF0));
+                    g2.setColor(Theme.CARD_BORDER);
                     g2.draw(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, Theme.INPUT_RADIUS, Theme.INPUT_RADIUS));
                     g2.dispose();
                 }
@@ -503,7 +503,7 @@ public class LaporPage extends ResponsivePage {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(getModel().isRollover() ? new Color(0xF8, 0xFA, 0xFC) : Color.WHITE);
+                g2.setColor(getModel().isRollover() ? Theme.CARD_BACKGROUND : Theme.INPUT_BACKGROUND);
                 g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, Theme.INPUT_RADIUS, Theme.INPUT_RADIUS);
                 g2.setColor(Theme.INPUT_BORDER);
                 g2.setStroke(new BasicStroke(1.0f));

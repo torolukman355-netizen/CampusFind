@@ -125,9 +125,9 @@ public class FilePickerField extends JPanel {
             contentLabel.setIcon(new CloudUploadIcon(16, Theme.TEXT_SECONDARY));
             if (dashedDropzone) {
                 String prompt = (customPrompt != null && !customPrompt.isBlank()) ? customPrompt : "Pilih berkas...";
-                contentLabel.setText("<html><span style='font-size: 13px; color: #475569;'>" + prompt + "</span></html>");
+                contentLabel.setText("<html><span style='font-size: 13px; color: #6E655C;'>" + prompt + "</span></html>");
             } else {
-                contentLabel.setText("<html><span style='font-size: 13px; color: #0F172A;'>Pilih berkas struk, foto Find My, atau kotak dus </span><span style='font-size: 9px; font-weight: bold; color: #64748B;'>(MAKS 10MB)</span></html>");
+                contentLabel.setText("<html><span style='font-size: 13px; color: #2A2420;'>Pilih berkas struk, foto Find My, atau kotak dus </span><span style='font-size: 9px; font-weight: bold; color: #8A7F73;'>(MAKS 10MB)</span></html>");
             }
             removeButton.setVisible(false);
         } else {
@@ -141,7 +141,7 @@ public class FilePickerField extends JPanel {
             } else {
                 sizeStr = String.format("%.1f MB", bytes / (1024.0 * 1024.0));
             }
-            contentLabel.setText("<html><b style='color:#0F172A;'>" + selectedFile.getName() + "</b> <span style='color: #64748B;'>(" + sizeStr + ")</span></html>");
+            contentLabel.setText("<html><b style='color:#2A2420;'>" + selectedFile.getName() + "</b> <span style='color: #6E655C;'>(" + sizeStr + ")</span></html>");
             removeButton.setVisible(true);
         }
         repaint();
