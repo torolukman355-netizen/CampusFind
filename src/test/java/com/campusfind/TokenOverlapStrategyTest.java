@@ -66,4 +66,22 @@ class TokenOverlapStrategyTest {
         int skor = strategy.skor("a b cd", "cd");
         assertEquals(100, skor);
     }
+
+    @Test
+    @DisplayName("Sinonim dan toleransi typo (Levenshtein <= 1) tetap terdeteksi")
+    void testSinonimDanTypo() {
+        int skorSinonim = strategy.skor("dompet hitam", "black wallet");
+        assertEquals(100, skorSinonim);
+
+        int skorTypo = strategy.skor("stiker bintang", "stikr bntang");
+        // "stiker" (6 char) ~ "stikr" (5 char, dist 1); "bintang" (7) ~ "bntang" (6, dist 1)
+        assertEquals(100, skorTypo);
+    }
+
+    @Test
+    @DisplayName("Klaim palsu yang hanya menebak kata umum (stopword) mendapat skor 0")
+    void testKlaimPalsuKataUmum() {
+        int skor = strategy.skor("gantungan kunci stiker bintang", "ada merk dan warna yang di itu");
+        assertEquals(0, skor);
+    }
 }

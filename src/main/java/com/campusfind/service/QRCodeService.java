@@ -16,15 +16,20 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.UUID;
+import java.security.SecureRandom;
 
 public class QRCodeService {
 
+    private static final char[] BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".toCharArray();
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final int TOKEN_LENGTH = 12;
+
     public String generateUniqueCode(String itemId) {
-        if (itemId != null && !itemId.isBlank()) {
-            return "QR-" + itemId.trim().toUpperCase();
+        StringBuilder sb = new StringBuilder("QR-");
+        for (int i = 0; i < TOKEN_LENGTH; i++) {
+            sb.append(BASE32_ALPHABET[SECURE_RANDOM.nextInt(BASE32_ALPHABET.length)]);
         }
-        return "QR-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        return sb.toString();
     }
 
     public BufferedImage generateQRImage(String code, int width, int height) {

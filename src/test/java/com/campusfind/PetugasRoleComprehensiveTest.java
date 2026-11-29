@@ -161,7 +161,7 @@ public class PetugasRoleComprehensiveTest {
 
         String qr = petugasService.getKodeQR(verified);
         assertNotNull(qr);
-        assertTrue(qr.startsWith("QR-T-001"));
+        assertTrue(qr.matches("^QR-[A-Z2-7]{12}$"), "Kode QR harus berformat token acak 12 karakter: " + qr);
     }
 
     @Test
@@ -312,7 +312,7 @@ public class PetugasRoleComprehensiveTest {
         itemRepository.save(temuan);
 
         String kode = petugasService.getKodeQR(temuan);
-        assertEquals("QR-T-050", kode);
+        assertTrue(kode.matches("^QR-[A-Z2-7]{12}$"), "Kode QR harus berformat token acak 12 karakter: " + kode);
 
         BufferedImage image = qrCodeService.generateQRImage(kode, 200, 200);
         assertNotNull(image);

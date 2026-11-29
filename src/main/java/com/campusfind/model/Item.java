@@ -136,6 +136,16 @@ public abstract class Item implements Serializable {
         }
     }
 
+    private String qrToken;
+
+    public String getQrToken() {
+        return qrToken;
+    }
+
+    public void setQrToken(String qrToken) {
+        this.qrToken = qrToken;
+    }
+
     /**
      * Memeriksa apakah barang temuan dapat diajukan klaim oleh mahasiswa.
      * Hanya barang berjenis TEMUAN dengan status TERSEDIA, DIVERIFIKASI, atau COCOK yang dapat diklaim.

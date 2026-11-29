@@ -157,6 +157,18 @@ public final class DatabaseSchema {
             CREATE UNIQUE INDEX IF NOT EXISTS ux_klaim_aktif
                 ON klaim (item_id)
                 WHERE status IN ('DIAJUKAN', 'DISETUJUI', 'MENUNGGU_VERIFIKASI')
+            """,
+
+            """
+            CREATE TABLE IF NOT EXISTS audit_log (
+                id          VARCHAR(40) PRIMARY KEY,
+                waktu       TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                aktor_id    VARCHAR(40) NOT NULL,
+                aksi        VARCHAR(60) NOT NULL,
+                target_type VARCHAR(40) NOT NULL,
+                target_id   VARCHAR(60) NOT NULL,
+                detail      TEXT
+            )
             """
     };
 

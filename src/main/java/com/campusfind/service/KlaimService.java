@@ -13,6 +13,7 @@ import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
 import com.campusfind.model.User;
+import com.campusfind.repository.AuditLogRepository;
 import com.campusfind.repository.ItemRepository;
 import com.campusfind.repository.KlaimRepository;
 import com.campusfind.repository.NotificationRepository;
@@ -50,6 +51,7 @@ public class KlaimService {
     private final MatchingStrategy matchingStrategy;
     private final Clock clock;
     private final Path buktiDir;
+    private AuditLogRepository auditLogRepository;
 
     @SuppressWarnings("deprecation")
     private static boolean isStatusDiajukan(StatusKlaim status) {
@@ -81,6 +83,10 @@ public class KlaimService {
         this.clock = clock;
         this.buktiDir = buktiDir != null ? buktiDir
                 : Path.of(System.getProperty("campusfind.data.dir", "data"), "bukti");
+    }
+
+    public void setAuditLogRepository(AuditLogRepository auditLogRepository) {
+        this.auditLogRepository = auditLogRepository;
     }
 
     public KlaimService(KlaimRepository klaimRepository,
@@ -128,12 +134,8 @@ public class KlaimService {
             throw new IllegalStateException("Pelapor barang tidak dapat mengklaim barangnya sendiri.");
         }
 
-        // 3. Double-check: tidak ada klaim aktif untuk item ini
-        boolean adaKlaimAktif = klaimRepository.findAll().stream()
-                .anyMatch(k -> k.getItemId().equals(itemId)
-                        && (isStatusDiajukan(k.getStatus())
-                            || k.getStatus() == StatusKlaim.DISETUJUI));
-        if (adaKlaimAktif) {
+        // 3. Double-check: tidak ada klaim aktif untuk item ini (query terarah S1)
+        if (klaimRepository.findAktifByItemId(itemId).isPresent()) {
             throw new KlaimGandaException("Barang ini sedang dalam proses klaim aktif.");
         }
 
@@ -290,6 +292,10 @@ public class KlaimService {
                 klaim.getId()
         );
 
+        if (auditLogRepository != null) {
+            auditLogRepository.record(aktor.getNomorIdentitas(), "SETUJUI_KLAIM", "KLAIM", klaimId,
+                    "Klaim disetujui untuk item " + klaim.getItemId());
+        }
         LOG.info(() -> "Klaim " + klaimId + " disetujui oleh " + aktor.getNama());
     }
 
@@ -337,6 +343,10 @@ public class KlaimService {
                 klaim.getId()
         );
 
+        if (auditLogRepository != null) {
+            auditLogRepository.record(aktor.getNomorIdentitas(), "TOLAK_KLAIM", "KLAIM", klaimId,
+                    "Klaim ditolak: " + alasan.trim());
+        }
         LOG.info(() -> "Klaim " + klaimId + " ditolak oleh " + aktor.getNama() + ". Alasan: " + alasan.trim());
     }
 

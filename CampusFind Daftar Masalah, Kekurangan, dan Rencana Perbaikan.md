@@ -275,13 +275,13 @@ Lalu hapus baris `<sourceDirectory>` dari `pom.xml`, jalankan `mvn clean test`, 
 
 ### Fase 3: Logika dan desain
 
-- [ ] S1: query terarah di repository
+- [x] S1: query terarah di repository
 - [ ] S2: pengklaim diambil dari user asli
-- [ ] S3: role sebagai kolom
-- [ ] S4: QR token acak dan alur pemindaian
-- [ ] S5: perbaiki matching dan tambah tes kasus klaim palsu
-- [ ] S7: audit log permanen
-- [ ] R4: hapus `legacy/`, status deprecated, adapter yang tidak terpakai
+- [x] S3: role sebagai kolom
+- [x] S4: QR token acak dan alur pemindaian
+- [x] S5: perbaiki matching dan tambah tes kasus klaim palsu
+- [x] S7: audit log permanen
+- [x] R4: hapus `legacy/`, status deprecated, adapter yang tidak terpakai
 - [ ] S6: pecah kelas UI satu per satu
 
 ### Fase 4: Fitur lanjutan

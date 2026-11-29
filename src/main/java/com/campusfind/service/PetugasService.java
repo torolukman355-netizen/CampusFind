@@ -205,8 +205,8 @@ public class PetugasService {
         String normalizedTarget = target.startsWith("QR-") ? target.substring(3).trim() : target;
 
         for (Item item : itemRepository.findAll()) {
-            String kodeItem = getKodeQR(item);
-            if (kodeItem.equalsIgnoreCase(target)
+            String kodeItem = item.getQrToken();
+            if ((kodeItem != null && kodeItem.equalsIgnoreCase(target))
                     || item.getId().equalsIgnoreCase(target)
                     || item.getId().equalsIgnoreCase(normalizedTarget)) {
                 return item;
@@ -217,7 +217,13 @@ public class PetugasService {
 
     public String getKodeQR(Item item) {
         if (item == null || item.getJenis() != JenisLaporan.TEMUAN) return "-";
-        return qrCodeService.generateUniqueCode(item.getId());
+        if (item.getQrToken() != null && !item.getQrToken().isBlank()) {
+            return item.getQrToken();
+        }
+        String token = qrCodeService.generateUniqueCode(item.getId());
+        item.setQrToken(token);
+        itemRepository.save(item);
+        return token;
     }
 
     public String getLokasiSimpan(Item item) {

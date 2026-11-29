@@ -9,6 +9,7 @@ import com.campusfind.model.Mahasiswa;
 import com.campusfind.model.Petugas;
 import com.campusfind.model.Role;
 import com.campusfind.model.User;
+import com.campusfind.repository.AuditLogRepository;
 import com.campusfind.repository.UserRepository;
 import com.campusfind.validation.IdentitasValidator;
 import com.campusfind.validation.PasswordPolicy;
@@ -30,10 +31,15 @@ public class AuthService {
     private final AppSession session;
     private final UserRepository userRepository;
     private final Map<String, LoginAttemptState> loginAttempts = new ConcurrentHashMap<>();
+    private AuditLogRepository auditLogRepository;
 
     public AuthService(AppSession session, UserRepository userRepository) {
         this.session = Objects.requireNonNull(session, "session tidak boleh null");
         this.userRepository = Objects.requireNonNull(userRepository, "userRepository tidak boleh null");
+    }
+
+    public void setAuditLogRepository(AuditLogRepository auditLogRepository) {
+        this.auditLogRepository = auditLogRepository;
     }
 
     public User loginWithEmail(String email, String password) {
@@ -224,6 +230,8 @@ public class AuthService {
 
         target.setAktif(aktif);
         userRepository.save(target);
+        catatAudit(aktif ? "AKTIFKAN_USER" : "NONAKTIFKAN_USER", "USER", targetId,
+                "Status akun diubah menjadi " + (aktif ? "AKTIF" : "NONAKTIF"));
         return target;
     }
 
@@ -265,6 +273,8 @@ public class AuthService {
                 lama.isAktif()
         );
         userRepository.save(pengganti);
+        catatAudit("UBAH_ROLE_USER", "USER", targetId,
+                "Role diubah dari " + lama.getRole().name() + " menjadi " + roleBaru.name());
         return pengganti;
     }
 
@@ -301,7 +311,17 @@ public class AuthService {
                 lama.isAktif()
         );
         userRepository.save(pengganti);
+        catatAudit("UBAH_DATA_USER", "USER", targetId,
+                "Data pengguna diperbarui: " + namaBersih + " (" + emailBersih + ")");
         return pengganti;
+    }
+
+    private void catatAudit(String aksi, String targetType, String targetId, String detail) {
+        if (auditLogRepository == null) {
+            return;
+        }
+        String aktorId = session.isLoggedIn() ? session.getUser().getNomorIdentitas() : "SYSTEM";
+        auditLogRepository.record(aktorId, aksi, targetType, targetId, detail);
     }
 
     /**
