@@ -34,10 +34,12 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -64,11 +66,10 @@ import java.util.function.IntConsumer;
  * Dashboard khusus role Admin: statistik layanan + grafik batang Graphics2D (US-031),
  * manajemen pengguna lengkap (US-030), ringkasan klaim, dan hak akses role Admin.
  */
-public class AdminPage extends ResponsivePage {
+public class AdminPage extends JPanel {
 
     private final NavigationController controller;
     private final StatistikService statistikService = new StatistikService();
-    private final PageHeader header;
     private final JPanel statRow;
     private final JPanel chartRow;
     private final RoundedPanel kartuPengguna;
@@ -79,25 +80,26 @@ public class AdminPage extends ResponsivePage {
     private DefaultTableModel userTableModel;
     private JTable tabelPengguna;
 
+    private CardLayout contentCardLayout;
+    private JPanel contentCardContainer;
+    private String activeSection = "STATISTIK";
+    private final Map<String, JButton> sidebarButtons = new LinkedHashMap<>();
+
     public AdminPage(NavigationController controller,
                      ItemService itemService,
                      KlaimRepository klaimRepository,
                      AppSession appSession) {
-        super(1060);
+        super(new BorderLayout());
         this.controller = controller;
+        setBackground(Theme.PAGE_BACKGROUND);
 
         List<Item> items = itemService.findAll();
         List<Klaim> daftarKlaim = klaimRepository == null ? List.of() : klaimRepository.findAll();
 
-        header = new PageHeader(
-                "ADMINISTRASI SISTEM",
-                "Dashboard Admin",
-                "Statistik kehilangan & pengembalian, grafik laporan, manajemen pengguna, dan hak akses."
-        );
-        addContent(header);
+        // 1. Sidebar Kiri
+        add(buildSidebar(appSession), BorderLayout.WEST);
 
-        addContentStrut(24);
-
+        // 2. Konten Utama (CardLayout)
         long totalHilang = statistikService.hitungPerJenis(items, JenisLaporan.HILANG);
         long totalTemuan = statistikService.hitungPerJenis(items, JenisLaporan.TEMUAN);
         int persenKembali = (int) Math.round(statistikService.hitungTingkatPengembalianPersen(items));
@@ -105,64 +107,53 @@ public class AdminPage extends ResponsivePage {
 
         statRow = new JPanel(new GridLayout(1, 5, 14, 0));
         statRow.setOpaque(false);
-        statRow.setAlignmentX(Component.CENTER_ALIGNMENT);
+        statRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        statRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
         statRow.add(statCard("Total Laporan", String.valueOf(items.size()), "seluruh laporan masuk"));
         statRow.add(statCard("Barang Hilang", String.valueOf(totalHilang), "laporan kehilangan"));
         statRow.add(statCard("Barang Temuan", String.valueOf(totalTemuan), "barang dititipkan"));
         statRow.add(statCard("Pengembalian", persenKembali + "%", "tingkat kembali"));
         statRow.add(statCard("Rata-rata Waktu", rataWaktu, "laporan ke kembali"));
-        addContent(statRow);
 
-        addContentStrut(18);
-
-        // US-031: Grafik Batang Graphics2D per Kategori dan per Bulan
         chartRow = new JPanel(new GridLayout(1, 2, 16, 0));
         chartRow.setOpaque(false);
-        chartRow.setAlignmentX(Component.CENTER_ALIGNMENT);
+        chartRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        chartRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 280));
         chartRow.add(buatKartuGrafik(
                 "Grafik Laporan per Kategori",
                 "Distribusi barang hilang & temuan berdasarkan kategori",
                 konversiDataKategori(statistikService.hitungPerKategori(items)),
-                new Color(0x4F, 0x46, 0xE5)
+                new Color(0x5C, 0x4B, 0x3C)
         ));
         chartRow.add(buatKartuGrafik(
                 "Grafik Laporan per Periode (Bulan)",
                 "Tren jumlah laporan yang masuk setiap bulan",
                 statistikService.hitungPerBulan(items),
-                new Color(0x0D, 0x94, 0x88)
+                new Color(0x2D, 0x6A, 0x4F)
         ));
-        addContent(chartRow);
-
-        addContentStrut(20);
 
         kartuPengguna = buatKartuPengguna();
-        addContent(kartuPengguna);
-
-        addContentStrut(16);
+        kartuPengguna.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         kartuStatus = buatTabel("Distribusi Status Barang",
                 "Jumlah barang pada setiap status alur layanan",
                 new String[]{"Status", "Jumlah"},
                 dataStatus(items));
-        addContent(kartuStatus);
-
-        addContentStrut(16);
+        kartuStatus.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         kartuKlaim = buatTabel("Ringkasan Klaim",
                 "Rekapitulasi klaim berdasarkan status keputusan",
                 new String[]{"Status Klaim", "Jumlah"},
                 dataKlaim(daftarKlaim));
-        addContent(kartuKlaim);
-
-        addContentStrut(16);
+        kartuKlaim.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         List<Item> laporanTerbaru = items.stream()
                 .sorted(Comparator.comparing(Item::getDibuatPada).reversed())
-                .limit(8)
+                .limit(12)
                 .toList();
 
         kartuLaporan = buatTabel("Laporan Terbaru",
-                "Delapan laporan terakhir - klik salah satu baris untuk melihat detail & foto",
+                "Laporan terakhir - klik salah satu baris untuk melihat detail & foto",
                 new String[]{"ID", "Jenis", "Nama Barang", "Status", "Pelapor", "Role"},
                 dataLaporanTerbaru(laporanTerbaru),
                 row -> {
@@ -170,29 +161,226 @@ public class AdminPage extends ResponsivePage {
                         ItemDetailDialog.show(this, laporanTerbaru.get(row));
                     }
                 });
-        addContent(kartuLaporan);
-
-        addContentStrut(16);
+        kartuLaporan.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         kartuHakAkses = buatKartuHakAkses(appSession);
-        addContent(kartuHakAkses);
-        addContentStrut(32);
+        kartuHakAkses.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        contentCardLayout = new CardLayout();
+        contentCardContainer = new JPanel(contentCardLayout);
+        contentCardContainer.setOpaque(false);
+
+        contentCardContainer.add(wrapSection("Statistik & Grafik Layanan",
+                "Ringkasan metrik pelaporan, grafik tren, dan hak akses role Admin.",
+                statRow, chartRow, kartuHakAkses), "STATISTIK");
+        contentCardContainer.add(wrapSection("Manajemen Pengguna",
+                "Kelola akun Mahasiswa & Petugas, tambah petugas baru, dan atur status aktif.",
+                kartuPengguna), "PENGGUNA");
+        contentCardContainer.add(wrapSection("Laporan & Status Barang",
+                "Pantau laporan masuk terbaru dan distribusi status barang di sistem.",
+                kartuLaporan, kartuStatus), "LAPORAN");
+        contentCardContainer.add(wrapSection("Ringkasan Klaim",
+                "Rekapitulasi status pengajuan dan verifikasi klaim mahasiswa.",
+                kartuKlaim), "KLAIM");
+
+        add(contentCardContainer, BorderLayout.CENTER);
+        switchSection("STATISTIK");
     }
 
-    @Override
-    protected void onContentWidthChanged(int contentWidth) {
-        header.updateWidth(contentWidth);
+    private JPanel buildSidebar(AppSession appSession) {
+        JPanel sidebar = new JPanel(new BorderLayout());
+        sidebar.setPreferredSize(new Dimension(245, 0));
+        sidebar.setBackground(Theme.TEXT_PRIMARY); // Deep Espresso #2A2420
+        sidebar.setBorder(BorderFactory.createEmptyBorder(24, 16, 20, 16));
 
-        statRow.setMaximumSize(new Dimension(contentWidth, 120));
-        chartRow.setMaximumSize(new Dimension(contentWidth, 270));
-        kartuPengguna.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
-        kartuStatus.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
-        kartuKlaim.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
-        kartuLaporan.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
-        kartuHakAkses.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
+        // Top: Brand + Admin Identity
+        JPanel top = new JPanel();
+        top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
+        top.setOpaque(false);
 
-        revalidate();
-        repaint();
+        JLabel brand = new JLabel("CampusFind.");
+        brand.setFont(Fonts.sans(20f, Font.BOLD));
+        brand.setForeground(Theme.PAGE_BACKGROUND);
+        brand.setAlignmentX(Component.LEFT_ALIGNMENT);
+        top.add(brand);
+
+        top.add(Box.createVerticalStrut(4));
+        JLabel badge = new JLabel("PANEL ADMINISTRATOR");
+        badge.setFont(Fonts.trackedSans(10f, Font.BOLD, 0.10));
+        badge.setForeground(new Color(0xC9, 0xBF, 0xB3));
+        badge.setAlignmentX(Component.LEFT_ALIGNMENT);
+        top.add(badge);
+
+        String namaAdmin = (appSession != null && appSession.getNama() != null) ? appSession.getNama() : "Admin";
+        top.add(Box.createVerticalStrut(14));
+        JLabel adminLbl = new JLabel("👤  " + namaAdmin);
+        adminLbl.setFont(Fonts.sans(12.5f, Font.BOLD));
+        adminLbl.setForeground(new Color(0xF4, 0xEF, 0xE6));
+        adminLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        top.add(adminLbl);
+
+        top.add(Box.createVerticalStrut(18));
+
+        // Menu Navigasi Samping
+        JPanel menuPanel = new JPanel();
+        menuPanel.setLayout(new BoxLayout(menuPanel, BoxLayout.Y_AXIS));
+        menuPanel.setOpaque(false);
+
+        addSidebarNav(menuPanel, "STATISTIK", "📊  Statistik & Grafik");
+        menuPanel.add(Box.createVerticalStrut(6));
+        addSidebarNav(menuPanel, "PENGGUNA", "👥  Manajemen Pengguna");
+        menuPanel.add(Box.createVerticalStrut(6));
+        addSidebarNav(menuPanel, "LAPORAN", "📋  Laporan & Status");
+        menuPanel.add(Box.createVerticalStrut(6));
+        addSidebarNav(menuPanel, "KLAIM", "📦  Ringkasan Klaim");
+
+        menuPanel.add(Box.createVerticalStrut(18));
+        JPanel sep = new JPanel();
+        sep.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        sep.setPreferredSize(new Dimension(200, 1));
+        sep.setBackground(new Color(0x4A, 0x43, 0x3C));
+        sep.setAlignmentX(Component.LEFT_ALIGNMENT);
+        menuPanel.add(sep);
+        menuPanel.add(Box.createVerticalStrut(14));
+
+        JButton btnGaleri = createSidebarActionButton("🌐  Galeri Publik", new Color(0xE9, 0xE7, 0xE4));
+        btnGaleri.addActionListener(e -> {
+            if (controller != null) controller.navigateToTemuan();
+        });
+        menuPanel.add(btnGaleri);
+
+        JPanel topAndMenu = new JPanel(new BorderLayout());
+        topAndMenu.setOpaque(false);
+        topAndMenu.add(top, BorderLayout.NORTH);
+        topAndMenu.add(menuPanel, BorderLayout.CENTER);
+        sidebar.add(topAndMenu, BorderLayout.NORTH);
+
+        // Bottom: Profil & Logout
+        JPanel bottom = new JPanel();
+        bottom.setLayout(new BoxLayout(bottom, BoxLayout.Y_AXIS));
+        bottom.setOpaque(false);
+
+        JButton btnProfil = createSidebarActionButton("👤  Profil Saya", new Color(0xE9, 0xE7, 0xE4));
+        btnProfil.addActionListener(e -> {
+            if (controller != null) controller.navigateToProfil();
+        });
+        bottom.add(btnProfil);
+        bottom.add(Box.createVerticalStrut(6));
+
+        JButton btnLogout = createSidebarActionButton("🚪  Keluar / Logout", new Color(0xFC, 0xA5, 0xA5));
+        btnLogout.addActionListener(e -> {
+            if (controller != null) controller.logout();
+        });
+        bottom.add(btnLogout);
+
+        sidebar.add(bottom, BorderLayout.SOUTH);
+        return sidebar;
+    }
+
+    private void addSidebarNav(JPanel container, String key, String label) {
+        JButton btn = new JButton(label) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                boolean active = key.equals(activeSection);
+                if (active || getModel().isRollover()) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(active ? Theme.NUMBER_CIRCLE_BG : new Color(0x3E, 0x37, 0x31));
+                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+                    g2.dispose();
+                }
+                super.paintComponent(g);
+            }
+        };
+        btn.setHorizontalAlignment(SwingConstants.LEFT);
+        btn.setFont(Fonts.sans(13f, Font.BOLD));
+        btn.setForeground(Theme.PAGE_BACKGROUND);
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setOpaque(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        btn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btn.addActionListener(e -> switchSection(key));
+
+        sidebarButtons.put(key, btn);
+        container.add(btn);
+    }
+
+    private JButton createSidebarActionButton(String label, Color textColor) {
+        JButton btn = new JButton(label) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                if (getModel().isRollover()) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(new Color(0x3E, 0x37, 0x31));
+                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+                    g2.dispose();
+                }
+                super.paintComponent(g);
+            }
+        };
+        btn.setHorizontalAlignment(SwingConstants.LEFT);
+        btn.setFont(Fonts.sans(12.5f, Font.BOLD));
+        btn.setForeground(textColor);
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setOpaque(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(9, 14, 9, 14));
+        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        btn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return btn;
+    }
+
+    private void switchSection(String key) {
+        activeSection = key;
+        if (contentCardLayout != null && contentCardContainer != null) {
+            contentCardLayout.show(contentCardContainer, key);
+        }
+        for (JButton b : sidebarButtons.values()) {
+            b.repaint();
+        }
+    }
+
+    private JScrollPane wrapSection(String title, String subtitle, Component... components) {
+        JPanel body = new JPanel();
+        body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
+        body.setBackground(Theme.PAGE_BACKGROUND);
+        body.setBorder(BorderFactory.createEmptyBorder(28, 34, 32, 34));
+
+        JLabel lblTitle = new JLabel(title);
+        lblTitle.setFont(Fonts.sans(24f, Font.BOLD));
+        lblTitle.setForeground(Theme.TEXT_PRIMARY);
+        lblTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        body.add(lblTitle);
+
+        body.add(Box.createVerticalStrut(4));
+
+        JLabel lblSub = new JLabel(subtitle);
+        lblSub.setFont(Fonts.sans(13f, Font.PLAIN));
+        lblSub.setForeground(Theme.TEXT_MUTED);
+        lblSub.setAlignmentX(Component.LEFT_ALIGNMENT);
+        body.add(lblSub);
+
+        body.add(Box.createVerticalStrut(22));
+
+        for (int i = 0; i < components.length; i++) {
+            body.add(components[i]);
+            if (i < components.length - 1) {
+                body.add(Box.createVerticalStrut(18));
+            }
+        }
+
+        JScrollPane scroll = new JScrollPane(body);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        scroll.getViewport().setBackground(Theme.PAGE_BACKGROUND);
+        return scroll;
     }
 
     private Map<String, Long> konversiDataKategori(Map<KategoriBarang, Long> perKategori) {

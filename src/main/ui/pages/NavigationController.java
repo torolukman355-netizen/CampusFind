@@ -269,7 +269,7 @@ public class NavigationController {
         denganHak(HakAkses.LIHAT_STATISTIK,
                 "Dashboard Admin hanya dapat diakses oleh Admin.",
                 () -> {
-                    setNavBarVisible(true);
+                    setNavBarVisible(false);
                     pushHistory("ADMIN");
                     viewSetter.accept(new AdminPage(this, itemService, klaimRepository, appSession));
                     updateNotificationCount();

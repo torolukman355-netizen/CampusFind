@@ -39,6 +39,6 @@ class AdminPageSmokeTest {
 
         AdminPage page = new AdminPage(null, itemService, klaimRepository, session);
 
-        assertEquals(1, page.getComponentCount(), "Halaman admin harus memiliki area konten");
+        assertEquals(2, page.getComponentCount(), "Halaman admin harus memiliki sidebar dan area konten");
     }
 }
