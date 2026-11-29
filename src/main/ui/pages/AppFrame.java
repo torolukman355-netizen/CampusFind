@@ -67,11 +67,9 @@ public class AppFrame extends JFrame {
         add(navBar, BorderLayout.NORTH);
         add(contentHolder, BorderLayout.CENTER);
 
-        if (!appSession.isLoggedIn()) {
-            controller.navigateToLogin();
-        } else {
-            controller.navigateToTemuan();
-        }
+        // Langsung buka halaman beranda (Galeri Barang) tanpa memaksa login di awal.
+        // Login akan diminta otomatis saat pengguna mencoba melapor atau mengklaim barang.
+        controller.navigateToTemuan();
     }
 
     public AppFrame(ItemService itemService,

@@ -243,9 +243,9 @@ public class LoginPage extends JPanel {
         };
         loginCard.setLayout(new BoxLayout(loginCard, BoxLayout.Y_AXIS));
         loginCard.setOpaque(false);
-        loginCard.setPreferredSize(new Dimension(420, 395));
-        loginCard.setMaximumSize(new Dimension(440, 410));
-        loginCard.setBorder(new EmptyBorder(32, 34, 28, 34));
+        loginCard.setPreferredSize(new Dimension(420, 425));
+        loginCard.setMaximumSize(new Dimension(440, 440));
+        loginCard.setBorder(new EmptyBorder(32, 34, 26, 34));
 
         // Title & Subtitle
         JLabel cardTitle = new JLabel("Masuk");
@@ -381,6 +381,29 @@ public class LoginPage extends JPanel {
         regPromptRow.add(belumPunyaLbl);
         regPromptRow.add(bukaDaftarBtn);
         loginCard.add(regPromptRow);
+
+        loginCard.add(Box.createVerticalStrut(6));
+
+        JPanel backHomeRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        backHomeRow.setOpaque(false);
+        backHomeRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        backHomeRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+
+        JButton kembaliBerandaBtn = new JButton("← Kembali ke Beranda");
+        kembaliBerandaBtn.setFont(Fonts.sans(11.5f, Font.PLAIN));
+        kembaliBerandaBtn.setForeground(TEXT_MUTED);
+        kembaliBerandaBtn.setBorderPainted(false);
+        kembaliBerandaBtn.setContentAreaFilled(false);
+        kembaliBerandaBtn.setFocusPainted(false);
+        kembaliBerandaBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        kembaliBerandaBtn.addActionListener(e -> {
+            if (controller != null) {
+                controller.consumePendingLoginAction();
+                controller.navigateToTemuan();
+            }
+        });
+        backHomeRow.add(kembaliBerandaBtn);
+        loginCard.add(backHomeRow);
 
         // Register Card setup
         registerCard = createRegisterCard();
