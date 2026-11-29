@@ -82,7 +82,6 @@ public class TemuanPage extends ResponsivePage {
 
     // Grid Container Kartu
     private final JPanel cardsGridContainer;
-    private final FooterBar footerBar;
 
     private Map<String, String> posNameMap;
     private List<Item> rawItems = new ArrayList<>();
@@ -114,13 +113,7 @@ public class TemuanPage extends ResponsivePage {
         cardsGridContainer.setOpaque(false);
         cardsGridContainer.setAlignmentX(Component.CENTER_ALIGNMENT);
         addContent(cardsGridContainer);
-
-        // 5. Footer Bar
-        addContentStrut(40);
-        footerBar = new FooterBar(controller);
-        footerBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        addContent(footerBar);
-        addContentStrut(40);
+        addContentStrut(32);
 
         loadDataAsync();
     }
@@ -355,9 +348,6 @@ public class TemuanPage extends ResponsivePage {
         }
         if (filterRowPanel != null) {
             filterRowPanel.setMaximumSize(new Dimension(contentWidth, 42));
-        }
-        if (footerBar != null) {
-            footerBar.updateResponsive(contentWidth);
         }
 
         renderItems(currentRenderedItems, contentWidth);

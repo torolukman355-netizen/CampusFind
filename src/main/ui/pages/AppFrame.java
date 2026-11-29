@@ -9,6 +9,7 @@ import com.campusfind.service.NotificationService;
 import com.campusfind.service.PetugasService;
 import com.campusfind.service.PosService;
 import com.campusfind.service.QRCodeService;
+import com.campusfind.ui.components.FooterBar;
 import com.campusfind.ui.components.NavBar;
 import com.campusfind.ui.theme.Theme;
 
@@ -21,6 +22,7 @@ public class AppFrame extends JFrame {
 
     private final NavigationController controller;
     private final NavBar navBar;
+    private final FooterBar footerBar;
     private final JPanel contentHolder;
 
     public AppFrame(ItemService itemService,
@@ -55,6 +57,7 @@ public class AppFrame extends JFrame {
         );
 
         this.navBar = new NavBar(controller);
+        this.footerBar = new FooterBar(controller);
         this.contentHolder = new JPanel(new BorderLayout());
         this.contentHolder.setBackground(Theme.PAGE_BACKGROUND);
 
@@ -66,6 +69,7 @@ public class AppFrame extends JFrame {
         setLayout(new BorderLayout());
         add(navBar, BorderLayout.NORTH);
         add(contentHolder, BorderLayout.CENTER);
+        add(footerBar, BorderLayout.SOUTH);
 
         // Langsung buka halaman beranda (Galeri Barang) tanpa memaksa login di awal.
         // Login akan diminta otomatis saat pengguna mencoba melapor atau mengklaim barang.
@@ -87,6 +91,9 @@ public class AppFrame extends JFrame {
 
     public void setNavBarVisible(boolean visible) {
         navBar.setVisible(visible);
+        if (footerBar != null) {
+            footerBar.setVisible(visible);
+        }
         revalidate();
         repaint();
     }

@@ -76,7 +76,6 @@ public class AdminPage extends ResponsivePage {
     private final RoundedPanel kartuKlaim;
     private final RoundedPanel kartuLaporan;
     private final RoundedPanel kartuHakAkses;
-    private final FooterBar footerBar;
     private DefaultTableModel userTableModel;
     private JTable tabelPengguna;
 
@@ -177,19 +176,12 @@ public class AdminPage extends ResponsivePage {
 
         kartuHakAkses = buatKartuHakAkses(appSession);
         addContent(kartuHakAkses);
-
         addContentStrut(32);
-
-        footerBar = new FooterBar(controller);
-        footerBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        addContent(footerBar);
-        addContentStrut(24);
     }
 
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);
-        footerBar.updateResponsive(contentWidth);
 
         statRow.setMaximumSize(new Dimension(contentWidth, 120));
         chartRow.setMaximumSize(new Dimension(contentWidth, 270));

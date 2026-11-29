@@ -54,7 +54,6 @@ public class ProfilPage extends ResponsivePage {
     private final NavigationController controller;
     private final PageHeader header;
     private final JPanel statRow;
-    private final FooterBar footerBar;
 
     public ProfilPage(NavigationController controller,
                       ItemService itemService,
@@ -115,13 +114,7 @@ public class ProfilPage extends ResponsivePage {
         RoundedPanel historyCard = buildLaporanHistoryCard(laporanSaya);
         historyCard.setMaximumSize(new Dimension(getCurrentContentWidth(), Integer.MAX_VALUE));
         addContent(historyCard);
-        addContentStrut(36);
-
-        // 5. Footer
-        footerBar = new FooterBar(controller);
-        footerBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        addContent(footerBar);
-        addContentStrut(36);
+        addContentStrut(32);
     }
 
     private RoundedPanel buildProfileCard(String nama,
@@ -423,6 +416,5 @@ public class ProfilPage extends ResponsivePage {
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);
         statRow.setMaximumSize(new Dimension(contentWidth, 110));
-        footerBar.updateResponsive(contentWidth);
     }
 }

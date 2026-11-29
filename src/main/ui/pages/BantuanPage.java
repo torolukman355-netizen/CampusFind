@@ -21,7 +21,6 @@ public class BantuanPage extends ResponsivePage {
     private final PageHeader header;
     private final RoundedPanel card1;
     private final RoundedPanel card2;
-    private final FooterBar footerBar;
 
     public BantuanPage(NavigationController controller) {
         super(860);
@@ -56,19 +55,12 @@ public class BantuanPage extends ResponsivePage {
                         "• Bawa kartu identitas fisik (KTM/KTP) saat mengambil barang di Pos Satpam yang bersangkutan.</body></html>");
         card2.setAlignmentX(Component.CENTER_ALIGNMENT);
         addContent(card2);
-
-        // 3. Footer
-        addContentStrut(40);
-        footerBar = new FooterBar(controller);
-        footerBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        addContent(footerBar);
-        addContentStrut(40);
+        addContentStrut(32);
     }
 
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);
-        footerBar.updateResponsive(contentWidth);
         card1.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
         card2.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
         revalidate();

@@ -31,7 +31,6 @@ public class PosPage extends ResponsivePage {
     private final PageHeader header;
     private final JPanel posListContainer;
     private final RoundedPanel infoCard;
-    private final FooterBar footerBar;
 
     public PosPage(NavigationController controller, PosService posService) {
         super(860);
@@ -60,13 +59,7 @@ public class PosPage extends ResponsivePage {
         infoCard = createInfoCard();
         infoCard.setAlignmentX(Component.CENTER_ALIGNMENT);
         addContent(infoCard);
-
-        // 4. Footer
-        addContentStrut(40);
-        footerBar = new FooterBar(controller);
-        footerBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        addContent(footerBar);
-        addContentStrut(40);
+        addContentStrut(32);
 
         loadPosList();
     }
@@ -74,7 +67,6 @@ public class PosPage extends ResponsivePage {
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);
-        footerBar.updateResponsive(contentWidth);
         infoCard.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
         revalidate();
         repaint();

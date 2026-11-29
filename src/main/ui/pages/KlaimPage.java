@@ -205,13 +205,7 @@ public class KlaimPage extends ResponsivePage {
 
         updateEmptyButtonsLayout(getCurrentContentWidth());
         addContent(emptyButtonsPanel);
-
-        // 3. Footer
-        addContentStrut(60);
-        footerBar = new FooterBar(controller);
-        footerBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        addContent(footerBar);
-        addContentStrut(40);
+        addContentStrut(32);
 
         revalidate();
         repaint();
@@ -257,12 +251,7 @@ public class KlaimPage extends ResponsivePage {
         backBtn.addActionListener(e -> controller.navigateToTemuan());
         btnPanel.add(backBtn);
         addContent(btnPanel);
-
-        addContentStrut(60);
-        footerBar = new FooterBar(controller);
-        footerBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        addContent(footerBar);
-        addContentStrut(40);
+        addContentStrut(32);
 
         revalidate();
         repaint();
@@ -347,13 +336,7 @@ public class KlaimPage extends ResponsivePage {
         bottomBar = createBottomActionBar();
         bottomBar.setAlignmentX(Component.CENTER_ALIGNMENT);
         addContent(bottomBar);
-
-        // 5. FooterBar
-        addContentStrut(36);
-        footerBar = new FooterBar(controller);
-        footerBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        addContent(footerBar);
-        addContentStrut(40);
+        addContentStrut(32);
 
         updateResponsiveSubcomponents(getCurrentContentWidth());
     }
@@ -362,9 +345,6 @@ public class KlaimPage extends ResponsivePage {
     protected void onContentWidthChanged(int contentWidth) {
         if (pageHeader != null) {
             pageHeader.updateWidth(contentWidth);
-        }
-        if (footerBar != null) {
-            footerBar.updateResponsive(contentWidth);
         }
 
         if (isEmptyNotice) {

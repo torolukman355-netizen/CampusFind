@@ -61,7 +61,6 @@ public class LaporPage extends ResponsivePage {
     private final JLabel noticeText;
     private final FlatButton openKlaimBtn;
     private final RoundedPanel formCard;
-    private final FooterBar footerBar;
 
     // Jenis laporan segmented toggle
     private boolean isTemuanSelected = false;
@@ -143,13 +142,7 @@ public class LaporPage extends ResponsivePage {
         formCard.setAlignmentX(Component.CENTER_ALIGNMENT);
         formCard.setMaximumSize(new Dimension(getCurrentContentWidth(), Integer.MAX_VALUE));
         addContent(formCard);
-
-        // 4. Footer
-        addContentStrut(36);
-        footerBar = new FooterBar(controller);
-        footerBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        addContent(footerBar);
-        addContentStrut(36);
+        addContentStrut(32);
 
         updateNoticeBannerWidth(getCurrentContentWidth());
     }
@@ -170,7 +163,6 @@ public class LaporPage extends ResponsivePage {
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);
         updateNoticeBannerWidth(contentWidth);
-        footerBar.updateResponsive(contentWidth);
         formCard.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
     }
 

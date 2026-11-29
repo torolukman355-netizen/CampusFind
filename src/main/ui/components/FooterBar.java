@@ -27,9 +27,13 @@ public class FooterBar extends JPanel {
     public FooterBar(NavigationController controller) {
         super(new BorderLayout());
         this.controller = controller;
-        setOpaque(false);
+        setOpaque(true);
+        setBackground(Theme.NAVBAR_BACKGROUND);
         setAlignmentX(Component.CENTER_ALIGNMENT);
-        setBorder(javax.swing.BorderFactory.createEmptyBorder(28, 0, 28, 0));
+        setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.NAVBAR_BORDER),
+                javax.swing.BorderFactory.createEmptyBorder(14, 32, 14, 32)
+        ));
 
         initComponents();
 
