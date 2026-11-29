@@ -67,10 +67,9 @@ public final class NotificationMessages {
 
     public static String isiKandidatCocok(Item hilang, Item temuan, int skor) {
         return String.format(
-                "Sistem menemukan barang temuan (%s - %s) dengan kecocokan %d%% untuk laporan kehilangan Anda %s (%s).",
+                "Sistem menemukan barang temuan (%s - %s) yang cocok dengan laporan kehilangan Anda %s (%s).",
                 temuan.kode(),
                 temuan.getNama(),
-                skor,
                 hilang.kode(),
                 hilang.getNama()
         );

@@ -200,8 +200,13 @@ public class KandidatCocokDialog extends JDialog {
             titlePanel.add(lblNama);
             titlePanel.add(lblKode);
 
-            // Badge Skor (%)
-            JLabel badgeSkor = new JLabel("  " + match.getSkor() + "% Cocok  ");
+            // Badge Skor (angka % hanya ditampilkan untuk Petugas)
+            boolean bolehLihatSkor = appSession != null
+                    && appSession.punyaHak(com.campusfind.model.HakAkses.VERIFIKASI_LAPORAN);
+            String teksBadge = bolehLihatSkor
+                    ? "  " + match.getSkor() + "% Cocok  "
+                    : "  Kandidat Cocok  ";
+            JLabel badgeSkor = new JLabel(teksBadge);
             badgeSkor.setFont(Fonts.sans(12.5f, Font.BOLD));
             badgeSkor.setOpaque(true);
             if (match.getSkor() >= 85) {
