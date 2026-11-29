@@ -276,7 +276,7 @@ Lalu hapus baris `<sourceDirectory>` dari `pom.xml`, jalankan `mvn clean test`, 
 ### Fase 3: Logika dan desain
 
 - [x] S1: query terarah di repository
-- [ ] S2: pengklaim diambil dari user asli
+- [x] S2: pengklaim diambil dari user asli
 - [x] S3: role sebagai kolom
 - [x] S4: QR token acak dan alur pemindaian
 - [x] S5: perbaiki matching dan tambah tes kasus klaim palsu

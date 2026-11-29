@@ -6,6 +6,10 @@ import com.campusfind.model.KategoriBarang;
 import com.campusfind.model.Klaim;
 import com.campusfind.model.StatusItem;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -164,5 +168,61 @@ public class StatistikService {
             return YearMonth.from(item.getDibuatPada());
         }
         return null;
+    }
+
+    /**
+     * Mengekspor ringkasan statistik dan daftar item ke berkas CSV UTF-8 (R5).
+     */
+    public Path eksporStatistikCsv(List<Item> items, List<Klaim> daftarKlaim, Path outputFile) throws IOException {
+        if (outputFile == null) {
+            throw new IllegalArgumentException("Lokasi berkas CSV wajib ditentukan.");
+        }
+        List<Item> safeItems = items == null ? List.of() : items;
+        List<Klaim> safeKlaim = daftarKlaim == null ? List.of() : daftarKlaim;
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Bagian,Metrik,Nilai\n");
+        sb.append("Ringkasan,Total Laporan,").append(safeItems.size()).append('\n');
+        sb.append("Ringkasan,Barang Hilang,").append(hitungPerJenis(safeItems, JenisLaporan.HILANG)).append('\n');
+        sb.append("Ringkasan,Barang Temuan,").append(hitungPerJenis(safeItems, JenisLaporan.TEMUAN)).append('\n');
+        sb.append("Ringkasan,Tingkat Pengembalian (%),")
+                .append(Math.round(hitungTingkatPengembalianPersen(safeItems))).append('\n');
+        sb.append("Ringkasan,Rata-rata Waktu Kembali,")
+                .append(csvEscape(formatRataRataWaktuPengembalian(safeItems, safeKlaim))).append('\n');
+
+        for (Map.Entry<KategoriBarang, Long> entry : hitungPerKategori(safeItems).entrySet()) {
+            sb.append("Kategori,").append(csvEscape(entry.getKey().getLabel()))
+                    .append(',').append(entry.getValue()).append('\n');
+        }
+        Map<StatusItem, Long> perStatus = new EnumMap<>(StatusItem.class);
+        for (StatusItem st : StatusItem.values()) {
+            perStatus.put(st, 0L);
+        }
+        for (Item it : safeItems) {
+            if (it != null && it.getStatus() != null) {
+                perStatus.merge(it.getStatus(), 1L, Long::sum);
+            }
+        }
+        for (Map.Entry<StatusItem, Long> entry : perStatus.entrySet()) {
+            sb.append("Status,").append(csvEscape(entry.getKey().getLabel()))
+                    .append(',').append(entry.getValue()).append('\n');
+        }
+
+        if (outputFile.getParent() != null) {
+            Files.createDirectories(outputFile.getParent());
+        }
+        Files.writeString(outputFile, sb.toString(), StandardCharsets.UTF_8);
+        return outputFile;
+    }
+
+    private static String csvEscape(String value) {
+        if (value == null) {
+            return "";
+        }
+        String escaped = value.replace("\"", "\"\"");
+        if (escaped.contains(",") || escaped.contains("\"") || escaped.contains("\n")) {
+            return "\"" + escaped + "\"";
+        }
+        return escaped;
     }
 }

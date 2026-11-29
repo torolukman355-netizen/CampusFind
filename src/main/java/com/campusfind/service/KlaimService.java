@@ -18,6 +18,7 @@ import com.campusfind.repository.ItemRepository;
 import com.campusfind.repository.KlaimRepository;
 import com.campusfind.repository.NotificationRepository;
 import com.campusfind.repository.PosRepository;
+import com.campusfind.repository.UserRepository;
 import com.campusfind.validation.KlaimValidator;
 import com.campusfind.validation.ValidationResult;
 
@@ -52,6 +53,7 @@ public class KlaimService {
     private final Clock clock;
     private final Path buktiDir;
     private AuditLogRepository auditLogRepository;
+    private UserRepository userRepository;
 
     @SuppressWarnings("deprecation")
     private static boolean isStatusDiajukan(StatusKlaim status) {
@@ -87,6 +89,25 @@ public class KlaimService {
 
     public void setAuditLogRepository(AuditLogRepository auditLogRepository) {
         this.auditLogRepository = auditLogRepository;
+    }
+
+    public void setUserRepository(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    public synchronized Klaim ajukan(String itemId,
+                                     User pengklaim,
+                                     String ciriKhusus,
+                                     File buktiFile,
+                                     LocalDate tanggal,
+                                     SesiLayanan sesi,
+                                     boolean pernyataanIdentitas,
+                                     boolean pernyataanKepemilikan) {
+        if (pengklaim == null) {
+            throw new IllegalArgumentException("Pengguna pengklaim wajib login.");
+        }
+        return ajukan(itemId, pengklaim.getNomorIdentitas(), pengklaim.getNama(),
+                ciriKhusus, buktiFile, tanggal, sesi, pernyataanIdentitas, pernyataanKepemilikan);
     }
 
     public KlaimService(KlaimRepository klaimRepository,
@@ -151,9 +172,15 @@ public class KlaimService {
         // 4. Hitung skor kecocokan
         int skorKecocokan = matchingStrategy.skor(item.getCiriRahasia(), ciriKhusus);
 
-        // 5. Buat User berdasarkan panjang nomor identitas
+        // 5. Ambil User asli dari UserRepository jika tersedia (S2), fallback ke model jika mode unit test
         User pengklaim;
-        if (nomorIdentitas.length() == ServicePolicy.NIM_LENGTH) {
+        if (userRepository != null) {
+            pengklaim = userRepository.findById(nomorIdentitas)
+                    .orElseThrow(() -> new IllegalStateException("Akun pengklaim tidak ditemukan."));
+            if (!pengklaim.isAktif()) {
+                throw new IllegalStateException("Akun pengklaim sedang dinonaktifkan.");
+            }
+        } else if (nomorIdentitas.length() == ServicePolicy.NIM_LENGTH) {
             pengklaim = new Mahasiswa(namaPengklaim, nomorIdentitas);
         } else {
             pengklaim = new Petugas(namaPengklaim, nomorIdentitas);

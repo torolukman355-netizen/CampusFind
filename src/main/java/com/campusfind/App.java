@@ -143,6 +143,7 @@ public class App {
                 matchingStrategy,
                 clock
         );
+        klaimService.setUserRepository(userRepository);
         PosService posService = new PosService(posRepository);
         NotificationService notificationService = new NotificationService(notificationRepository);
         QRCodeService qrCodeService = new QRCodeService();

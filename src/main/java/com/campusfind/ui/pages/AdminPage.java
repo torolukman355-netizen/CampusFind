@@ -221,9 +221,16 @@ public class AdminPage extends JPanel {
         contentCardContainer = new JPanel(contentCardLayout);
         contentCardContainer.setOpaque(false);
 
+        JPanel exportBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        exportBar.setOpaque(false);
+        exportBar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JButton btnEksporCsv = buatTombolUtama("Ekspor Statistik CSV");
+        btnEksporCsv.addActionListener(e -> aksiEksporCsv(items, daftarKlaim));
+        exportBar.add(btnEksporCsv);
+
         contentCardContainer.add(wrapSection("Statistik & Grafik Layanan",
                 "Ringkasan metrik pelaporan, grafik tren, dan hak akses role Admin.",
-                statRow, chartRow, kartuHakAkses), "STATISTIK");
+                exportBar, statRow, chartRow, kartuHakAkses), "STATISTIK");
         contentCardContainer.add(wrapSection("Manajemen Pengguna",
                 "Kelola akun Mahasiswa & Petugas, tambah petugas baru, dan atur status aktif.",
                 kartuPengguna), "PENGGUNA");
@@ -874,6 +881,28 @@ public class AdminPage extends JPanel {
         container.add(Box.createVerticalStrut(4));
         container.add(field);
         container.add(Box.createVerticalStrut(10));
+    }
+
+    private void aksiEksporCsv(List<Item> items, List<Klaim> daftarKlaim) {
+        javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
+        chooser.setDialogTitle("Simpan Laporan Statistik CSV");
+        chooser.setSelectedFile(new java.io.File("laporan-statistik-campusfind.csv"));
+        if (chooser.showSaveDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        java.nio.file.Path target = chooser.getSelectedFile().toPath();
+        if (!target.getFileName().toString().toLowerCase().endsWith(".csv")) {
+            target = target.resolveSibling(target.getFileName() + ".csv");
+        }
+        try {
+            statistikService.eksporStatistikCsv(items, daftarKlaim, target);
+            JOptionPane.showMessageDialog(this,
+                    "Laporan CSV berhasil diekspor ke:\n" + target.toAbsolutePath(),
+                    "Ekspor Berhasil", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Gagal Mengekspor CSV", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private Map<String, Long> konversiDataKategori(Map<KategoriBarang, Long> perKategori) {
