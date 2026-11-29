@@ -255,17 +255,10 @@ public class AdminPage extends JPanel {
         topAndMenu.add(menuPanel, BorderLayout.CENTER);
         sidebar.add(topAndMenu, BorderLayout.NORTH);
 
-        // Bottom: Profil & Logout
+        // Bottom: Logout
         JPanel bottom = new JPanel();
         bottom.setLayout(new BoxLayout(bottom, BoxLayout.Y_AXIS));
         bottom.setOpaque(false);
-
-        JButton btnProfil = createSidebarActionButton("👤  Profil Saya", new Color(0xE9, 0xE7, 0xE4));
-        btnProfil.addActionListener(e -> {
-            if (controller != null) controller.navigateToProfil();
-        });
-        bottom.add(btnProfil);
-        bottom.add(Box.createVerticalStrut(6));
 
         JButton btnLogout = createSidebarActionButton("🚪  Keluar / Logout", new Color(0xFC, 0xA5, 0xA5));
         btnLogout.addActionListener(e -> {
