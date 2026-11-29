@@ -76,17 +76,29 @@ public class AuthService {
 
         String trimmed = email.trim();
         if (userRepository != null) {
-            Optional<User> existing = userRepository.findByEmail(trimmed);
-            if (existing.isPresent()) {
-                User user = existing.get();
-                if (!user.isAktif()) {
-                    throw new AksesDitolakException("Akun Anda telah dinonaktifkan. Silakan hubungi admin.");
-                }
-                session.login(user);
-                return user;
+            // Jangan membocorkan apakah email atau kata sandi yang salah.
+            User user = userRepository.findByEmail(trimmed)
+                    .orElseThrow(() -> new AksesDitolakException("Email atau kata sandi salah."));
+
+            if (!user.isAktif()) {
+                throw new AksesDitolakException("Akun Anda telah dinonaktifkan. Silakan hubungi admin.");
             }
+
+            if (password == null || !user.cekPassword(password)) {
+                throw new AksesDitolakException("Email atau kata sandi salah.");
+            }
+
+            // Migrasi transparan data lama yang masih menyimpan kata sandi sebagai teks biasa.
+            if (com.campusfind.util.PasswordUtil.needsRehash(user.getPasswordHash())) {
+                user.setPasswordHash(password);
+                userRepository.save(user);
+            }
+
+            session.login(user);
+            return user;
         }
 
+        // Mode demo tanpa repositori (mis. unit test lama): buat sesi berdasarkan pola email.
         String lower = trimmed.toLowerCase();
         Role role;
         String id;
@@ -111,9 +123,6 @@ public class AuthService {
         }
 
         User user = buatUser(role, nama, id, trimmed, password, true);
-        if (userRepository != null) {
-            userRepository.save(user);
-        }
         session.login(user);
         return user;
     }
@@ -276,6 +285,67 @@ public class AuthService {
         );
         userRepository.save(pengganti);
         return pengganti;
+    }
+
+    /**
+     * Memperbarui nama dan email pengguna yang terdaftar (CRUD Update oleh Admin).
+     */
+    public User ubahDataUser(String nomorIdentitasTarget, String namaBaru, String emailBaru) {
+        pastikanAksesAdmin();
+        if (userRepository == null) {
+            throw new ValidationException("Repositori pengguna tidak tersedia.");
+        }
+        if (nomorIdentitasTarget == null || nomorIdentitasTarget.isBlank()) {
+            throw new ValidationException("Nomor identitas pengguna wajib dipilih.");
+        }
+        String namaBersih = namaBaru == null ? "" : namaBaru.trim();
+        String emailBersih = emailBaru == null ? "" : emailBaru.trim();
+        if (namaBersih.isEmpty()) {
+            throw new ValidationException("Nama pengguna tidak boleh kosong.");
+        }
+        if (emailBersih.isEmpty() || !emailBersih.contains("@")) {
+            throw new ValidationException("Format email tidak valid.");
+        }
+
+        String targetId = nomorIdentitasTarget.trim();
+        User lama = userRepository.findById(targetId)
+                .orElseThrow(() -> new NotFoundException("Pengguna dengan identitas '" + targetId + "' tidak ditemukan."));
+
+        User pengganti = buatUser(
+                lama.getRole(),
+                namaBersih,
+                lama.getNomorIdentitas(),
+                emailBersih,
+                lama.getPasswordHash(),
+                lama.isAktif()
+        );
+        userRepository.save(pengganti);
+        return pengganti;
+    }
+
+    /**
+     * Menghapus akun pengguna berdasarkan nomor identitas (CRUD Delete oleh Admin).
+     * Admin tidak diizinkan menghapus akunnya sendiri.
+     */
+    public boolean hapusUser(String nomorIdentitasTarget) {
+        pastikanAksesAdmin();
+        if (userRepository == null) {
+            throw new ValidationException("Repositori pengguna tidak tersedia.");
+        }
+        if (nomorIdentitasTarget == null || nomorIdentitasTarget.isBlank()) {
+            throw new ValidationException("Nomor identitas pengguna wajib dipilih.");
+        }
+
+        String targetId = nomorIdentitasTarget.trim();
+        if (session.isLoggedIn()
+                && targetId.equalsIgnoreCase(session.getUser().getNomorIdentitas())) {
+            throw new ValidationException("Admin tidak dapat menghapus akunnya sendiri.");
+        }
+
+        userRepository.findById(targetId)
+                .orElseThrow(() -> new NotFoundException("Pengguna dengan identitas '" + targetId + "' tidak ditemukan."));
+
+        return userRepository.deleteById(targetId);
     }
 
     private void pastikanAksesAdmin() {

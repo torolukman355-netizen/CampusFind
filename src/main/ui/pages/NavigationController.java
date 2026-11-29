@@ -266,12 +266,16 @@ public class NavigationController {
     }
 
     public void navigateToAdmin() {
+        navigateToAdmin("STATISTIK");
+    }
+
+    public void navigateToAdmin(String initialSection) {
         denganHak(HakAkses.LIHAT_STATISTIK,
                 "Dashboard Admin hanya dapat diakses oleh Admin.",
                 () -> {
                     setNavBarVisible(false);
                     pushHistory("ADMIN");
-                    viewSetter.accept(new AdminPage(this, itemService, klaimRepository, appSession));
+                    viewSetter.accept(new AdminPage(this, itemService, klaimRepository, appSession, initialSection));
                     updateNotificationCount();
                 });
     }

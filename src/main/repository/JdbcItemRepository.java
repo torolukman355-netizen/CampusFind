@@ -196,6 +196,21 @@ public class JdbcItemRepository implements ItemRepository {
         }
     }
 
+    @Override
+    public boolean deleteById(String id) {
+        if (id == null || id.isBlank()) {
+            return false;
+        }
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement ps = connection.prepareStatement(
+                     "DELETE FROM items WHERE id = ?")) {
+            ps.setString(1, id.trim());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw JdbcSupport.failure("menghapus item " + id, e);
+        }
+    }
+
     // ── Private helpers ──────────────────────────────────────────────────
 
     private List<Item> query(String sql, String... parameters) {

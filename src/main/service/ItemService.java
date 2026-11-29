@@ -88,7 +88,9 @@ public class ItemService {
         }
 
         String id = itemRepository.nextId();
-        StatusItem status = (jenis == JenisLaporan.TEMUAN) ? StatusItem.TERSEDIA : StatusItem.DICARI;
+        // US-009/US-011: setiap laporan baru wajib masuk antrean verifikasi Petugas
+        // terlebih dahulu. Status TERSEDIA/DICARI baru diberikan setelah diverifikasi.
+        StatusItem status = StatusItem.DILAPORKAN;
 
         String fotoPath = null;
         byte[] fotoBytes = null;
@@ -185,5 +187,26 @@ public class ItemService {
 
     public Optional<Item> findById(String id) {
         return itemRepository.findById(id);
+    }
+
+    /**
+     * Memperbarui data barang (misalnya status atau tempat penitipan) oleh Admin/Petugas.
+     */
+    public Item simpanPerubahan(Item item) {
+        if (item == null || item.getId() == null || item.getId().isBlank()) {
+            throw new IllegalArgumentException("Data barang tidak valid.");
+        }
+        itemRepository.save(item);
+        return item;
+    }
+
+    /**
+     * Menghapus laporan barang berdasarkan ID.
+     */
+    public boolean hapusBarang(String id) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("ID barang wajib dipilih.");
+        }
+        return itemRepository.deleteById(id.trim());
     }
 }

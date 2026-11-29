@@ -25,9 +25,12 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JTextArea;
+import java.time.LocalDate;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
@@ -70,6 +73,9 @@ import java.util.function.IntConsumer;
 public class AdminPage extends JPanel {
 
     private final NavigationController controller;
+    private final ItemService itemService;
+    private final KlaimRepository klaimRepository;
+    private final AppSession appSession;
     private final StatistikService statistikService = new StatistikService();
     private final JPanel statRow;
     private final JPanel chartRow;
@@ -90,8 +96,19 @@ public class AdminPage extends JPanel {
                      ItemService itemService,
                      KlaimRepository klaimRepository,
                      AppSession appSession) {
+        this(controller, itemService, klaimRepository, appSession, "STATISTIK");
+    }
+
+    public AdminPage(NavigationController controller,
+                     ItemService itemService,
+                     KlaimRepository klaimRepository,
+                     AppSession appSession,
+                     String initialSection) {
         super(new BorderLayout());
         this.controller = controller;
+        this.itemService = itemService;
+        this.klaimRepository = klaimRepository;
+        this.appSession = appSession;
         setBackground(Theme.PAGE_BACKGROUND);
 
         List<Item> items = itemService.findAll();
@@ -218,7 +235,8 @@ public class AdminPage extends JPanel {
                 kartuKlaim), "KLAIM");
 
         add(contentCardContainer, BorderLayout.CENTER);
-        switchSection("STATISTIK");
+        switchSection(initialSection != null && sidebarButtons.containsKey(initialSection)
+                ? initialSection : "STATISTIK");
     }
 
     private JPanel buildSidebar(AppSession appSession) {
@@ -476,19 +494,386 @@ public class AdminPage extends JPanel {
     }
 
     private RoundedPanel buatTabelBarang(String judul, String keterangan, List<Item> daftarBarang) {
-        RoundedPanel panel = buatTabel(
-                judul + " (" + daftarBarang.size() + ")",
-                keterangan,
-                new String[]{"ID", "Jenis", "Nama Barang", "Status", "Pelapor", "Role"},
-                dataLaporanTerbaru(daftarBarang),
-                row -> {
-                    if (row >= 0 && row < daftarBarang.size()) {
-                        ItemDetailDialog.show(this, daftarBarang.get(row));
+        RoundedPanel card = new RoundedPanel(new BorderLayout(0, 12),
+                Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
+        card.setBorder(BorderFactory.createEmptyBorder(18, 20, 16, 20));
+        card.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel topRow = new JPanel(new BorderLayout(12, 0));
+        topRow.setOpaque(false);
+
+        JPanel headerPanel = new JPanel();
+        headerPanel.setOpaque(false);
+        headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
+
+        JLabel lblJudul = new JLabel(judul + " (" + daftarBarang.size() + ")");
+        lblJudul.setFont(Fonts.sans(14.5f, Font.BOLD));
+        lblJudul.setForeground(Theme.TEXT_PRIMARY);
+
+        JLabel lblKet = new JLabel(keterangan);
+        lblKet.setFont(Fonts.sans(11.5f, Font.PLAIN));
+        lblKet.setForeground(Theme.TEXT_MUTED);
+
+        headerPanel.add(lblJudul);
+        headerPanel.add(Box.createVerticalStrut(2));
+        headerPanel.add(lblKet);
+
+        String[] kolom = {"ID", "Jenis", "Nama Barang", "Status", "Pelapor", "Role"};
+        Object[][] data = dataLaporanTerbaru(daftarBarang);
+
+        JTable tabel = new JTable(new DefaultTableModel(data, kolom) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
+        tabel.setFont(Fonts.sans(12f, Font.PLAIN));
+        tabel.setRowHeight(34);
+        tabel.setForeground(Theme.TEXT_PRIMARY);
+        tabel.setBackground(Theme.INPUT_BACKGROUND);
+        tabel.setGridColor(Theme.CARD_DIVIDER);
+        tabel.setSelectionBackground(new Color(0xED, 0xE6, 0xDA));
+        tabel.setSelectionForeground(Theme.TEXT_PRIMARY);
+        tabel.setShowVerticalLines(false);
+        tabel.setFillsViewportHeight(true);
+        tabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        tabel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int row = tabel.rowAtPoint(e.getPoint());
+                if (row >= 0) {
+                    tabel.setRowSelectionInterval(row, row);
+                    if (e.getClickCount() == 2 && row < daftarBarang.size()) {
+                        ItemDetailDialog.show(AdminPage.this, daftarBarang.get(row));
                     }
                 }
-        );
-        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        return panel;
+            }
+        });
+
+        JTableHeader header = tabel.getTableHeader();
+        header.setFont(Fonts.sans(11.5f, Font.BOLD));
+        header.setForeground(Theme.TEXT_SECONDARY);
+        header.setBackground(Theme.CARD_BACKGROUND);
+
+        JPanel actionGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actionGroup.setOpaque(false);
+
+        JButton btnDetail = buatTombolSekunder("Lihat Detail");
+        btnDetail.addActionListener(e -> {
+            int row = tabel.getSelectedRow();
+            if (row < 0 || row >= daftarBarang.size()) {
+                JOptionPane.showMessageDialog(this, "Pilih salah satu barang pada tabel terlebih dahulu.",
+                        "Pilih Barang", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            ItemDetailDialog.show(this, daftarBarang.get(row));
+        });
+
+        JButton btnEdit = buatTombolSekunder("Edit Barang");
+        btnEdit.addActionListener(e -> {
+            int row = tabel.getSelectedRow();
+            if (row < 0 || row >= daftarBarang.size()) {
+                JOptionPane.showMessageDialog(this, "Pilih salah satu barang pada tabel terlebih dahulu.",
+                        "Pilih Barang", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            bukaDialogEditBarang(daftarBarang.get(row));
+        });
+
+        JButton btnHapus = buatTombolSekunder("Hapus");
+        btnHapus.setForeground(new Color(0x99, 0x1B, 0x1B));
+        btnHapus.addActionListener(e -> {
+            int row = tabel.getSelectedRow();
+            if (row < 0 || row >= daftarBarang.size()) {
+                JOptionPane.showMessageDialog(this, "Pilih salah satu barang pada tabel terlebih dahulu.",
+                        "Pilih Barang", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            aksiHapusBarang(daftarBarang.get(row));
+        });
+
+        JButton btnTambah = buatTombolUtama("+ Tambah Barang");
+        btnTambah.addActionListener(e -> bukaDialogTambahBarang());
+
+        actionGroup.add(btnDetail);
+        actionGroup.add(btnEdit);
+        actionGroup.add(btnHapus);
+        actionGroup.add(btnTambah);
+
+        topRow.add(headerPanel, BorderLayout.WEST);
+        topRow.add(actionGroup, BorderLayout.EAST);
+
+        JScrollPane scroll = new JScrollPane(tabel);
+        scroll.setPreferredSize(new Dimension(100, Math.max(120, Math.min(320, 42 + (data.length * 34)))));
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getViewport().setBackground(Theme.INPUT_BACKGROUND);
+
+        card.add(topRow, BorderLayout.NORTH);
+        card.add(scroll, BorderLayout.CENTER);
+        return card;
+    }
+
+    private JButton buatTombolUtama(String teks) {
+        JButton btn = new JButton(teks) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getModel().isRollover() ? Theme.TEXT_PRIMARY : Theme.BUTTON_DARK_BG);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        btn.setFont(Fonts.sans(11.5f, Font.BOLD));
+        btn.setForeground(Color.WHITE);
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setOpaque(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        return btn;
+    }
+
+    private void muatUlangLaporanAdmin() {
+        if (controller != null) {
+            controller.navigateToAdmin("LAPORAN");
+        }
+    }
+
+    private void bukaDialogTambahBarang() {
+        if (itemService == null) {
+            return;
+        }
+        Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
+        JDialog dialog = new JDialog(parent, "Tambah Laporan Barang Baru", true);
+        dialog.setLayout(new BorderLayout());
+        dialog.setSize(480, 560);
+        dialog.setLocationRelativeTo(this);
+        dialog.setResizable(false);
+
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setBackground(Theme.PAGE_BACKGROUND);
+        content.setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
+
+        JLabel title = new JLabel("Tambah Laporan Barang");
+        title.setFont(Fonts.sans(16f, Font.BOLD));
+        title.setForeground(Theme.TEXT_PRIMARY);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        content.add(title);
+        content.add(Box.createVerticalStrut(14));
+
+        JComboBox<JenisLaporan> cbJenis = new JComboBox<>(JenisLaporan.values());
+        cbJenis.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        cbJenis.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        cbJenis.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JTextField txtNama = new JTextField();
+        txtNama.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtNama.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtNama.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JComboBox<KategoriBarang> cbKategori = new JComboBox<>(KategoriBarang.values());
+        cbKategori.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        cbKategori.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        cbKategori.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JTextField txtLokasi = new JTextField();
+        txtLokasi.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtLokasi.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtLokasi.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JTextField txtPos = new JTextField("Pos Keamanan Utama");
+        txtPos.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtPos.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtPos.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JTextArea txtDeskripsi = new JTextArea(3, 20);
+        txtDeskripsi.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtDeskripsi.setLineWrap(true);
+        txtDeskripsi.setWrapStyleWord(true);
+        JScrollPane scrollDesk = new JScrollPane(txtDeskripsi);
+        scrollDesk.setMaximumSize(new Dimension(Integer.MAX_VALUE, 76));
+        scrollDesk.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JTextField txtCiri = new JTextField();
+        txtCiri.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtCiri.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtCiri.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        tambahFieldDialog(content, "Jenis Laporan", cbJenis);
+        tambahFieldDialog(content, "Nama Barang", txtNama);
+        tambahFieldDialog(content, "Kategori", cbKategori);
+        tambahFieldDialog(content, "Lokasi Kejadian", txtLokasi);
+        tambahFieldDialog(content, "Pos Penyimpanan (untuk Temuan)", txtPos);
+        tambahFieldDialog(content, "Deskripsi", scrollDesk);
+        tambahFieldDialog(content, "Ciri Khusus / Rahasia", txtCiri);
+
+        content.add(Box.createVerticalStrut(12));
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        btnRow.setOpaque(false);
+        btnRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JButton btnBatal = buatTombolSekunder("Batal");
+        btnBatal.addActionListener(e -> dialog.dispose());
+
+        JButton btnSimpan = buatTombolUtama("Simpan Barang");
+        btnSimpan.addActionListener(e -> {
+            try {
+                JenisLaporan jenis = (JenisLaporan) cbJenis.getSelectedItem();
+                KategoriBarang kategori = (KategoriBarang) cbKategori.getSelectedItem();
+                String nama = txtNama.getText().trim();
+                String lokasi = txtLokasi.getText().trim();
+                String pos = txtPos.getText().trim();
+                String deskripsi = txtDeskripsi.getText().trim();
+                String ciri = txtCiri.getText().trim().isEmpty() ? "-" : txtCiri.getText().trim();
+                String namaPelapor = (appSession != null && appSession.getNama() != null)
+                        ? appSession.getNama() : "Administrator";
+                String nomorId = (appSession != null && appSession.isLoggedIn())
+                        ? appSession.getUser().getNomorIdentitas() : "ADMIN001";
+
+                itemService.laporkan(
+                        jenis, nama, kategori, deskripsi, lokasi, LocalDate.now(),
+                        jenis == JenisLaporan.TEMUAN ? pos : null,
+                        null, ciri, namaPelapor, nomorId, "", ""
+                );
+                dialog.dispose();
+                muatUlangLaporanAdmin();
+                JOptionPane.showMessageDialog(this,
+                        "Barang \"" + nama + "\" berhasil ditambahkan.",
+                        "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(dialog, ex.getMessage(),
+                        "Gagal Menambah Barang", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        btnRow.add(btnBatal);
+        btnRow.add(btnSimpan);
+        content.add(btnRow);
+
+        dialog.add(new JScrollPane(content), BorderLayout.CENTER);
+        dialog.setVisible(true);
+    }
+
+    private void bukaDialogEditBarang(Item item) {
+        if (itemService == null || item == null) {
+            return;
+        }
+        Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
+        JDialog dialog = new JDialog(parent, "Edit Data Barang", true);
+        dialog.setLayout(new BorderLayout());
+        dialog.setSize(420, 340);
+        dialog.setLocationRelativeTo(this);
+        dialog.setResizable(false);
+
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setBackground(Theme.PAGE_BACKGROUND);
+        content.setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
+
+        JLabel title = new JLabel("Edit Barang: " + item.getNama());
+        title.setFont(Fonts.sans(15.5f, Font.BOLD));
+        title.setForeground(Theme.TEXT_PRIMARY);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        content.add(title);
+
+        String jenisLabel = item.getJenis() == JenisLaporan.TEMUAN ? "Temuan" : "Hilang";
+        JLabel sub = new JLabel("ID: " + item.getId() + "  •  " + jenisLabel);
+        sub.setFont(Fonts.sans(11.5f, Font.PLAIN));
+        sub.setForeground(Theme.TEXT_MUTED);
+        sub.setAlignmentX(Component.LEFT_ALIGNMENT);
+        content.add(sub);
+        content.add(Box.createVerticalStrut(16));
+
+        JComboBox<StatusItem> cbStatus = new JComboBox<>(StatusItem.values());
+        cbStatus.setSelectedItem(item.getStatus());
+        cbStatus.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        cbStatus.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        cbStatus.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JTextField txtPenitipan = new JTextField(
+                item.getTempatPenitipan() != null ? item.getTempatPenitipan() : "");
+        txtPenitipan.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtPenitipan.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtPenitipan.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        tambahFieldDialog(content, "Status Barang", cbStatus);
+        tambahFieldDialog(content, "Tempat Penitipan / Pos", txtPenitipan);
+
+        content.add(Box.createVerticalStrut(14));
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        btnRow.setOpaque(false);
+        btnRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JButton btnBatal = buatTombolSekunder("Batal");
+        btnBatal.addActionListener(e -> dialog.dispose());
+
+        JButton btnSimpan = buatTombolUtama("Simpan Perubahan");
+        btnSimpan.addActionListener(e -> {
+            try {
+                StatusItem statusBaru = (StatusItem) cbStatus.getSelectedItem();
+                if (statusBaru != null) {
+                    item.setStatus(statusBaru);
+                }
+                String penitipan = txtPenitipan.getText().trim();
+                item.setTempatPenitipan(penitipan.isEmpty() ? null : penitipan);
+                itemService.simpanPerubahan(item);
+                dialog.dispose();
+                muatUlangLaporanAdmin();
+                JOptionPane.showMessageDialog(this,
+                        "Data barang \"" + item.getNama() + "\" berhasil diperbarui.",
+                        "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(dialog, ex.getMessage(),
+                        "Gagal Memperbarui Barang", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        btnRow.add(btnBatal);
+        btnRow.add(btnSimpan);
+        content.add(btnRow);
+
+        dialog.add(content, BorderLayout.CENTER);
+        dialog.setVisible(true);
+    }
+
+    private void aksiHapusBarang(Item item) {
+        if (itemService == null || item == null) {
+            return;
+        }
+        int konfirmasi = JOptionPane.showConfirmDialog(this,
+                "Yakin ingin menghapus barang \"" + item.getNama() + "\" (" + item.getId() + ")?\n"
+                        + "Tindakan ini tidak dapat dibatalkan.",
+                "Konfirmasi Hapus Barang",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+        if (konfirmasi != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            itemService.hapusBarang(item.getId());
+            muatUlangLaporanAdmin();
+            JOptionPane.showMessageDialog(this,
+                    "Barang \"" + item.getNama() + "\" berhasil dihapus.",
+                    "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Gagal Menghapus Barang", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void tambahFieldDialog(JPanel container, String label, Component field) {
+        JLabel lbl = new JLabel(label);
+        lbl.setFont(Fonts.sans(11.5f, Font.BOLD));
+        lbl.setForeground(Theme.TEXT_SECONDARY);
+        lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        container.add(lbl);
+        container.add(Box.createVerticalStrut(4));
+        container.add(field);
+        container.add(Box.createVerticalStrut(10));
     }
 
     private Map<String, Long> konversiDataKategori(Map<KategoriBarang, Long> perKategori) {
@@ -834,11 +1219,18 @@ public class AdminPage extends JPanel {
         JPanel actionGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         actionGroup.setOpaque(false);
 
+        JButton btnEditData = buatTombolSekunder("Edit Data");
+        btnEditData.addActionListener(e -> aksiEditPengguna());
+
         JButton btnUbahRole = buatTombolSekunder("Ubah Role");
         btnUbahRole.addActionListener(e -> aksiUbahRolePengguna());
 
         JButton btnToggleAktif = buatTombolSekunder("Aktifkan / Nonaktifkan");
         btnToggleAktif.addActionListener(e -> aksiToggleAktifPengguna());
+
+        JButton btnHapusAkun = buatTombolSekunder("Hapus Akun");
+        btnHapusAkun.setForeground(new Color(0x99, 0x1B, 0x1B));
+        btnHapusAkun.addActionListener(e -> aksiHapusPengguna());
 
         JButton btnTambahPetugas = new JButton("+ Beri Akses Petugas") {
             @Override
@@ -861,8 +1253,10 @@ public class AdminPage extends JPanel {
         btnTambahPetugas.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
         btnTambahPetugas.addActionListener(e -> bukaDialogTambahPetugas());
 
+        actionGroup.add(btnEditData);
         actionGroup.add(btnUbahRole);
         actionGroup.add(btnToggleAktif);
+        actionGroup.add(btnHapusAkun);
         actionGroup.add(btnTambahPetugas);
 
         topRow.add(headerPanel, BorderLayout.CENTER);
@@ -883,8 +1277,8 @@ public class AdminPage extends JPanel {
         tabelPengguna.setForeground(Theme.TEXT_PRIMARY);
         tabelPengguna.setBackground(Theme.INPUT_BACKGROUND);
         tabelPengguna.setGridColor(Theme.CARD_DIVIDER);
-        tabelPengguna.setSelectionBackground(new Color(0xEE, 0xF2, 0xFF));
-        tabelPengguna.setSelectionForeground(new Color(0x1E, 0x1B, 0x4B));
+        tabelPengguna.setSelectionBackground(new Color(0xED, 0xE6, 0xDA));
+        tabelPengguna.setSelectionForeground(Theme.TEXT_PRIMARY);
         tabelPengguna.setShowVerticalLines(false);
         tabelPengguna.setFillsViewportHeight(true);
 
@@ -994,6 +1388,116 @@ public class AdminPage extends JPanel {
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(),
                     "Gagal Mengubah Role", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void aksiEditPengguna() {
+        int row = tabelPengguna.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih salah satu pengguna pada tabel terlebih dahulu.",
+                    "Pilih Pengguna", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String id = String.valueOf(userTableModel.getValueAt(row, 0));
+        String namaLama = String.valueOf(userTableModel.getValueAt(row, 1));
+        String emailLama = String.valueOf(userTableModel.getValueAt(row, 2));
+
+        Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
+        JDialog dialog = new JDialog(parent, "Edit Data Pengguna", true);
+        dialog.setLayout(new BorderLayout());
+        dialog.setSize(400, 290);
+        dialog.setLocationRelativeTo(this);
+        dialog.setResizable(false);
+
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setBackground(Theme.PAGE_BACKGROUND);
+        content.setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
+
+        JLabel title = new JLabel("Edit Pengguna (" + id + ")");
+        title.setFont(Fonts.sans(15.5f, Font.BOLD));
+        title.setForeground(Theme.TEXT_PRIMARY);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        content.add(title);
+        content.add(Box.createVerticalStrut(14));
+
+        JTextField txtNama = new JTextField(namaLama);
+        txtNama.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtNama.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtNama.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JTextField txtEmail = new JTextField(emailLama);
+        txtEmail.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtEmail.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtEmail.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        tambahFieldDialog(content, "Nama Lengkap", txtNama);
+        tambahFieldDialog(content, "Email", txtEmail);
+
+        content.add(Box.createVerticalStrut(10));
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        btnRow.setOpaque(false);
+        btnRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JButton btnBatal = buatTombolSekunder("Batal");
+        btnBatal.addActionListener(e -> dialog.dispose());
+
+        JButton btnSimpan = buatTombolUtama("Simpan Perubahan");
+        btnSimpan.addActionListener(e -> {
+            try {
+                if (controller != null && controller.getAuthService() != null) {
+                    controller.getAuthService().ubahDataUser(id, txtNama.getText().trim(), txtEmail.getText().trim());
+                }
+                refreshTabelPengguna();
+                dialog.dispose();
+                JOptionPane.showMessageDialog(this,
+                        "Data pengguna " + id + " berhasil diperbarui.",
+                        "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(dialog, ex.getMessage(),
+                        "Gagal Memperbarui Data", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        btnRow.add(btnBatal);
+        btnRow.add(btnSimpan);
+        content.add(btnRow);
+
+        dialog.add(content, BorderLayout.CENTER);
+        dialog.setVisible(true);
+    }
+
+    private void aksiHapusPengguna() {
+        int row = tabelPengguna.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih salah satu pengguna pada tabel terlebih dahulu.",
+                    "Pilih Pengguna", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String id = String.valueOf(userTableModel.getValueAt(row, 0));
+        String nama = String.valueOf(userTableModel.getValueAt(row, 1));
+
+        int konfirmasi = JOptionPane.showConfirmDialog(this,
+                "Yakin ingin menghapus akun " + nama + " (" + id + ")?\n"
+                        + "Tindakan ini tidak dapat dibatalkan.",
+                "Konfirmasi Hapus Akun",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+        if (konfirmasi != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            if (controller != null && controller.getAuthService() != null) {
+                controller.getAuthService().hapusUser(id);
+            }
+            refreshTabelPengguna();
+            JOptionPane.showMessageDialog(this,
+                    "Akun " + nama + " (" + id + ") berhasil dihapus.",
+                    "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Gagal Menghapus Akun", JOptionPane.ERROR_MESSAGE);
         }
     }
 

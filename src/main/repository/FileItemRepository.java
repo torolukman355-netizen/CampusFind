@@ -111,6 +111,21 @@ public class FileItemRepository implements ItemRepository {
         }
     }
 
+    @Override
+    public boolean deleteById(String id) {
+        if (id == null || id.isBlank()) {
+            return false;
+        }
+        DataSnapshot snap = dataStore.getSnapshot();
+        Item removed = snap.getItems().remove(id.trim());
+        if (removed != null) {
+            dataStore.saveSnapshot();
+            LOG.fine("Item " + id + " dihapus.");
+            return true;
+        }
+        return false;
+    }
+
     private boolean containsIgnoreCase(String text, String lowerQuery) {
         return text != null && text.toLowerCase().contains(lowerQuery);
     }

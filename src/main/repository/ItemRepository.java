@@ -34,4 +34,6 @@ public interface ItemRepository {
     String nextId();
 
     void updateStatus(String id, StatusItem status);
+
+    boolean deleteById(String id);
 }
