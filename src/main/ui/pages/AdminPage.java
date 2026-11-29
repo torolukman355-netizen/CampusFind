@@ -31,6 +31,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
@@ -147,21 +148,50 @@ public class AdminPage extends JPanel {
                 dataKlaim(daftarKlaim));
         kartuKlaim.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        List<Item> laporanTerbaru = items.stream()
+        List<Item> sortedItems = items.stream()
                 .sorted(Comparator.comparing(Item::getDibuatPada).reversed())
-                .limit(12)
                 .toList();
 
-        kartuLaporan = buatTabel("Laporan Terbaru",
-                "Laporan terakhir - klik salah satu baris untuk melihat detail & foto",
-                new String[]{"ID", "Jenis", "Nama Barang", "Status", "Pelapor", "Role"},
-                dataLaporanTerbaru(laporanTerbaru),
-                row -> {
-                    if (row >= 0 && row < laporanTerbaru.size()) {
-                        ItemDetailDialog.show(this, laporanTerbaru.get(row));
-                    }
-                });
-        kartuLaporan.setAlignmentX(Component.LEFT_ALIGNMENT);
+        List<Item> daftarDilaporkan = sortedItems.stream()
+                .filter(i -> i.getStatus() == StatusItem.DILAPORKAN)
+                .toList();
+        List<Item> daftarHilang = sortedItems.stream()
+                .filter(i -> i.getJenis() == JenisLaporan.HILANG)
+                .toList();
+        List<Item> daftarDitemukan = sortedItems.stream()
+                .filter(i -> i.getJenis() == JenisLaporan.TEMUAN)
+                .toList();
+        List<Item> daftarSelesai = sortedItems.stream()
+                .filter(i -> i.getStatus() == StatusItem.DIKEMBALIKAN || i.getStatus() == StatusItem.DISERAHKAN)
+                .toList();
+
+        kartuLaporan = buatTabelBarang("Semua Laporan",
+                "Daftar seluruh laporan — klik salah satu baris untuk melihat detail & foto",
+                sortedItems);
+
+        JTabbedPane laporanTabs = new JTabbedPane();
+        laporanTabs.setFont(Fonts.sans(12.5f, Font.BOLD));
+        laporanTabs.setBackground(Theme.CARD_BACKGROUND);
+        laporanTabs.setForeground(Theme.TEXT_PRIMARY);
+        laporanTabs.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        laporanTabs.addTab("Dilaporkan (" + daftarDilaporkan.size() + ")",
+                buatTabelBarang("Barang Dilaporkan",
+                        "Laporan baru yang masih menunggu verifikasi petugas — klik baris untuk detail & foto",
+                        daftarDilaporkan));
+        laporanTabs.addTab("Barang Hilang (" + daftarHilang.size() + ")",
+                buatTabelBarang("Daftar Barang Hilang",
+                        "Seluruh laporan kehilangan barang oleh mahasiswa — klik baris untuk detail & foto",
+                        daftarHilang));
+        laporanTabs.addTab("Barang Ditemukan (" + daftarDitemukan.size() + ")",
+                buatTabelBarang("Daftar Barang Ditemukan",
+                        "Seluruh laporan barang temuan di kampus — klik baris untuk detail & foto",
+                        daftarDitemukan));
+        laporanTabs.addTab("Selesai (" + daftarSelesai.size() + ")",
+                buatTabelBarang("Barang Sudah Dikembalikan",
+                        "Barang yang telah selesai diserahterimakan kepada pemiliknya",
+                        daftarSelesai));
+        laporanTabs.addTab("Distribusi Status", kartuStatus);
 
         kartuHakAkses = buatKartuHakAkses(appSession);
         kartuHakAkses.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -177,8 +207,8 @@ public class AdminPage extends JPanel {
                 "Kelola akun Mahasiswa & Petugas, tambah petugas baru, dan atur status aktif.",
                 kartuPengguna), "PENGGUNA");
         contentCardContainer.add(wrapSection("Laporan & Status Barang",
-                "Pantau laporan masuk terbaru dan distribusi status barang di sistem.",
-                kartuLaporan, kartuStatus), "LAPORAN");
+                "Data barang dipisahkan berdasarkan kategori Dilaporkan, Hilang, Ditemukan, dan Selesai.",
+                laporanTabs), "LAPORAN");
         contentCardContainer.add(wrapSection("Ringkasan Klaim",
                 "Rekapitulasi status pengajuan dan verifikasi klaim mahasiswa.",
                 kartuKlaim), "KLAIM");
@@ -374,6 +404,22 @@ public class AdminPage extends JPanel {
         scroll.getVerticalScrollBar().setUnitIncrement(16);
         scroll.getViewport().setBackground(Theme.PAGE_BACKGROUND);
         return scroll;
+    }
+
+    private RoundedPanel buatTabelBarang(String judul, String keterangan, List<Item> daftarBarang) {
+        RoundedPanel panel = buatTabel(
+                judul + " (" + daftarBarang.size() + ")",
+                keterangan,
+                new String[]{"ID", "Jenis", "Nama Barang", "Status", "Pelapor", "Role"},
+                dataLaporanTerbaru(daftarBarang),
+                row -> {
+                    if (row >= 0 && row < daftarBarang.size()) {
+                        ItemDetailDialog.show(this, daftarBarang.get(row));
+                    }
+                }
+        );
+        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return panel;
     }
 
     private Map<String, Long> konversiDataKategori(Map<KategoriBarang, Long> perKategori) {
