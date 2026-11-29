@@ -5,6 +5,7 @@ import com.campusfind.model.ItemFactory;
 import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KategoriBarang;
 import com.campusfind.model.Klaim;
+import com.campusfind.model.Mahasiswa;
 import com.campusfind.model.Notification;
 import com.campusfind.model.Petugas;
 import com.campusfind.model.SesiLayanan;
@@ -493,6 +494,9 @@ class KlaimServiceTest {
         Klaim updatedKlaim1 = klaimRepository.findById(klaim1.getId()).orElseThrow();
         assertEquals(StatusKlaim.DISETUJUI, updatedKlaim1.getStatus());
 
+        // US-020: klaim disetujui mengubah status item menjadi DIKLAIM
+        assertEquals(StatusItem.DIKLAIM, itemRepository.findById(item.getId()).orElseThrow().getStatus());
+
         // Klaim2 otomatis ditolak
         Klaim updatedKlaim2 = klaimRepository.findById(klaim2.getId()).orElseThrow();
         assertEquals(StatusKlaim.DITOLAK, updatedKlaim2.getStatus());
@@ -566,5 +570,16 @@ class KlaimServiceTest {
         assertThrows(SecurityException.class, () ->
                 klaimService.tolak(klaim.getId(), "Alasan penolakan valid", null)
         );
+
+        Mahasiswa mahasiswa = new Mahasiswa("Budi", "123456789");
+        assertThrows(SecurityException.class, () ->
+                klaimService.setujui(klaim.getId(), mahasiswa)
+        );
+        assertThrows(SecurityException.class, () ->
+                klaimService.tolak(klaim.getId(), "Alasan penolakan valid", mahasiswa)
+        );
+
+        // Status klaim tidak berubah karena aksi ditolak.
+        assertEquals(StatusKlaim.DIAJUKAN, klaimRepository.findById(klaim.getId()).orElseThrow().getStatus());
     }
 }

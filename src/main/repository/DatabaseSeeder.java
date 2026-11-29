@@ -70,9 +70,22 @@ public final class DatabaseSeeder {
             userRepo.save(new Mahasiswa("Fajar Nugroho", "1122334455", "fajar@student.kampus.ac", "password123", true));
             userRepo.save(new Petugas("Rina Wulandari", "198501012010122001", "rina@kampus.ac", "password123", true));
             userRepo.save(new Petugas("Andi Pratama", "198703152012111002", "andi@kampus.ac", "password123", false));
-            userRepo.save(new Admin("Hendra Admin", "admin", "hendra@kampus.ac", "admin123", true));
+            String adminPassword = resolveInitialAdminPassword();
+            userRepo.save(new Admin("Hendra Admin", "admin", "hendra@kampus.ac", adminPassword, true));
             LOG.info("Seeder: 6 akun pengguna awal berhasil disimpan.");
         }
+    }
+
+    private static String resolveInitialAdminPassword() {
+        String envPassword = System.getenv("CAMPUSFIND_ADMIN_PASSWORD");
+        if (envPassword != null && !envPassword.isBlank()) {
+            return envPassword.trim();
+        }
+        byte[] bytes = new byte[12];
+        new java.security.SecureRandom().nextBytes(bytes);
+        String generated = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        LOG.warning("Seeder: CAMPUSFIND_ADMIN_PASSWORD tidak disetel. Kata sandi admin awal dibuat acak: " + generated);
+        return generated;
     }
 
     private static void seedItemsAndImages(PosRepository posRepo, ItemRepository itemRepo, UserRepository userRepo) {

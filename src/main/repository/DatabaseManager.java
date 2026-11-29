@@ -36,7 +36,6 @@ public class DatabaseManager {
     private static final String CONFIG_FILE_NAME = "database.properties";
     private static final String DEFAULT_URL = "jdbc:postgresql://localhost:5432/campusfind";
     private static final String DEFAULT_USER = "campusfind";
-    private static final String DEFAULT_PASSWORD = "campusfind";
 
     private final String url;
     private final String user;
@@ -59,7 +58,12 @@ public class DatabaseManager {
     public DatabaseManager(Properties config) {
         this.url = config.getProperty("db.url", DEFAULT_URL);
         this.user = config.getProperty("db.user", DEFAULT_USER);
-        this.password = config.getProperty("db.password", DEFAULT_PASSWORD);
+        String configuredPassword = config.getProperty("db.password");
+        if (configuredPassword == null || configuredPassword.isBlank()) {
+            throw new StorageException(
+                    "Konfigurasi 'db.password' wajib diisi di database.properties atau environment variable DB_PASSWORD.");
+        }
+        this.password = configuredPassword;
         this.connectTimeout = config.getProperty("db.connectTimeout", "5");
     }
 

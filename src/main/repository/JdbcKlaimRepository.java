@@ -4,6 +4,7 @@ import com.campusfind.model.Klaim;
 import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusKlaim;
 import com.campusfind.model.User;
+import com.campusfind.service.KlaimGandaException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -94,6 +95,9 @@ public class JdbcKlaimRepository implements KlaimRepository {
             ps.executeUpdate();
             LOG.fine("Klaim disimpan ke database: " + klaim.getId());
         } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState())) {
+                throw new KlaimGandaException("Barang ini sedang dalam proses klaim aktif.");
+            }
             throw JdbcSupport.failure("menyimpan klaim " + klaim.getId(), e);
         }
     }

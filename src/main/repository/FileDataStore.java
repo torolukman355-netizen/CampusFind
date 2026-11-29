@@ -8,6 +8,7 @@ import com.campusfind.model.StatusKlaim;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import java.io.IOException;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.lang.reflect.InvocationTargetException;
@@ -159,6 +160,9 @@ public class FileDataStore {
                 DataSnapshot loaded;
                 try (ObjectInputStream ois = new ObjectInputStream(
                         Files.newInputStream(dataFile))) {
+                    ObjectInputFilter filter = ObjectInputFilter.Config.createFilter(
+                            "com.campusfind.model.*;com.campusfind.repository.*;java.util.*;java.time.*;java.lang.*;!*");
+                    ois.setObjectInputFilter(filter);
                     loaded = (DataSnapshot) ois.readObject();
                 } catch (IOException | ClassNotFoundException | ClassCastException e) {
                     LOG.log(Level.WARNING, "File data korup: " + e.getMessage(), e);

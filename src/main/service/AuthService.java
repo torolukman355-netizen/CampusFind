@@ -11,62 +11,29 @@ import com.campusfind.model.Role;
 import com.campusfind.model.User;
 import com.campusfind.repository.UserRepository;
 import com.campusfind.validation.IdentitasValidator;
+import com.campusfind.validation.PasswordPolicy;
 import com.campusfind.validation.ValidationResult;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Layanan autentikasi dan manajemen pengguna berbasis nomor identitas, email, dan role.
  */
 public class AuthService {
 
+    private static final int MAX_LOGIN_ATTEMPTS = 5;
+    private static final long LOCK_DURATION_MILLIS = 5 * 60 * 1000L;
+
     private final AppSession session;
     private final UserRepository userRepository;
-
-    public AuthService(AppSession session) {
-        this(session, null);
-    }
+    private final Map<String, LoginAttemptState> loginAttempts = new ConcurrentHashMap<>();
 
     public AuthService(AppSession session, UserRepository userRepository) {
         this.session = Objects.requireNonNull(session, "session tidak boleh null");
-        this.userRepository = userRepository;
-    }
-
-    public User login(String nomorIdentitas, String nama, Role role) {
-        if (role == null) {
-            throw new AksesDitolakException("Role pengguna wajib dipilih.");
-        }
-
-        ValidationResult hasil = IdentitasValidator.validate(nomorIdentitas, role);
-        if (!hasil.isValid()) {
-            throw new AksesDitolakException(hasil.getFirstError());
-        }
-
-        String nomor = nomorIdentitas.trim();
-
-        if (userRepository != null) {
-            Optional<User> existing = userRepository.findById(nomor);
-            if (existing.isPresent()) {
-                User user = existing.get();
-                if (!user.isAktif()) {
-                    throw new AksesDitolakException("Akun Anda telah dinonaktifkan. Silakan hubungi admin.");
-                }
-                session.login(user);
-                return user;
-            }
-        }
-
-        String namaTampilan = (nama == null || nama.isBlank())
-                ? role.getLabel() + " " + nomor
-                : nama.trim();
-
-        User user = buatUser(role, namaTampilan, nomor);
-        if (userRepository != null) {
-            userRepository.save(user);
-        }
-        session.login(user);
-        return user;
+        this.userRepository = Objects.requireNonNull(userRepository, "userRepository tidak boleh null");
     }
 
     public User loginWithEmail(String email, String password) {
@@ -75,60 +42,72 @@ public class AuthService {
         }
 
         String trimmed = email.trim();
-        if (userRepository != null) {
-            // Jangan membocorkan apakah email atau kata sandi yang salah.
-            User user = userRepository.findByEmail(trimmed)
-                    .orElseThrow(() -> new AksesDitolakException("Email atau kata sandi salah."));
+        String key = trimmed.toLowerCase();
+        cekRateLimitLogin(key);
 
-            if (!user.isAktif()) {
-                throw new AksesDitolakException("Akun Anda telah dinonaktifkan. Silakan hubungi admin.");
-            }
-
-            if (password == null || !user.cekPassword(password)) {
-                throw new AksesDitolakException("Email atau kata sandi salah.");
-            }
-
-            // Migrasi transparan data lama yang masih menyimpan kata sandi sebagai teks biasa.
-            if (com.campusfind.util.PasswordUtil.needsRehash(user.getPasswordHash())) {
-                user.setPasswordHash(password);
-                userRepository.save(user);
-            }
-
-            session.login(user);
-            return user;
+        // Jangan membocorkan apakah email atau kata sandi yang salah.
+        Optional<User> userOpt = userRepository.findByEmail(trimmed);
+        if (userOpt.isEmpty()) {
+            catatGagalLogin(key);
+            throw new AksesDitolakException("Email atau kata sandi salah.");
         }
 
-        // Mode demo tanpa repositori (mis. unit test lama): buat sesi berdasarkan pola email.
-        String lower = trimmed.toLowerCase();
-        Role role;
-        String id;
-        String nama;
-
-        if (lower.contains("admin") || lower.contains("hendra")) {
-            role = Role.ADMIN;
-            id = "admin";
-            nama = "Hendra Admin";
-        } else if (lower.contains("petugas") || lower.contains("rina")) {
-            role = Role.PETUGAS;
-            id = "198501012010122001";
-            nama = "Rina Wulandari";
-        } else {
-            role = Role.MAHASISWA;
-            id = "123456789";
-            nama = "Budi Santoso";
-            int atIdx = lower.indexOf('@');
-            if (atIdx > 0 && !lower.contains("budi")) {
-                nama = lower.substring(0, 1).toUpperCase() + lower.substring(1, atIdx);
-            }
+        User user = userOpt.get();
+        if (!user.isAktif()) {
+            throw new AksesDitolakException("Akun Anda telah dinonaktifkan. Silakan hubungi admin.");
         }
 
-        User user = buatUser(role, nama, id, trimmed, password, true);
+        if (password == null || !user.cekPassword(password)) {
+            catatGagalLogin(key);
+            throw new AksesDitolakException("Email atau kata sandi salah.");
+        }
+
+        loginAttempts.remove(key);
+
+        // Migrasi transparan data lama yang masih menyimpan kata sandi sebagai teks biasa atau iterasi rendah.
+        if (com.campusfind.util.PasswordUtil.needsRehash(user.getPasswordHash())) {
+            user.setPasswordHash(password);
+            userRepository.save(user);
+        }
+
         session.login(user);
         return user;
     }
 
-    public User login(String nomorIdentitas) {
-        return login(nomorIdentitas, null, Role.dariNomorIdentitas(nomorIdentitas));
+    private void cekRateLimitLogin(String emailKey) {
+        LoginAttemptState state = loginAttempts.get(emailKey);
+        if (state == null) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (state.lockedUntilMillis > now) {
+            throw new AksesDitolakException("Terlalu banyak percobaan login gagal. Coba lagi dalam beberapa menit.");
+        }
+        if (state.lockedUntilMillis > 0 && state.lockedUntilMillis <= now) {
+            loginAttempts.remove(emailKey);
+        }
+    }
+
+    private void catatGagalLogin(String emailKey) {
+        loginAttempts.compute(emailKey, (k, existing) -> {
+            long now = System.currentTimeMillis();
+            if (existing == null || (existing.lockedUntilMillis > 0 && existing.lockedUntilMillis <= now)) {
+                return new LoginAttemptState(1, 0L);
+            }
+            int count = existing.failedCount + 1;
+            long lockUntil = count >= MAX_LOGIN_ATTEMPTS ? now + LOCK_DURATION_MILLIS : 0L;
+            return new LoginAttemptState(count, lockUntil);
+        });
+    }
+
+    private static final class LoginAttemptState {
+        final int failedCount;
+        final long lockedUntilMillis;
+
+        LoginAttemptState(int failedCount, long lockedUntilMillis) {
+            this.failedCount = failedCount;
+            this.lockedUntilMillis = lockedUntilMillis;
+        }
     }
 
     public void logout() {
@@ -155,8 +134,9 @@ public class AuthService {
             throw new AksesDitolakException("Format email tidak valid.");
         }
 
-        if (password == null || password.length() < 6) {
-            throw new AksesDitolakException("Kata sandi minimal 6 karakter.");
+        ValidationResult hasilPass = PasswordPolicy.validate(password, nim, email);
+        if (!hasilPass.isValid()) {
+            throw new AksesDitolakException(hasilPass.getFirstError());
         }
 
         String nimClean = nim.trim();
@@ -195,8 +175,9 @@ public class AuthService {
         if (email == null || email.trim().isBlank() || !email.contains("@") || !email.contains(".")) {
             throw new AksesDitolakException("Format email tidak valid.");
         }
-        if (password == null || password.length() < 6) {
-            throw new AksesDitolakException("Kata sandi minimal 6 karakter.");
+        ValidationResult hasilPass = PasswordPolicy.validate(password, nip, email);
+        if (!hasilPass.isValid()) {
+            throw new AksesDitolakException(hasilPass.getFirstError());
         }
 
         String nipClean = nip.trim();
@@ -364,11 +345,13 @@ public class AuthService {
             throw new ValidationException("Format email tidak valid.");
         }
         String passBaru = passwordBaruOpsional == null ? "" : passwordBaruOpsional;
-        if (!passBaru.isBlank() && passBaru.length() < 6) {
-            throw new ValidationException("Kata sandi baru minimal 6 karakter.");
-        }
-
         User aktif = session.getUser();
+        if (!passBaru.isBlank()) {
+            ValidationResult hasilPass = PasswordPolicy.validate(passBaru, aktif.getNomorIdentitas(), emailBersih);
+            if (!hasilPass.isValid()) {
+                throw new ValidationException(hasilPass.getFirstError());
+            }
+        }
         if (userRepository != null) {
             Optional<User> pemilikEmail = userRepository.findByEmail(emailBersih);
             if (pemilikEmail.isPresent()

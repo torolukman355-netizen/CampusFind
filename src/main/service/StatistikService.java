@@ -3,6 +3,7 @@ package com.campusfind.service;
 import com.campusfind.model.Item;
 import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KategoriBarang;
+import com.campusfind.model.Klaim;
 import com.campusfind.model.StatusItem;
 
 import java.time.Duration;
@@ -12,6 +13,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -97,13 +99,15 @@ public class StatistikService {
     }
 
     /**
-     * Menghitung rata-rata durasi (dalam jam) dari laporan dibuat hingga status DIKEMBALIKAN.
-     * Mengembalikan 0.0 jika belum ada barang yang dikembalikan.
+     * Menghitung rata-rata durasi (dalam jam) dari laporan dibuat hingga barang diserahterimakan.
+     * Tanggal serah terima diambil dari klaim terkait item, karena tanggal tersebut tidak
+     * disimpan pada {@link Item}. Mengembalikan 0.0 jika belum ada barang yang dikembalikan.
      */
-    public double hitungRataRataWaktuPengembalianJam(List<Item> items) {
+    public double hitungRataRataWaktuPengembalianJam(List<Item> items, List<Klaim> daftarKlaim) {
         if (items == null || items.isEmpty()) {
             return 0.0;
         }
+        Map<String, LocalDate> tanggalSerahPerItem = petaTanggalSerahTerima(daftarKlaim);
         long totalJam = 0L;
         long jumlahSelesai = 0L;
 
@@ -111,7 +115,7 @@ public class StatistikService {
             if (item == null) continue;
             if (item.getStatus() == StatusItem.DIKEMBALIKAN || item.getStatus() == StatusItem.DISERAHKAN) {
                 LocalDateTime mulai = item.getDibuatPada();
-                LocalDate tglSelesai = item.getTanggalSerahTerima();
+                LocalDate tglSelesai = tanggalSerahPerItem.get(item.getId());
                 if (mulai != null && tglSelesai != null) {
                     LocalDateTime akhir = tglSelesai.atTime(17, 0);
                     if (akhir.isBefore(mulai)) {
@@ -126,8 +130,8 @@ public class StatistikService {
         return jumlahSelesai == 0 ? 0.0 : (double) totalJam / jumlahSelesai;
     }
 
-    public String formatRataRataWaktuPengembalian(List<Item> items) {
-        double rataJam = hitungRataRataWaktuPengembalianJam(items);
+    public String formatRataRataWaktuPengembalian(List<Item> items, List<Klaim> daftarKlaim) {
+        double rataJam = hitungRataRataWaktuPengembalianJam(items, daftarKlaim);
         if (rataJam <= 0.0) {
             return "Belum ada";
         }
@@ -136,6 +140,20 @@ public class StatistikService {
         }
         double hari = rataJam / 24.0;
         return String.format(Locale.US, "%.1f hari", hari);
+    }
+
+    private Map<String, LocalDate> petaTanggalSerahTerima(List<Klaim> daftarKlaim) {
+        Map<String, LocalDate> hasil = new HashMap<>();
+        if (daftarKlaim == null) {
+            return hasil;
+        }
+        for (Klaim klaim : daftarKlaim) {
+            if (klaim == null || klaim.getItemId() == null || klaim.getTanggalSerahTerima() == null) {
+                continue;
+            }
+            hasil.putIfAbsent(klaim.getItemId(), klaim.getTanggalSerahTerima());
+        }
+        return hasil;
     }
 
     private YearMonth ekstrakBulan(Item item) {

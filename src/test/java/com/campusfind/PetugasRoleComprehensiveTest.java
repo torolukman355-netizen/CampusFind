@@ -296,7 +296,7 @@ public class PetugasRoleComprehensiveTest {
         assertTrue(k2Hasil.getCatatanPetugas().contains("telah disetujui"), "Catatan otomatis penolakan klaim lain");
 
         Item itemTerkunci = itemRepository.findById("T-030").orElseThrow();
-        assertEquals(StatusItem.DALAM_PROSES_KLAIM, itemTerkunci.getStatus());
+        assertEquals(StatusItem.DIKLAIM, itemTerkunci.getStatus());
     }
 
     @Test

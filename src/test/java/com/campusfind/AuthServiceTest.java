@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,18 +20,28 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuthServiceTest {
 
     private AppSession session;
+    private InMemoryUserRepository userRepo;
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
         session = new AppSession();
-        authService = new AuthService(session);
+        userRepo = new InMemoryUserRepository();
+        authService = new AuthService(session, userRepo);
     }
 
     @Test
-    @DisplayName("Login Mahasiswa dengan NIM 9 digit berhasil")
+    @DisplayName("Konstruktor AuthService menolak userRepository null")
+    void konstruktorMenolakRepoNull() {
+        assertThrows(NullPointerException.class, () -> new AuthService(session, null));
+    }
+
+    @Test
+    @DisplayName("Login Mahasiswa dengan email dan kata sandi valid berhasil")
     void loginMahasiswa() {
-        User user = authService.login("123456789", "Nadia", Role.MAHASISWA);
+        userRepo.save(new com.campusfind.model.Mahasiswa("Nadia", "123456789",
+                "nadia@student.kampus.ac", "passwordKuat123", true));
+        User user = authService.loginWithEmail("nadia@student.kampus.ac", "passwordKuat123");
 
         assertEquals(Role.MAHASISWA, user.getRole());
         assertEquals("Nadia", user.getNama());
@@ -40,18 +51,22 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Login Petugas dengan NIP 18 digit berhasil")
+    @DisplayName("Login Petugas dengan email dan kata sandi valid berhasil")
     void loginPetugas() {
-        User user = authService.login("123456789012345678", "Pak Budi", Role.PETUGAS);
+        userRepo.save(new com.campusfind.model.Petugas("Pak Budi", "123456789012345678",
+                "pakbudi@kampus.ac", "passwordKuat123", true));
+        User user = authService.loginWithEmail("pakbudi@kampus.ac", "passwordKuat123");
 
         assertEquals(Role.PETUGAS, user.getRole());
         assertEquals(Role.PETUGAS, session.getRole());
     }
 
     @Test
-    @DisplayName("Login Admin memakai nama pengguna")
+    @DisplayName("Login Admin dengan email dan kata sandi valid berhasil")
     void loginAdmin() {
-        User user = authService.login("admin01", "Lukman", Role.ADMIN);
+        userRepo.save(new com.campusfind.model.Admin("Lukman", "admin01",
+                "lukman@kampus.ac", "adminKuat123", true));
+        User user = authService.loginWithEmail("lukman@kampus.ac", "adminKuat123");
 
         assertEquals(Role.ADMIN, user.getRole());
         assertEquals("admin01", user.getNomorIdentitas());
@@ -59,41 +74,11 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("NIM yang tidak sesuai role ditolak dan sesi tetap kosong")
-    void nimSalahDitolak() {
-        AksesDitolakException ex = assertThrows(AksesDitolakException.class,
-                () -> authService.login("123456789", "Nadia", Role.PETUGAS));
-
-        assertEquals("NIP Petugas harus 18 digit.", ex.getMessage());
-        assertFalse(session.isLoggedIn());
-    }
-
-    @Test
-    @DisplayName("Role kosong ditolak")
-    void roleKosongDitolak() {
-        assertThrows(AksesDitolakException.class,
-                () -> authService.login("123456789", "Nadia", null));
-        assertFalse(session.isLoggedIn());
-    }
-
-    @Test
-    @DisplayName("Login tanpa role menebak role dari panjang identitas")
-    void loginTanpaRole() {
-        authService.login("123456789012345678");
-        assertEquals(Role.PETUGAS, session.getRole());
-    }
-
-    @Test
-    @DisplayName("Nama tampilan dibuat otomatis bila tidak diisi")
-    void namaOtomatis() {
-        User user = authService.login("123456789", "   ", Role.MAHASISWA);
-        assertEquals("Mahasiswa 123456789", user.getNama());
-    }
-
-    @Test
     @DisplayName("Logout mengosongkan sesi")
     void logout() {
-        authService.login("123456789", "Nadia", Role.MAHASISWA);
+        userRepo.save(new com.campusfind.model.Mahasiswa("Nadia", "123456789",
+                "nadia@student.kampus.ac", "passwordKuat123", true));
+        authService.loginWithEmail("nadia@student.kampus.ac", "passwordKuat123");
         authService.logout();
 
         assertFalse(authService.isLoggedIn());
@@ -113,7 +98,7 @@ class AuthServiceTest {
                 "Ahmad Dahlan",
                 "230192837",
                 "ahmad@student.kampus.ac",
-                "secret123"
+                "secret12345"
         );
 
         assertEquals("Ahmad Dahlan", mhs.getNama());
@@ -150,27 +135,28 @@ class AuthServiceTest {
         com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
         AuthService serviceWithRepo = new AuthService(session, userRepo);
 
-        serviceWithRepo.daftarMahasiswa("Mahasiswa 1", "111222333", "user1@student.kampus.ac", "rahasia1");
+        serviceWithRepo.daftarMahasiswa("Mahasiswa 1", "111222333", "user1@student.kampus.ac", "rahasia1234");
 
         // Duplikat NIM
         AksesDitolakException exNim = assertThrows(AksesDitolakException.class, () ->
-                serviceWithRepo.daftarMahasiswa("Mahasiswa 2", "111222333", "user2@student.kampus.ac", "rahasia2"));
+                serviceWithRepo.daftarMahasiswa("Mahasiswa 2", "111222333", "user2@student.kampus.ac", "rahasia2345"));
         assertTrue(exNim.getMessage().contains("sudah terdaftar"));
 
         // Duplikat Email
         AksesDitolakException exEmail = assertThrows(AksesDitolakException.class, () ->
-                serviceWithRepo.daftarMahasiswa("Mahasiswa 3", "999888777", "user1@student.kampus.ac", "rahasia3"));
+                serviceWithRepo.daftarMahasiswa("Mahasiswa 3", "999888777", "user1@student.kampus.ac", "rahasia3456"));
         assertTrue(exEmail.getMessage().contains("sudah terdaftar"));
     }
 
     @Test
     @DisplayName("Admin dapat memberikan akses akun Petugas baru dengan NIP 18 digit")
     void tambahPetugasOlehAdminBerhasil() {
-        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
-        AuthService serviceWithRepo = new AuthService(session, userRepo);
+        InMemoryUserRepository repo = new InMemoryUserRepository();
+        repo.save(new com.campusfind.model.Admin("Pak Admin", "admin01", "admin@kampus.ac", "adminSecret123", true));
+        AuthService serviceWithRepo = new AuthService(session, repo);
 
         // Login sebagai Admin
-        serviceWithRepo.login("admin01", "Pak Admin", Role.ADMIN);
+        serviceWithRepo.loginWithEmail("admin@kampus.ac", "adminSecret123");
 
         com.campusfind.model.Petugas petugas = serviceWithRepo.tambahPetugasOlehAdmin(
                 "Slamet Riyadi",
@@ -185,17 +171,18 @@ class AuthServiceTest {
         assertEquals(Role.PETUGAS, petugas.getRole());
 
         // Verifikasi tersimpan di repositori
-        assertTrue(userRepo.findById("198701012015031003").isPresent());
+        assertTrue(repo.findById("198701012015031003").isPresent());
     }
 
     @Test
     @DisplayName("Bukan Admin ditolak saat mencoba menambah akun Petugas")
     void tambahPetugasOlehBukanAdminDitolak() {
-        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
-        AuthService serviceWithRepo = new AuthService(session, userRepo);
+        InMemoryUserRepository repo = new InMemoryUserRepository();
+        repo.save(new com.campusfind.model.Mahasiswa("Budi", "123456789", "budi@student.kampus.ac", "budiSecret123", true));
+        AuthService serviceWithRepo = new AuthService(session, repo);
 
         // Login sebagai Mahasiswa
-        serviceWithRepo.login("123456789", "Budi", Role.MAHASISWA);
+        serviceWithRepo.loginWithEmail("budi@student.kampus.ac", "budiSecret123");
 
         AksesDitolakException ex = assertThrows(AksesDitolakException.class, () ->
                 serviceWithRepo.tambahPetugasOlehAdmin(
@@ -205,5 +192,109 @@ class AuthServiceTest {
                         "pass123"
                 ));
         assertTrue(ex.getMessage().contains("Hanya Administrator"));
+    }
+
+    @Test
+    @DisplayName("Login email berhasil dengan kata sandi benar dan hash tidak disimpan sebagai teks biasa")
+    void loginWithEmailBerhasil() {
+        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
+        com.campusfind.model.Mahasiswa budi =
+                new com.campusfind.model.Mahasiswa("Budi Santoso", "123456789",
+                        "budi@student.kampus.ac", "password123", true);
+        userRepo.save(budi);
+
+        assertNotEquals("password123", budi.getPasswordHash(), "Kata sandi tidak boleh tersimpan sebagai teks biasa");
+        assertTrue(budi.cekPassword("password123"));
+
+        AuthService serviceWithRepo = new AuthService(session, userRepo);
+        User login = serviceWithRepo.loginWithEmail("budi@student.kampus.ac", "password123");
+
+        assertEquals(Role.MAHASISWA, login.getRole());
+        assertEquals("123456789", login.getNomorIdentitas());
+        assertTrue(session.isLoggedIn());
+    }
+
+    @Test
+    @DisplayName("Login email dengan kata sandi salah ditolak tanpa membocorkan penyebabnya")
+    void loginWithEmailSalahPasswordDitolak() {
+        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
+        userRepo.save(new com.campusfind.model.Mahasiswa("Budi Santoso", "123456789",
+                "budi@student.kampus.ac", "password123", true));
+        AuthService serviceWithRepo = new AuthService(session, userRepo);
+
+        AksesDitolakException ex = assertThrows(AksesDitolakException.class, () ->
+                serviceWithRepo.loginWithEmail("budi@student.kampus.ac", "salah-password"));
+
+        assertTrue(ex.getMessage().toLowerCase().contains("email atau kata sandi"));
+        assertFalse(session.isLoggedIn());
+    }
+
+    @Test
+    @DisplayName("Login email tidak dikenal ditolak dan tidak membuat akun otomatis")
+    void loginWithEmailTidakDikenalDitolak() {
+        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
+        AuthService serviceWithRepo = new AuthService(session, userRepo);
+
+        assertThrows(AksesDitolakException.class, () ->
+                serviceWithRepo.loginWithEmail("tidak.ada@student.kampus.ac", "password123"));
+
+        assertFalse(session.isLoggedIn());
+        assertTrue(userRepo.findAll().isEmpty(), "Email tidak dikenal tidak boleh otomatis membuat akun");
+    }
+
+    @Test
+    @DisplayName("Akun nonaktif tidak dapat login meski kata sandi benar")
+    void loginWithEmailAkunNonaktifDitolak() {
+        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
+        userRepo.save(new com.campusfind.model.Petugas("Andi Pratama", "198703152012111002",
+                "andi@kampus.ac", "password123", false));
+        AuthService serviceWithRepo = new AuthService(session, userRepo);
+
+        AksesDitolakException ex = assertThrows(AksesDitolakException.class, () ->
+                serviceWithRepo.loginWithEmail("andi@kampus.ac", "password123"));
+
+        assertTrue(ex.getMessage().toLowerCase().contains("dinonaktifkan"));
+        assertFalse(session.isLoggedIn());
+    }
+
+    @Test
+    @DisplayName("Kata sandi baru di-hash dan dapat diverifikasi ulang")
+    void setPasswordHashMenghasilkanHash() {
+        com.campusfind.model.Mahasiswa mhs =
+                new com.campusfind.model.Mahasiswa("Nadia", "123123123",
+                        "nadia@student.kampus.ac", "awal123", true);
+        String hashAwal = mhs.getPasswordHash();
+        assertNotEquals("awal123", hashAwal);
+        assertTrue(mhs.cekPassword("awal123"));
+
+        mhs.setPasswordHash("baru456");
+        assertNotEquals(hashAwal, mhs.getPasswordHash());
+        assertTrue(mhs.cekPassword("baru456"));
+        assertFalse(mhs.cekPassword("awal123"));
+    }
+
+    @Test
+    @DisplayName("Kata sandi lemah (<10 karakter atau sama dengan NIM) ditolak saat registrasi")
+    void kataSandiLemahDitolak() {
+        assertThrows(AksesDitolakException.class, () ->
+                authService.daftarMahasiswa("Siti", "230192838", "siti@student.kampus.ac", "pendek"));
+        assertThrows(AksesDitolakException.class, () ->
+                authService.daftarMahasiswa("Siti", "230192838", "siti@student.kampus.ac", "230192838"));
+    }
+
+    @Test
+    @DisplayName("Akun terkunci sementara setelah 5 kali percobaan login gagal")
+    void rateLimitSetelahLimaKaliGagal() {
+        userRepo.save(new com.campusfind.model.Mahasiswa("Budi Santoso", "123456789",
+                "budi.lock@student.kampus.ac", "passwordKuat123", true));
+
+        for (int i = 0; i < 5; i++) {
+            assertThrows(AksesDitolakException.class, () ->
+                    authService.loginWithEmail("budi.lock@student.kampus.ac", "salah-terus"));
+        }
+
+        AksesDitolakException locked = assertThrows(AksesDitolakException.class, () ->
+                authService.loginWithEmail("budi.lock@student.kampus.ac", "passwordKuat123"));
+        assertTrue(locked.getMessage().toLowerCase().contains("terlalu banyak"));
     }
 }

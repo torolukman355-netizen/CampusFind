@@ -1,5 +1,7 @@
 package com.campusfind.service;
 
+import com.campusfind.exception.ValidationException;
+import com.campusfind.model.HakAkses;
 import com.campusfind.model.Item;
 import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.Klaim;
@@ -15,6 +17,8 @@ import com.campusfind.repository.ItemRepository;
 import com.campusfind.repository.KlaimRepository;
 import com.campusfind.repository.NotificationRepository;
 import com.campusfind.repository.PosRepository;
+import com.campusfind.validation.KlaimValidator;
+import com.campusfind.validation.ValidationResult;
 
 import java.io.File;
 import java.io.IOException;
@@ -26,6 +30,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -36,6 +41,7 @@ import java.util.logging.Logger;
 public class KlaimService {
 
     private static final Logger LOG = Logger.getLogger(KlaimService.class.getName());
+    private static final Set<String> ALLOWED_BUKTI_EXTENSIONS = Set.of("jpg", "jpeg", "png", "pdf");
 
     private final KlaimRepository klaimRepository;
     private final ItemRepository itemRepository;
@@ -43,6 +49,7 @@ public class KlaimService {
     private final NotificationService notificationService;
     private final MatchingStrategy matchingStrategy;
     private final Clock clock;
+    private final Path buktiDir;
 
     @SuppressWarnings("deprecation")
     private static boolean isStatusDiajukan(StatusKlaim status) {
@@ -55,12 +62,25 @@ public class KlaimService {
                         NotificationService notificationService,
                         MatchingStrategy matchingStrategy,
                         Clock clock) {
+        this(klaimRepository, itemRepository, posRepository, notificationService, matchingStrategy, clock,
+                Path.of(System.getProperty("campusfind.data.dir", "data"), "bukti"));
+    }
+
+    public KlaimService(KlaimRepository klaimRepository,
+                        ItemRepository itemRepository,
+                        PosRepository posRepository,
+                        NotificationService notificationService,
+                        MatchingStrategy matchingStrategy,
+                        Clock clock,
+                        Path buktiDir) {
         this.klaimRepository = klaimRepository;
         this.itemRepository = itemRepository;
         this.posRepository = posRepository;
         this.notificationService = notificationService;
         this.matchingStrategy = matchingStrategy;
         this.clock = clock;
+        this.buktiDir = buktiDir != null ? buktiDir
+                : Path.of(System.getProperty("campusfind.data.dir", "data"), "bukti");
     }
 
     public KlaimService(KlaimRepository klaimRepository,
@@ -117,9 +137,13 @@ public class KlaimService {
             throw new KlaimGandaException("Barang ini sedang dalam proses klaim aktif.");
         }
 
-        // Validasi bukti wajib
+        // Validasi bukti wajib & keamanan berkas (ukuran, ekstensi, magic number)
         if (buktiFile == null) {
             throw new IllegalArgumentException("Bukti kepemilikan wajib diunggah.");
+        }
+        ValidationResult buktiResult = KlaimValidator.validateBukti(buktiFile);
+        if (!buktiResult.isValid()) {
+            throw new ValidationException(buktiResult.getFirstError());
         }
 
         // 4. Hitung skor kecocokan
@@ -212,10 +236,8 @@ public class KlaimService {
      * @param klaimId ID klaim yang disetujui
      * @param aktor   petugas yang menyetujui klaim
      */
-    public synchronized void setujui(String klaimId, Petugas aktor) {
-        if (aktor == null) {
-            throw new SecurityException("Aksi persetujuan klaim hanya dapat dilakukan oleh Petugas.");
-        }
+    public synchronized void setujui(String klaimId, User aktor) {
+        pastikanHakPutuskanKlaim(aktor);
 
         Klaim klaim = klaimRepository.findById(klaimId).orElseThrow(() ->
                 new IllegalArgumentException("Klaim tidak ditemukan."));
@@ -230,7 +252,8 @@ public class KlaimService {
 
         Item item = itemRepository.findById(klaim.getItemId()).orElse(null);
         if (item != null) {
-            item.setStatus(StatusItem.DALAM_PROSES_KLAIM);
+            // US-019: klaim yang disetujui mengubah status barang menjadi DIKLAIM.
+            item.setStatus(StatusItem.DIKLAIM);
             itemRepository.save(item);
         }
 
@@ -279,10 +302,8 @@ public class KlaimService {
      * @param alasan  alasan penolakan
      * @param aktor   petugas yang menolak klaim
      */
-    public synchronized void tolak(String klaimId, String alasan, Petugas aktor) {
-        if (aktor == null) {
-            throw new SecurityException("Aksi penolakan klaim hanya dapat dilakukan oleh Petugas.");
-        }
+    public synchronized void tolak(String klaimId, String alasan, User aktor) {
+        pastikanHakPutuskanKlaim(aktor);
 
         if (alasan == null || alasan.trim().length() < 5) {
             throw new IllegalArgumentException("Alasan penolakan wajib diisi (minimal 5 karakter).");
@@ -356,6 +377,12 @@ public class KlaimService {
         return klaimRepository.findByPengklaim(nomorIdentitas);
     }
 
+    private void pastikanHakPutuskanKlaim(User aktor) {
+        if (aktor == null || !aktor.punyaHak(HakAkses.PUTUSKAN_KLAIM)) {
+            throw new SecurityException("Aksi persetujuan/penolakan klaim hanya dapat dilakukan oleh Petugas berwenang.");
+        }
+    }
+
     /**
      * Menyalin berkas bukti ke data/bukti/{UUID}.{ext}.
      */
@@ -367,11 +394,13 @@ public class KlaimService {
             if (dotIdx >= 0) {
                 ext = originalName.substring(dotIdx + 1).toLowerCase(Locale.ROOT);
             }
+            if (!ALLOWED_BUKTI_EXTENSIONS.contains(ext)) {
+                throw new ValidationException("Format berkas harus JPG, PNG, atau PDF.");
+            }
 
-            String targetName = UUID.randomUUID() + (ext.isEmpty() ? "" : "." + ext);
-            Path targetDir = Path.of("data", "bukti");
-            Files.createDirectories(targetDir);
-            Path targetPath = targetDir.resolve(targetName);
+            String targetName = UUID.randomUUID() + "." + ext;
+            Files.createDirectories(buktiDir);
+            Path targetPath = buktiDir.resolve(targetName);
             Files.copy(source.toPath(), targetPath, StandardCopyOption.REPLACE_EXISTING);
             LOG.fine(() -> "Bukti disalin ke " + targetPath);
             return targetPath.toString();

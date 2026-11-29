@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: campusfind
       POSTGRES_USER: campusfind
-      POSTGRES_PASSWORD: campusfind
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
       - "5432:5432"
     volumes:

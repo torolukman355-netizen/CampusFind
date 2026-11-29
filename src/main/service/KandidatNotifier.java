@@ -38,7 +38,25 @@ public class KandidatNotifier implements ItemCreatedListener {
 
     @Override
     public void onItemCreated(Item item) {
+        prosesPencocokan(item);
+    }
+
+    /**
+     * Dipanggil setelah laporan diverifikasi Petugas. Pencocokan hanya boleh
+     * dimulai untuk laporan yang sudah diverifikasi (US-011 & US-026).
+     */
+    public void onItemVerified(Item item) {
+        prosesPencocokan(item);
+    }
+
+    private void prosesPencocokan(Item item) {
         if (item == null) return;
+
+        // Laporan yang masih menunggu verifikasi / sudah ditolak tidak boleh
+        // ikut dalam pencocokan otomatis.
+        if (item.getStatus() != StatusItem.TERSEDIA && item.getStatus() != StatusItem.DICARI) {
+            return;
+        }
 
         try {
             if (item.getJenis() == JenisLaporan.HILANG) {

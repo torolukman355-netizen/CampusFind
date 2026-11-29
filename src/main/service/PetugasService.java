@@ -34,21 +34,26 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class PetugasService {
 
+    private static final java.util.logging.Logger LOG =
+            java.util.logging.Logger.getLogger(PetugasService.class.getName());
+
     private final ItemRepository itemRepository;
     private final PosRepository posRepository;
     private final NotificationService notificationService;
     private final QRCodeService qrCodeService;
     private final PetugasAuditRepository auditRepository;
+    private final KlaimRepository klaimRepository;
 
     // Fallback memori hanya dipakai jika konstruktor lama (unit test) dipanggil tanpa auditRepository
     private final Map<String, List<String>> fallbackLogMap = new ConcurrentHashMap<>();
     private final DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private final List<ItemVerifiedListener> itemVerifiedListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public PetugasService(ItemRepository itemRepository,
                           PosRepository posRepository,
                           NotificationService notificationService,
                           QRCodeService qrCodeService) {
-        this(itemRepository, posRepository, notificationService, qrCodeService, null);
+        this(itemRepository, posRepository, notificationService, qrCodeService, null, null);
     }
 
     public PetugasService(ItemRepository itemRepository,
@@ -56,17 +61,27 @@ public class PetugasService {
                           NotificationService notificationService,
                           QRCodeService qrCodeService,
                           PetugasAuditRepository auditRepository) {
+        this(itemRepository, posRepository, notificationService, qrCodeService, auditRepository, null);
+    }
+
+    public PetugasService(ItemRepository itemRepository,
+                          PosRepository posRepository,
+                          NotificationService notificationService,
+                          QRCodeService qrCodeService,
+                          PetugasAuditRepository auditRepository,
+                          KlaimRepository klaimRepository) {
         this.itemRepository = itemRepository;
         this.posRepository = posRepository;
         this.notificationService = notificationService;
         this.qrCodeService = qrCodeService;
         this.auditRepository = auditRepository;
+        this.klaimRepository = klaimRepository;
     }
 
     /**
      * US-011 & US-028: Verifikasi Laporan Masuk dari Mahasiswa.
      */
-    public void verifikasiLaporan(String itemId, boolean terima, String alasanTolak, Petugas aktor) {
+    public void verifikasiLaporan(String itemId, boolean terima, String alasanTolak, User aktor) {
         validasiHakAkses(aktor, HakAkses.VERIFIKASI_LAPORAN);
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Barang dengan ID " + itemId + " tidak ditemukan."));
@@ -88,6 +103,7 @@ public class PetugasService {
 
             kirimNotifPelapor(item, NotificationType.LAPORAN_DIVERIFIKASI, "Laporan Diverifikasi",
                     "Laporan '" + item.getNama() + "' telah diverifikasi oleh Petugas " + aktor.getNama() + ".");
+            notifyItemVerified(item);
         } else {
             if (alasanTolak == null || alasanTolak.trim().isEmpty()) {
                 throw new ValidationException("alasanTolak", "Alasan penolakan laporan wajib diisi!");
@@ -105,7 +121,7 @@ public class PetugasService {
     /**
      * US-012: Kontrol Transisi Status Berurutan.
      */
-    public void ubahStatusBarang(String itemId, StatusItem statusBaru, Petugas aktor) {
+    public void ubahStatusBarang(String itemId, StatusItem statusBaru, User aktor) {
         validasiHakAkses(aktor, HakAkses.KELOLA_STATUS_ITEM);
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Barang dengan ID " + itemId + " tidak ditemukan."));
@@ -125,7 +141,7 @@ public class PetugasService {
     /**
      * US-013: Atur atau perbarui Lokasi Penyimpanan Fisik Barang (tersimpan permanen di item).
      */
-    public void aturLokasiPenyimpanan(String itemId, String lokasiFisik, Petugas aktor) {
+    public void aturLokasiPenyimpanan(String itemId, String lokasiFisik, User aktor) {
         validasiHakAkses(aktor, HakAkses.KELOLA_LOKASI_SIMPAN);
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Barang tidak ditemukan."));
@@ -149,7 +165,7 @@ public class PetugasService {
     /**
      * US-021 & US-029: Pencatatan Serah Terima Barang & Penguncian Data.
      */
-    public void prosesSerahTerima(String itemId, String namaPenerima, LocalDate tanggalSerah, Petugas aktor) {
+    public void prosesSerahTerima(String itemId, String namaPenerima, LocalDate tanggalSerah, User aktor) {
         validasiHakAkses(aktor, HakAkses.SERAH_TERIMA);
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Barang tidak ditemukan."));
@@ -157,8 +173,8 @@ public class PetugasService {
         if (isTerkunci(item)) {
             throw new ValidationException("Barang ini sudah diserahterimakan dan terkunci permanen.");
         }
-        if (item.getStatus() != StatusItem.DALAM_PROSES_KLAIM && item.getStatus() != StatusItem.DIKLAIM) {
-            throw new ValidationException("Serah terima hanya dapat diproses untuk barang berstatus DIKLAIM / DALAM PROSES KLAIM.");
+        if (item.getStatus() != StatusItem.DIKLAIM) {
+            throw new ValidationException("Serah terima hanya dapat diproses untuk barang berstatus DIKLAIM.");
         }
         if (namaPenerima == null || namaPenerima.trim().isEmpty()) {
             throw new ValidationException("namaPenerima", "Nama penerima barang wajib diisi.");
@@ -175,8 +191,7 @@ public class PetugasService {
         }
         catatLog(itemId, "DIKEMBALIKAN kepada " + penerimaBersih + " pada " + tglEfektif + " [DATA TERKUNCI]", aktor.getNama());
 
-        kirimNotifPelapor(item, NotificationType.BARANG_DIKEMBALIKAN, "Barang Dikembalikan",
-                "Barang '" + item.getNama() + "' telah selesai diserahterimakan kepada " + penerimaBersih + ".");
+        kirimNotifSerahTerima(item, penerimaBersih, tglEfektif);
     }
 
     /**
@@ -238,6 +253,28 @@ public class PetugasService {
         return sb.toString().trim();
     }
 
+    public void addItemVerifiedListener(ItemVerifiedListener listener) {
+        if (listener != null) {
+            itemVerifiedListeners.add(listener);
+        }
+    }
+
+    public void removeItemVerifiedListener(ItemVerifiedListener listener) {
+        itemVerifiedListeners.remove(listener);
+    }
+
+    private void notifyItemVerified(Item item) {
+        for (ItemVerifiedListener listener : itemVerifiedListeners) {
+            try {
+                listener.onItemVerified(item);
+            } catch (Exception e) {
+                // Kegagalan matching tidak boleh menggagalkan proses verifikasi.
+                LOG.log(java.util.logging.Level.WARNING,
+                        "Kegagalan listener setelah verifikasi laporan: " + e.getMessage(), e);
+            }
+        }
+    }
+
     private void catatLog(String itemId, String aksi, String pelaku) {
         if (auditRepository != null) {
             auditRepository.simpanLog(itemId, aksi, pelaku);
@@ -247,7 +284,7 @@ public class PetugasService {
         }
     }
 
-    private void validasiHakAkses(Petugas aktor, HakAkses hakDibutuhkan) {
+    private void validasiHakAkses(User aktor, HakAkses hakDibutuhkan) {
         if (aktor == null || !aktor.punyaHak(hakDibutuhkan)) {
             throw new AksesDitolakException("Akses Ditolak: Anda tidak memiliki hak akses " + hakDibutuhkan + ".");
         }
@@ -263,6 +300,42 @@ public class PetugasService {
                     item.getId()
             );
         }
+    }
+
+    /**
+     * Notifikasi serah terima harus sampai ke pemilik sah (pengklaim yang disetujui),
+     * bukan ke penemu barang. Jika klaim tidak tersedia, fallback ke pelapor.
+     */
+    private void kirimNotifSerahTerima(Item item, String namaPenerima, LocalDate tanggal) {
+        if (notificationService == null || item == null) {
+            return;
+        }
+
+        String penerima = null;
+        if (klaimRepository != null) {
+            penerima = klaimRepository.findAll().stream()
+                    .filter(k -> k != null && item.getId().equals(k.getItemId()))
+                    .filter(k -> k.getStatus() == StatusKlaim.DISETUJUI)
+                    .map(k -> k.getPengklaim() != null ? k.getPengklaim().getNomorIdentitas() : null)
+                    .filter(nomor -> nomor != null && !nomor.isBlank())
+                    .findFirst()
+                    .orElse(null);
+        }
+        if (penerima == null && item.getPelapor() != null) {
+            penerima = item.getPelapor().getNomorIdentitas();
+        }
+        if (penerima == null || penerima.isBlank()) {
+            return;
+        }
+
+        notificationService.kirim(
+                penerima,
+                NotificationType.BARANG_DIKEMBALIKAN,
+                "Barang Dikembalikan",
+                "Barang '" + item.getNama() + "' telah selesai diserahterimakan kepada "
+                        + namaPenerima + " pada " + tanggal + ".",
+                item.getId()
+        );
     }
 
     public void pastikanDataAwalLengkap(KlaimRepository klaimRepo) {

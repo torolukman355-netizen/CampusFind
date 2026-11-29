@@ -1,5 +1,6 @@
 package com.campusfind.ui;
 
+import com.campusfind.InMemoryUserRepository;
 import com.campusfind.model.Role;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.AuthService;
@@ -17,7 +18,7 @@ class LoginPageSmokeTest {
     @DisplayName("Halaman Login berhasil diinisialisasi dengan komponen-komponennya")
     void testLoginPageInitialization() {
         AppSession session = new AppSession();
-        AuthService authService = new AuthService(session);
+        AuthService authService = new AuthService(session, new InMemoryUserRepository());
 
         LoginPage loginPage = new LoginPage(null, authService, session);
         assertNotNull(loginPage);

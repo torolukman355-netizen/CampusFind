@@ -69,6 +69,10 @@ public class App {
             LOG.log(Level.WARNING, "Tidak dapat mengatur System Look & Feel", e);
         }
 
+        boolean demoSeedEnabled = "true".equalsIgnoreCase(System.getenv("CAMPUSFIND_SEED_DEMO"))
+                || hasFlag(args, "--demo");
+        boolean offlineDemoEnabled = hasFlag(args, "--offline-demo");
+
         ItemRepository itemRepository;
         KlaimRepository klaimRepository;
         PosRepository posRepository;
@@ -86,11 +90,30 @@ public class App {
             notificationRepository = new JdbcNotificationRepository(databaseManager);
             userRepository = new JdbcUserRepository(databaseManager);
             petugasAuditRepository = new JdbcPetugasAuditRepository(databaseManager);
-            DatabaseSeeder.seedIfEmpty(posRepository, itemRepository, klaimRepository, notificationRepository, userRepository);
+            if (demoSeedEnabled) {
+                DatabaseSeeder.seedIfEmpty(posRepository, itemRepository, klaimRepository, notificationRepository, userRepository);
+            }
             LOG.info("Penyimpanan data: PostgreSQL " + databaseManager.safeUrl());
         } catch (StorageException e) {
+            if (!offlineDemoEnabled) {
+                LOG.log(Level.SEVERE, "Database tidak dapat dihubungi: " + e.getMessage(), e);
+                if (!GraphicsEnvironment.isHeadless()) {
+                    JOptionPane.showMessageDialog(
+                            null,
+                            "Database tidak dapat dihubungi.\n\n"
+                                    + e.getMessage()
+                                    + "\n\nPastikan PostgreSQL berjalan (mis. `docker compose up -d`) "
+                                    + "dan `database.properties` sudah dikonfigurasi.\n"
+                                    + "Untuk mode demo offline sementara, jalankan dengan argumen `--offline-demo`.",
+                            "Koneksi Database Gagal",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                }
+                System.exit(1);
+                return;
+            }
             LOG.log(Level.WARNING,
-                    "Database tidak tersedia, beralih ke penyimpanan file: " + e.getMessage());
+                    "Mode --offline-demo aktif, beralih ke penyimpanan file: " + e.getMessage());
             FileDataStore dataStore = new FileDataStore();
             itemRepository = new FileItemRepository(dataStore);
             klaimRepository = new FileKlaimRepository(dataStore);
@@ -98,11 +121,10 @@ public class App {
             notificationRepository = new FileNotificationRepository(dataStore);
             userRepository = new FileUserRepository();
             petugasAuditRepository = new FilePetugasAuditRepository(dataStore);
-            DatabaseSeeder.seedIfEmpty(posRepository, itemRepository, klaimRepository, notificationRepository, userRepository);
-            storageWarning = "Database tidak dapat dihubungi.\n\n"
-                    + e.getMessage()
-                    + "\n\nAplikasi tetap berjalan dengan penyimpanan file lokal "
-                    + "(data/campusfind.dat).";
+            if (demoSeedEnabled) {
+                DatabaseSeeder.seedIfEmpty(posRepository, itemRepository, klaimRepository, notificationRepository, userRepository);
+            }
+            storageWarning = "MODE OFFLINE DEMO: data disimpan secara lokal di data/campusfind.dat dan tidak tersinkron ke database.";
         }
 
         final String warning = storageWarning;
@@ -129,7 +151,8 @@ public class App {
                 posRepository,
                 notificationService,
                 qrCodeService,
-                petugasAuditRepository
+                petugasAuditRepository,
+                klaimRepository
         );
 
         CandidateMatchingStrategy candidateMatchingStrategy = new WeightedAttributeStrategy();
@@ -141,6 +164,7 @@ public class App {
                 notificationRepository
         );
         itemService.addItemCreatedListener(kandidatNotifier);
+        petugasService.addItemVerifiedListener(kandidatNotifier::onItemVerified);
         AppSession appSession = new AppSession();
 
         SwingUtilities.invokeLater(() -> {
@@ -166,5 +190,17 @@ public class App {
             frame.setVisible(true);
             LOG.info("Aplikasi CampusFind berhasil dijalankan.");
         });
+    }
+
+    private static boolean hasFlag(String[] args, String flag) {
+        if (args == null) {
+            return false;
+        }
+        for (String arg : args) {
+            if (flag.equalsIgnoreCase(arg)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

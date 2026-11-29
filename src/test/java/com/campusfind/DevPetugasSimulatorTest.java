@@ -101,7 +101,7 @@ class DevPetugasSimulatorTest {
         Klaim updated = klaimRepository.findById(klaim.getId()).orElseThrow();
         assertEquals(StatusKlaim.DISETUJUI, updated.getStatus());
         Item itemUpdated = itemRepository.findById("ARC-0001").orElseThrow();
-        assertEquals(StatusItem.DALAM_PROSES_KLAIM, itemUpdated.getStatus());
+        assertEquals(StatusItem.DIKLAIM, itemUpdated.getStatus());
     }
 
     @Test

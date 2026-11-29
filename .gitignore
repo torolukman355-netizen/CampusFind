@@ -8,5 +8,7 @@ target/
 data/
 .m2-repo/
 
-# Kredensial database lokal (jangan di-commit)
+# Kredensial database & environment lokal (jangan di-commit)
 database.properties
+.env
+**/.DS_Store
