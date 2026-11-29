@@ -202,6 +202,7 @@ public class NavBar extends JPanel {
         popup.add(createMenuItem("Bantuan", () -> controller.navigateToBantuan()));
 
         popup.addSeparator();
+        popup.add(createMenuItem("Profil Saya", () -> controller.navigateToProfil()));
         if (bolehAtauBelumLogin(HakAkses.LIHAT_KLAIM_SENDIRI)) {
             popup.add(createMenuItem("Klaim Saya", () -> controller.showKlaimSaya()));
         }
@@ -233,6 +234,7 @@ public class NavBar extends JPanel {
             menu.addSeparator();
         }
 
+        menu.add(createMenuItem("Profil Saya", () -> controller.navigateToProfil()));
         if (bolehAtauBelumLogin(HakAkses.LIHAT_KLAIM_SENDIRI)) {
             menu.add(createMenuItem("Klaim Saya", () -> controller.showKlaimSaya()));
         }

@@ -276,6 +276,15 @@ public class NavigationController {
                 });
     }
 
+    public void navigateToProfil() {
+        ensureLoggedIn(() -> {
+            setNavBarVisible(true);
+            pushHistory("PROFIL");
+            viewSetter.accept(new ProfilPage(this, itemService, klaimRepository, appSession));
+            updateNotificationCount();
+        });
+    }
+
     public void logout() {
         if (!appSession.isLoggedIn()) {
             navigateToLogin();
@@ -317,6 +326,8 @@ public class NavigationController {
             navigateToPetugas();
         } else if ("ADMIN".equals(token)) {
             navigateToAdmin();
+        } else if ("PROFIL".equals(token)) {
+            navigateToProfil();
         } else if ("LOGIN".equals(token)) {
             navigateToLogin();
         } else {
