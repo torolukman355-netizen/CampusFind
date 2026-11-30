@@ -40,6 +40,17 @@ public class FileItemRepository implements ItemRepository {
     }
 
     @Override
+    public Optional<Item> findByQrToken(String qrToken) {
+        if (qrToken == null || qrToken.isBlank()) {
+            return Optional.empty();
+        }
+        DataSnapshot snap = dataStore.getSnapshot();
+        return snap.getItems().values().stream()
+                .filter(item -> qrToken.equals(item.getQrToken()))
+                .findFirst();
+    }
+
+    @Override
     public List<Item> findAll() {
         DataSnapshot snap = dataStore.getSnapshot();
         List<Item> all = new ArrayList<>(snap.getItems().values());

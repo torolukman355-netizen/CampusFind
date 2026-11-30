@@ -303,12 +303,10 @@ public class KlaimSayaDialog extends JDialog {
         }
 
         KlaimDataRow row = currentRows.get(selectedRow);
-        // Tombol hanya aktif jika status DIAJUKAN (atau MENUNGGU_VERIFIKASI untuk backward compatibility)
-        boolean bisaBatal = row.status == StatusKlaim.DIAJUKAN || row.status == StatusKlaim.MENUNGGU_VERIFIKASI;
-        batalkanBtn.setEnabled(bisaBatal);
+        // Tombol hanya aktif jika status DIAJUKAN.
+        batalkanBtn.setEnabled(row.status == StatusKlaim.DIAJUKAN);
     }
 
-    @SuppressWarnings("deprecation")
     private void batalkanTerpilih() {
         int row = table.getSelectedRow();
         if (row < 0 || row >= currentRows.size()) {
@@ -319,7 +317,7 @@ public class KlaimSayaDialog extends JDialog {
         KlaimDataRow selected = currentRows.get(row);
         Klaim klaim = selected.klaim;
 
-        if (klaim.getStatus() != StatusKlaim.DIAJUKAN && klaim.getStatus() != StatusKlaim.MENUNGGU_VERIFIKASI) {
+        if (klaim.getStatus() != StatusKlaim.DIAJUKAN) {
             JOptionPane.showMessageDialog(this, "Hanya klaim berstatus Diajukan yang dapat dibatalkan.", "Peringatan", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -394,7 +392,7 @@ public class KlaimSayaDialog extends JDialog {
             if (value instanceof StatusKlaim status) {
                 statusLabel = status.getLabel();
                 switch (status) {
-                    case DIAJUKAN, MENUNGGU_VERIFIKASI -> {
+                    case DIAJUKAN -> {
                         bg = new Color(254, 243, 199); // Kuning / Amber
                         fg = new Color(146, 64, 14);
                     }

@@ -1,10 +1,9 @@
 package com.campusfind;
 
 import com.campusfind.model.Admin;
-import com.campusfind.repository.FileDataStore;
-import com.campusfind.repository.FileItemRepository;
-import com.campusfind.repository.FileKlaimRepository;
-import com.campusfind.repository.FilePosRepository;
+import com.campusfind.repository.InMemoryItemRepository;
+import com.campusfind.repository.InMemoryKlaimRepository;
+import com.campusfind.repository.InMemoryPosRepository;
 import com.campusfind.repository.KlaimRepository;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.ItemService;
@@ -27,12 +26,11 @@ class AdminPageSmokeTest {
     @Test
     @DisplayName("Dashboard Admin dapat dibangun dengan data kosong")
     void dashboardAdminDapatDibangun() {
-        FileDataStore dataStore = new FileDataStore(tempDir);
         ItemService itemService = new ItemService(
-                new FileItemRepository(dataStore),
-                new FilePosRepository(dataStore),
+                new InMemoryItemRepository(),
+                new InMemoryPosRepository(),
                 Clock.systemDefaultZone());
-        KlaimRepository klaimRepository = new FileKlaimRepository(dataStore);
+        KlaimRepository klaimRepository = new InMemoryKlaimRepository();
 
         AppSession session = new AppSession();
         session.login(new Admin("Lukman", "admin01"));

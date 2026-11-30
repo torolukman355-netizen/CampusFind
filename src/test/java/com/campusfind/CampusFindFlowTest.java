@@ -16,13 +16,11 @@ import com.campusfind.model.Role;
 import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
-import com.campusfind.repository.FileDataStore;
-import com.campusfind.repository.FileItemRepository;
-import com.campusfind.repository.FileKlaimRepository;
-import com.campusfind.repository.FileNotificationRepository;
-import com.campusfind.repository.FilePetugasAuditRepository;
-import com.campusfind.repository.FilePosRepository;
-import com.campusfind.repository.FileUserRepository;
+import com.campusfind.repository.InMemoryItemRepository;
+import com.campusfind.repository.InMemoryKlaimRepository;
+import com.campusfind.repository.InMemoryNotificationRepository;
+import com.campusfind.repository.InMemoryPetugasAuditRepository;
+import com.campusfind.repository.InMemoryPosRepository;
 import com.campusfind.repository.ItemRepository;
 import com.campusfind.repository.KlaimRepository;
 import com.campusfind.repository.NotificationRepository;
@@ -95,12 +93,11 @@ class CampusFindFlowTest {
                 LocalDate.of(2026, 11, 20).atTime(10, 0).atZone(ZONE).toInstant(),
                 ZONE);
 
-        FileDataStore dataStore = new FileDataStore(tempDir);
-        itemRepository = new FileItemRepository(dataStore);
-        klaimRepository = new FileKlaimRepository(dataStore);
-        posRepository = new FilePosRepository(dataStore);
-        notificationRepository = new FileNotificationRepository(dataStore);
-        userRepository = new FileUserRepository();
+        itemRepository = new InMemoryItemRepository();
+        klaimRepository = new InMemoryKlaimRepository();
+        posRepository = new InMemoryPosRepository();
+        notificationRepository = new InMemoryNotificationRepository();
+        userRepository = new InMemoryUserRepository();
 
         budi = new Mahasiswa("Budi Santoso", "123456789", "budi@student.kampus.ac", "password123", true);
         dewi = new Mahasiswa("Dewi Lestari", "987654321", "dewi@student.kampus.ac", "password123", true);
@@ -122,12 +119,13 @@ class CampusFindFlowTest {
                 new TokenOverlapStrategy(),
                 clock
         );
+        klaimService.setUserRepository(userRepository);
         petugasService = new PetugasService(
                 itemRepository,
                 posRepository,
                 notificationService,
                 new QRCodeService(),
-                new FilePetugasAuditRepository(dataStore),
+                new InMemoryPetugasAuditRepository(),
                 klaimRepository
         );
         kandidatService = new KandidatService(itemRepository, new WeightedAttributeStrategy());

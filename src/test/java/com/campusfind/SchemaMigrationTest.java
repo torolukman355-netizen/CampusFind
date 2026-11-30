@@ -67,7 +67,7 @@ class SchemaMigrationTest {
                 true,
                 true,
                 80,
-                StatusKlaim.MENUNGGU_VERIFIKASI, // Status versi lama
+                StatusKlaim.DIAJUKAN, // Status versi lama (sudah dimigrasikan dari MENUNGGU_VERIFIKASI)
                 LocalDateTime.now(),
                 null
         );

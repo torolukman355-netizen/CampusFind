@@ -43,9 +43,9 @@ class PasswordUtilTest {
     }
 
     @Test
-    @DisplayName("Data lama berupa teks biasa tetap dapat diverifikasi dan ditandai perlu rehash")
+    @DisplayName("Kata sandi teks biasa ditolak oleh verify dan ditandai perlu rehash")
     void kompatibilitasDataLama() {
-        assertTrue(PasswordUtil.verify("password123", "password123"));
+        assertFalse(PasswordUtil.verify("password123", "password123"));
         assertFalse(PasswordUtil.verify("salah", "password123"));
         assertTrue(PasswordUtil.needsRehash("password123"));
         assertFalse(PasswordUtil.verify("password123", null));

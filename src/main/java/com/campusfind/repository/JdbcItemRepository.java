@@ -29,14 +29,14 @@ public class JdbcItemRepository implements ItemRepository {
 
     private static final String COLUMNS = """
             id, jenis, nama, kategori, deskripsi, lokasi_kejadian, tanggal_kejadian,
-            pos_id, tempat_penitipan, foto_path, foto_bytes, ciri_rahasia, status, dibuat_pada,
+            pos_id, tempat_penitipan, qr_token, foto_path, foto_bytes, ciri_rahasia, status, dibuat_pada,
             pelapor_nomor_identitas, pelapor_nama, pelapor_role,
             merek, nomor_seri, warna, bahan
             """;
 
     private static final String UPSERT = """
             INSERT INTO items (""" + COLUMNS + """
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (id) DO UPDATE SET
                 jenis = EXCLUDED.jenis,
                 nama = EXCLUDED.nama,
@@ -46,6 +46,7 @@ public class JdbcItemRepository implements ItemRepository {
                 tanggal_kejadian = EXCLUDED.tanggal_kejadian,
                 pos_id = EXCLUDED.pos_id,
                 tempat_penitipan = EXCLUDED.tempat_penitipan,
+                qr_token = EXCLUDED.qr_token,
                 foto_path = EXCLUDED.foto_path,
                 foto_bytes = EXCLUDED.foto_bytes,
                 ciri_rahasia = EXCLUDED.ciri_rahasia,
@@ -81,6 +82,7 @@ public class JdbcItemRepository implements ItemRepository {
             JdbcSupport.setDate(ps, i++, item.getTanggalKejadian());
             JdbcSupport.setStringOrNull(ps, i++, item.getPosId());
             JdbcSupport.setStringOrNull(ps, i++, item.getTempatPenitipan());
+            JdbcSupport.setStringOrNull(ps, i++, item.getQrToken());
             JdbcSupport.setStringOrNull(ps, i++, item.getFotoPath());
             JdbcSupport.setBytesOrNull(ps, i++, item.getFotoBytes());
             JdbcSupport.setStringOrNull(ps, i++, item.getCiriRahasia());
@@ -133,6 +135,23 @@ public class JdbcItemRepository implements ItemRepository {
     @Override
     public List<Item> findAll() {
         return query("SELECT " + COLUMNS + " FROM items ORDER BY dibuat_pada DESC, id DESC");
+    }
+
+    @Override
+    public Optional<Item> findByQrToken(String qrToken) {
+        if (qrToken == null || qrToken.isBlank()) {
+            return Optional.empty();
+        }
+        String sql = "SELECT " + COLUMNS + " FROM items WHERE qr_token = ?";
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, qrToken.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw JdbcSupport.failure("mencari item dengan token QR " + qrToken, e);
+        }
     }
 
     @Override
@@ -266,6 +285,7 @@ public class JdbcItemRepository implements ItemRepository {
                     rs.getString("warna"), rs.getString("bahan"));
         }
         item.setFotoBytes(fotoBytes);
+        item.setQrToken(rs.getString("qr_token"));
         if (tempatPenitipan != null && !tempatPenitipan.isBlank()) {
             item.setTempatPenitipan(tempatPenitipan);
         }

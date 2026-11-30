@@ -16,6 +16,7 @@ import com.campusfind.model.Petugas;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
 import com.campusfind.model.User;
+import com.campusfind.repository.AuditLogRepository;
 import com.campusfind.repository.ItemRepository;
 import com.campusfind.repository.KlaimRepository;
 import com.campusfind.repository.PetugasAuditRepository;
@@ -27,6 +28,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -43,6 +45,7 @@ public class PetugasService {
     private final QRCodeService qrCodeService;
     private final PetugasAuditRepository auditRepository;
     private final KlaimRepository klaimRepository;
+    private AuditLogRepository auditLogRepository;
 
     // Fallback memori hanya dipakai jika konstruktor lama (unit test) dipanggil tanpa auditRepository
     private final Map<String, List<String>> fallbackLogMap = new ConcurrentHashMap<>();
@@ -76,6 +79,10 @@ public class PetugasService {
         this.qrCodeService = qrCodeService;
         this.auditRepository = auditRepository;
         this.klaimRepository = klaimRepository;
+    }
+
+    public void setAuditLogRepository(AuditLogRepository auditLogRepository) {
+        this.auditLogRepository = auditLogRepository;
     }
 
     /**
@@ -190,6 +197,10 @@ public class PetugasService {
             auditRepository.simpanSerahTerima(itemId, penerimaBersih, tglEfektif, aktor.getNomorIdentitas());
         }
         catatLog(itemId, "DIKEMBALIKAN kepada " + penerimaBersih + " pada " + tglEfektif + " [DATA TERKUNCI]", aktor.getNama());
+        if (auditLogRepository != null) {
+            auditLogRepository.record(aktor.getNomorIdentitas(), "SERAH_TERIMA", "ITEM", itemId,
+                    "Barang diserahkan kepada " + penerimaBersih + " pada " + tglEfektif);
+        }
 
         kirimNotifSerahTerima(item, penerimaBersih, tglEfektif);
     }
@@ -204,15 +215,16 @@ public class PetugasService {
         String target = kodeQr.trim();
         String normalizedTarget = target.startsWith("QR-") ? target.substring(3).trim() : target;
 
-        for (Item item : itemRepository.findAll()) {
-            String kodeItem = item.getQrToken();
-            if ((kodeItem != null && kodeItem.equalsIgnoreCase(target))
-                    || item.getId().equalsIgnoreCase(target)
-                    || item.getId().equalsIgnoreCase(normalizedTarget)) {
-                return item;
-            }
+        Optional<Item> byToken = itemRepository.findByQrToken(target);
+        if (byToken.isPresent()) {
+            return byToken.get();
         }
-        throw new NotFoundException("Barang dengan kode QR / ID '" + kodeQr + "' tidak ditemukan dalam sistem.");
+        Optional<Item> byId = itemRepository.findById(target);
+        if (byId.isEmpty() && !normalizedTarget.equalsIgnoreCase(target)) {
+            byId = itemRepository.findById(normalizedTarget);
+        }
+        return byId.orElseThrow(() -> new NotFoundException(
+                "Barang dengan kode QR / ID '" + kodeQr + "' tidak ditemukan dalam sistem."));
     }
 
     public String getKodeQR(Item item) {
@@ -220,7 +232,12 @@ public class PetugasService {
         if (item.getQrToken() != null && !item.getQrToken().isBlank()) {
             return item.getQrToken();
         }
-        String token = qrCodeService.generateUniqueCode(item.getId());
+        // Ulangi pembuatan bila token bentrok; unique index di database
+        // menjadi pengaman terakhir bila dua petugas membuat token bersamaan.
+        String token;
+        do {
+            token = qrCodeService.generateUniqueCode(item.getId());
+        } while (itemRepository.findByQrToken(token).isPresent());
         item.setQrToken(token);
         itemRepository.save(item);
         return token;
@@ -319,8 +336,8 @@ public class PetugasService {
 
         String penerima = null;
         if (klaimRepository != null) {
-            penerima = klaimRepository.findAll().stream()
-                    .filter(k -> k != null && item.getId().equals(k.getItemId()))
+            penerima = klaimRepository.findByItemId(item.getId()).stream()
+                    .filter(k -> k != null)
                     .filter(k -> k.getStatus() == StatusKlaim.DISETUJUI)
                     .map(k -> k.getPengklaim() != null ? k.getPengklaim().getNomorIdentitas() : null)
                     .filter(nomor -> nomor != null && !nomor.isBlank())

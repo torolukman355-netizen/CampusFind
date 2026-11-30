@@ -13,6 +13,7 @@ import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
@@ -796,6 +797,11 @@ public class LoginPage extends JPanel {
         String password = new String(passwordField.getPassword());
         try {
             User user = authService.loginWithEmail(email, password);
+            if (user.isHarusGantiPassword() && !dialogGantiPasswordWajib(user)) {
+                authService.logout();
+                controller.setNavBarVisible(false);
+                return;
+            }
             controller.updateNotificationCount();
             controller.setNavBarVisible(true);
 
@@ -815,6 +821,55 @@ public class LoginPage extends JPanel {
             errorLabel.setVisible(true);
             revalidate();
             repaint();
+        }
+    }
+
+    /**
+     * Dialog wajib ganti kata sandi saat login pertama.
+     *
+     * @return {@code true} bila kata sandi berhasil diganti, {@code false} bila dibatalkan.
+     */
+    private boolean dialogGantiPasswordWajib(User user) {
+        JPasswordField lama = new JPasswordField();
+        JPasswordField baru = new JPasswordField();
+        JPasswordField ulangi = new JPasswordField();
+        JPanel panel = new JPanel(new GridLayout(0, 1, 0, 6));
+        panel.add(new JLabel("Halo " + user.getNama() + ", kata sandi awal Anda wajib diganti."));
+        panel.add(new JLabel("Kata sandi saat ini:"));
+        panel.add(lama);
+        panel.add(new JLabel("Kata sandi baru (min. 10 karakter):"));
+        panel.add(baru);
+        panel.add(new JLabel("Ulangi kata sandi baru:"));
+        panel.add(ulangi);
+
+        while (true) {
+            int pilihan = JOptionPane.showConfirmDialog(
+                    this,
+                    panel,
+                    "Ganti Kata Sandi Wajib",
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.WARNING_MESSAGE);
+            if (pilihan != JOptionPane.OK_OPTION) {
+                return false;
+            }
+            String baruStr = new String(baru.getPassword());
+            if (!baruStr.equals(new String(ulangi.getPassword()))) {
+                JOptionPane.showMessageDialog(this,
+                        "Konfirmasi kata sandi baru tidak cocok.",
+                        "Kata Sandi Tidak Cocok", JOptionPane.ERROR_MESSAGE);
+                continue;
+            }
+            try {
+                authService.gantiPasswordWajib(new String(lama.getPassword()), baruStr);
+                JOptionPane.showMessageDialog(this,
+                        "Kata sandi berhasil diganti. Selamat menggunakan CampusFind.",
+                        "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+                return true;
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this,
+                        ex.getMessage(),
+                        "Gagal Mengganti Kata Sandi", JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 

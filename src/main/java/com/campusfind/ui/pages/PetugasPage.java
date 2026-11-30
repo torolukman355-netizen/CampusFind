@@ -1271,7 +1271,7 @@ public class PetugasPage extends JPanel {
 
         if (klaimRepository != null) {
             for (Klaim k : klaimRepository.findAll()) {
-                if (k.getStatus() == StatusKlaim.DIAJUKAN || "MENUNGGU_VERIFIKASI".equals(k.getStatus().name())) {
+                if (k.getStatus() == StatusKlaim.DIAJUKAN) {
                     modelKlaim.addRow(new Object[]{
                             k.getId(),
                             k.getItemId(),

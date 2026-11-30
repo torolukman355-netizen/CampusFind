@@ -5,6 +5,7 @@ import com.campusfind.model.HakAkses;
 import com.campusfind.model.Item;
 import com.campusfind.model.PosPenyimpanan;
 import com.campusfind.model.Role;
+import com.campusfind.repository.AuditLogRepository;
 import com.campusfind.repository.KlaimRepository;
 import com.campusfind.repository.UserRepository;
 import com.campusfind.service.AksesService;
@@ -67,6 +68,7 @@ public class NavigationController {
                                 PetugasService petugasService,
                                 QRCodeService qrCodeService,
                                 UserRepository userRepository,
+                                AuditLogRepository auditLogRepository,
                                 AppSession appSession) {
         this.mainFrame = mainFrame;
         this.itemService = itemService;
@@ -80,7 +82,23 @@ public class NavigationController {
         this.userRepository = userRepository;
         this.appSession = appSession;
         this.authService = new AuthService(appSession, userRepository);
+        this.authService.setAuditLogRepository(auditLogRepository);
         this.aksesService = new AksesService(appSession);
+    }
+
+    public NavigationController(JFrame mainFrame,
+                                ItemService itemService,
+                                KlaimService klaimService,
+                                KlaimRepository klaimRepository,
+                                PosService posService,
+                                NotificationService notificationService,
+                                KandidatService kandidatService,
+                                PetugasService petugasService,
+                                QRCodeService qrCodeService,
+                                UserRepository userRepository,
+                                AppSession appSession) {
+        this(mainFrame, itemService, klaimService, klaimRepository, posService, notificationService,
+                kandidatService, petugasService, qrCodeService, userRepository, null, appSession);
     }
 
     public NavigationController(JFrame mainFrame,

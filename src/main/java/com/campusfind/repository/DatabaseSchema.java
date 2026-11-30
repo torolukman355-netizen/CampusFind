@@ -36,6 +36,7 @@ public final class DatabaseSchema {
                 tanggal_kejadian        DATE,
                 pos_id                  VARCHAR(255),
                 tempat_penitipan        VARCHAR(255),
+                qr_token                VARCHAR(40),
                 foto_path               VARCHAR(500),
                 foto_bytes              BYTEA,
                 ciri_rahasia            TEXT,
@@ -126,12 +127,18 @@ public final class DatabaseSchema {
                 password_hash     VARCHAR(255),
                 role              VARCHAR(20)  NOT NULL,
                 status            VARCHAR(20)  NOT NULL DEFAULT 'AKTIF',
+                harus_ganti_password BOOLEAN   NOT NULL DEFAULT FALSE,
+                gagal_login       INTEGER      NOT NULL DEFAULT 0,
+                terkunci_sampai   TIMESTAMP,
                 dibuat_pada       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
             """,
 
             "CREATE UNIQUE INDEX IF NOT EXISTS ux_users_email ON users (LOWER(email))",
             "CREATE INDEX IF NOT EXISTS ix_users_role ON users (role)",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS harus_ganti_password BOOLEAN NOT NULL DEFAULT FALSE",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS gagal_login INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS terkunci_sampai TIMESTAMP",
 
             "CREATE INDEX IF NOT EXISTS ix_items_jenis ON items (jenis)",
             "CREATE INDEX IF NOT EXISTS ix_items_status ON items (status)",
@@ -149,14 +156,20 @@ public final class DatabaseSchema {
             "ALTER TABLE klaim DROP CONSTRAINT IF EXISTS klaim_pos_id_fkey",
             "ALTER TABLE items ALTER COLUMN pos_id TYPE VARCHAR(255)",
             "ALTER TABLE items ADD COLUMN IF NOT EXISTS tempat_penitipan VARCHAR(255)",
+            "ALTER TABLE items ADD COLUMN IF NOT EXISTS qr_token VARCHAR(40)",
+            "CREATE UNIQUE INDEX IF NOT EXISTS ux_items_qr_token ON items (qr_token)",
             "ALTER TABLE klaim ALTER COLUMN pos_id TYPE VARCHAR(255)",
             "ALTER TABLE klaim ADD COLUMN IF NOT EXISTS tempat_penitipan VARCHAR(255)",
+
+            // Migrasi status lama MENUNGGU_VERIFIKASI (deprecated) menjadi DIAJUKAN.
+            "UPDATE klaim SET status = 'DIAJUKAN' WHERE status = 'MENUNGGU_VERIFIKASI'",
+            "DROP INDEX IF EXISTS ux_klaim_aktif",
 
             // Satu item hanya boleh punya satu klaim aktif.
             """
             CREATE UNIQUE INDEX IF NOT EXISTS ux_klaim_aktif
                 ON klaim (item_id)
-                WHERE status IN ('DIAJUKAN', 'DISETUJUI', 'MENUNGGU_VERIFIKASI')
+                WHERE status IN ('DIAJUKAN', 'DISETUJUI')
             """,
 
             """

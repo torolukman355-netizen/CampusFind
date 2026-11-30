@@ -11,11 +11,10 @@ import com.campusfind.model.Petugas;
 import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
-import com.campusfind.repository.FileDataStore;
-import com.campusfind.repository.FileItemRepository;
-import com.campusfind.repository.FileKlaimRepository;
-import com.campusfind.repository.FileNotificationRepository;
-import com.campusfind.repository.FilePosRepository;
+import com.campusfind.repository.InMemoryItemRepository;
+import com.campusfind.repository.InMemoryKlaimRepository;
+import com.campusfind.repository.InMemoryNotificationRepository;
+import com.campusfind.repository.InMemoryPosRepository;
 import com.campusfind.repository.ItemRepository;
 import com.campusfind.repository.KlaimRepository;
 import com.campusfind.repository.NotificationRepository;
@@ -56,13 +55,13 @@ class KlaimServiceTest {
     private Clock clock;
     private ZoneId zone;
     private Path tempDirPath;
-    private FileDataStore dataStore;
     private ItemRepository itemRepository;
     private KlaimRepository klaimRepository;
     private PosRepository posRepository;
     private NotificationRepository notificationRepository;
     private MatchingStrategy matchingStrategy;
     private KlaimService klaimService;
+    private InMemoryUserRepository userRepository;
 
     @BeforeEach
     void setUp(@TempDir Path tempDir) {
@@ -75,12 +74,17 @@ class KlaimServiceTest {
                 .toInstant();
         clock = Clock.fixed(fixedInstant, zone);
 
-        dataStore = new FileDataStore(tempDir);
-        itemRepository = new FileItemRepository(dataStore);
-        klaimRepository = new FileKlaimRepository(dataStore);
-        posRepository = new FilePosRepository(dataStore);
-        notificationRepository = new FileNotificationRepository(dataStore);
+        itemRepository = new InMemoryItemRepository();
+        klaimRepository = new InMemoryKlaimRepository();
+        posRepository = new InMemoryPosRepository();
+        notificationRepository = new InMemoryNotificationRepository();
         matchingStrategy = new TokenOverlapStrategy();
+        userRepository = new InMemoryUserRepository();
+        userRepository.save(new Mahasiswa("Siti Aminah", "987654321", "siti@student.kampus.ac", "password123", true));
+        userRepository.save(new Mahasiswa("Fajar Nugroho", "112233445", "fajar@student.kampus.ac", "password123", true));
+        userRepository.save(new Mahasiswa("Budi Santoso", "123456789", "budi@student.kampus.ac", "password123", true));
+        userRepository.save(new Petugas("Petugas Satu", "198001012005011001", "petugas1@kampus.ac", "password123", true));
+        userRepository.save(new Petugas("Petugas Dua", "198501012010011002", "petugas2@kampus.ac", "password123", true));
 
         klaimService = new KlaimService(
                 klaimRepository,
@@ -90,6 +94,7 @@ class KlaimServiceTest {
                 matchingStrategy,
                 clock
         );
+        klaimService.setUserRepository(userRepository);
     }
 
     private File createSampleBuktiFile(String filename) {
@@ -296,6 +301,7 @@ class KlaimServiceTest {
         List<Future<?>> futures = new ArrayList<>();
         for (int i = 0; i < totalThreads; i++) {
             final String nim = String.format("98765%04d", i);
+            userRepository.save(new Mahasiswa("User " + nim, nim, nim + "@student.kampus.ac", "passwordKuat123", true));
             File bukti = createSampleBuktiFile("bukti_conc_" + i + ".jpg");
 
             futures.add(executor.submit(() -> {
@@ -378,6 +384,7 @@ class KlaimServiceTest {
                 matchingStrategy,
                 clock
         );
+        serviceWithFailingNotif.setUserRepository(userRepository);
 
         assertThrows(RuntimeException.class, () ->
                 serviceWithFailingNotif.ajukan(

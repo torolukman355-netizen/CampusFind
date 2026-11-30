@@ -24,10 +24,8 @@ public class FileKlaimRepository implements KlaimRepository {
         this.dataStore = dataStore;
     }
 
-    @SuppressWarnings("deprecation")
     private boolean isAktif(StatusKlaim status) {
         return status == StatusKlaim.DIAJUKAN
-                || status == StatusKlaim.MENUNGGU_VERIFIKASI
                 || status == StatusKlaim.DISETUJUI;
     }
 
@@ -63,6 +61,21 @@ public class FileKlaimRepository implements KlaimRepository {
         List<Klaim> result = new ArrayList<>();
         for (Klaim klaim : snap.getKlaim().values()) {
             if (klaim.getPengklaim().getNomorIdentitas().equals(nomorIdentitas)) {
+                result.add(klaim);
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    @Override
+    public List<Klaim> findByItemId(String itemId) {
+        if (itemId == null || itemId.isBlank()) {
+            return List.of();
+        }
+        DataSnapshot snap = dataStore.getSnapshot();
+        List<Klaim> result = new ArrayList<>();
+        for (Klaim klaim : snap.getKlaim().values()) {
+            if (itemId.equals(klaim.getItemId())) {
                 result.add(klaim);
             }
         }

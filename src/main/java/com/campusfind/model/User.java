@@ -17,6 +17,7 @@ public abstract class User implements Serializable {
     private final String email;
     private String passwordHash;
     private boolean aktif;
+    private boolean harusGantiPassword;
     protected final Set<HakAkses> daftarHakAkses = new HashSet<>();
 
     protected User(String nama, String nomorIdentitas) {
@@ -76,6 +77,18 @@ public abstract class User implements Serializable {
 
     public void setAktif(boolean aktif) {
         this.aktif = aktif;
+    }
+
+    /**
+     * Apakah pengguna wajib mengganti kata sandi sebelum memakai aplikasi.
+     * Dipakai untuk akun hasil seed / kata sandi awal dari administrator.
+     */
+    public boolean isHarusGantiPassword() {
+        return harusGantiPassword;
+    }
+
+    public void setHarusGantiPassword(boolean harusGantiPassword) {
+        this.harusGantiPassword = harusGantiPassword;
     }
 
     /**

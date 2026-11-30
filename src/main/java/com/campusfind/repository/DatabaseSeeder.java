@@ -15,6 +15,7 @@ import com.campusfind.model.PosPenyimpanan;
 import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
+import com.campusfind.model.User;
 
 import java.io.File;
 import java.io.IOException;
@@ -65,15 +66,20 @@ public final class DatabaseSeeder {
             return;
         }
         if (userRepo.findAll().isEmpty()) {
-            userRepo.save(new Mahasiswa("Budi Santoso", "123456789", "budi@student.kampus.ac", "password123", true));
-            userRepo.save(new Mahasiswa("Dewi Lestari", "987654321", "dewi@student.kampus.ac", "password123", true));
-            userRepo.save(new Mahasiswa("Fajar Nugroho", "1122334455", "fajar@student.kampus.ac", "password123", true));
-            userRepo.save(new Petugas("Rina Wulandari", "198501012010122001", "rina@kampus.ac", "password123", true));
-            userRepo.save(new Petugas("Andi Pratama", "198703152012111002", "andi@kampus.ac", "password123", false));
+            userRepo.save(seedUser(new Mahasiswa("Budi Santoso", "123456789", "budi@student.kampus.ac", "password123", true)));
+            userRepo.save(seedUser(new Mahasiswa("Dewi Lestari", "987654321", "dewi@student.kampus.ac", "password123", true)));
+            userRepo.save(seedUser(new Mahasiswa("Fajar Nugroho", "1122334455", "fajar@student.kampus.ac", "password123", true)));
+            userRepo.save(seedUser(new Petugas("Rina Wulandari", "198501012010122001", "rina@kampus.ac", "password123", true)));
+            userRepo.save(seedUser(new Petugas("Andi Pratama", "198703152012111002", "andi@kampus.ac", "password123", false)));
             String adminPassword = resolveInitialAdminPassword();
-            userRepo.save(new Admin("Hendra Admin", "admin", "hendra@kampus.ac", adminPassword, true));
-            LOG.info("Seeder: 6 akun pengguna awal berhasil disimpan.");
+            userRepo.save(seedUser(new Admin("Hendra Admin", "admin", "hendra@kampus.ac", adminPassword, true)));
+            LOG.info("Seeder: 6 akun pengguna awal berhasil disimpan (wajib ganti kata sandi saat login pertama).");
         }
+    }
+
+    private static User seedUser(User user) {
+        user.setHarusGantiPassword(true);
+        return user;
     }
 
     private static String resolveInitialAdminPassword() {
@@ -420,6 +426,17 @@ public final class DatabaseSeeder {
                 }
             }
         }
-        return null;
+        // Fallback placeholder PNG 1x1 agar seeder tetap mengisi foto_bytes meski folder data/images belum ada (mis. di CI)
+        return new byte[]{
+                (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+                0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+                0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+                0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, (byte) 0xC4, (byte) 0x89,
+                0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41, 0x54,
+                0x78, (byte) 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x01,
+                0x0D, 0x0A, 0x2D, (byte) 0xB4,
+                0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44,
+                (byte) 0xAE, 0x42, 0x60, (byte) 0x82
+        };
     }
 }

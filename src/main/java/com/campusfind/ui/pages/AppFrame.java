@@ -1,5 +1,6 @@
 package com.campusfind.ui.pages;
 
+import com.campusfind.repository.AuditLogRepository;
 import com.campusfind.repository.KlaimRepository;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.ItemService;
@@ -34,6 +35,7 @@ public class AppFrame extends JFrame {
                     PetugasService petugasService,
                     QRCodeService qrCodeService,
                     com.campusfind.repository.UserRepository userRepository,
+                    AuditLogRepository auditLogRepository,
                     AppSession appSession) {
         super("CampusFind — Layanan Rekonsiliasi & Kehilangan Kampus");
 
@@ -53,6 +55,7 @@ public class AppFrame extends JFrame {
                 petugasService,
                 qrCodeService,
                 userRepository,
+                auditLogRepository,
                 appSession
         );
 
@@ -110,7 +113,7 @@ public class AppFrame extends JFrame {
                     QRCodeService qrCodeService,
                     AppSession appSession) {
         this(itemService, klaimService, klaimRepository, posService, notificationService,
-                kandidatService, petugasService, qrCodeService, null, appSession);
+                kandidatService, petugasService, qrCodeService, null, null, appSession);
     }
 
     public void setNavBarVisible(boolean visible) {

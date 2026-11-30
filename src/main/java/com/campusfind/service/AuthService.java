@@ -15,10 +15,8 @@ import com.campusfind.validation.IdentitasValidator;
 import com.campusfind.validation.PasswordPolicy;
 import com.campusfind.validation.ValidationResult;
 
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Layanan autentikasi dan manajemen pengguna berbasis nomor identitas, email, dan role.
@@ -30,7 +28,6 @@ public class AuthService {
 
     private final AppSession session;
     private final UserRepository userRepository;
-    private final Map<String, LoginAttemptState> loginAttempts = new ConcurrentHashMap<>();
     private AuditLogRepository auditLogRepository;
 
     public AuthService(AppSession session, UserRepository userRepository) {
@@ -68,9 +65,9 @@ public class AuthService {
             throw new AksesDitolakException("Email atau kata sandi salah.");
         }
 
-        loginAttempts.remove(key);
+        userRepository.clearLoginFailures(key);
 
-        // Migrasi transparan data lama yang masih menyimpan kata sandi sebagai teks biasa atau iterasi rendah.
+        // Migrasi transparan bila hash memakai iterasi di bawah standar saat ini.
         if (com.campusfind.util.PasswordUtil.needsRehash(user.getPasswordHash())) {
             user.setPasswordHash(password);
             userRepository.save(user);
@@ -81,39 +78,13 @@ public class AuthService {
     }
 
     private void cekRateLimitLogin(String emailKey) {
-        LoginAttemptState state = loginAttempts.get(emailKey);
-        if (state == null) {
-            return;
-        }
-        long now = System.currentTimeMillis();
-        if (state.lockedUntilMillis > now) {
+        if (userRepository.isLoginLocked(emailKey)) {
             throw new AksesDitolakException("Terlalu banyak percobaan login gagal. Coba lagi dalam beberapa menit.");
-        }
-        if (state.lockedUntilMillis > 0 && state.lockedUntilMillis <= now) {
-            loginAttempts.remove(emailKey);
         }
     }
 
     private void catatGagalLogin(String emailKey) {
-        loginAttempts.compute(emailKey, (k, existing) -> {
-            long now = System.currentTimeMillis();
-            if (existing == null || (existing.lockedUntilMillis > 0 && existing.lockedUntilMillis <= now)) {
-                return new LoginAttemptState(1, 0L);
-            }
-            int count = existing.failedCount + 1;
-            long lockUntil = count >= MAX_LOGIN_ATTEMPTS ? now + LOCK_DURATION_MILLIS : 0L;
-            return new LoginAttemptState(count, lockUntil);
-        });
-    }
-
-    private static final class LoginAttemptState {
-        final int failedCount;
-        final long lockedUntilMillis;
-
-        LoginAttemptState(int failedCount, long lockedUntilMillis) {
-            this.failedCount = failedCount;
-            this.lockedUntilMillis = lockedUntilMillis;
-        }
+        userRepository.recordLoginFailure(emailKey, MAX_LOGIN_ATTEMPTS, LOCK_DURATION_MILLIS);
     }
 
     public void logout() {
@@ -149,19 +120,15 @@ public class AuthService {
         String emailClean = email.trim().toLowerCase();
         String namaClean = nama.trim();
 
-        if (userRepository != null) {
-            if (userRepository.existsByNomorIdentitas(nimClean) || userRepository.findById(nimClean).isPresent()) {
-                throw new AksesDitolakException("NIM " + nimClean + " sudah terdaftar.");
-            }
-            if (userRepository.existsByEmail(emailClean) || userRepository.findByEmail(emailClean).isPresent()) {
-                throw new AksesDitolakException("Email " + emailClean + " sudah terdaftar.");
-            }
+        if (userRepository.existsByNomorIdentitas(nimClean) || userRepository.findById(nimClean).isPresent()) {
+            throw new AksesDitolakException("NIM " + nimClean + " sudah terdaftar.");
+        }
+        if (userRepository.existsByEmail(emailClean) || userRepository.findByEmail(emailClean).isPresent()) {
+            throw new AksesDitolakException("Email " + emailClean + " sudah terdaftar.");
         }
 
         Mahasiswa mhs = new Mahasiswa(namaClean, nimClean, emailClean, password, true);
-        if (userRepository != null) {
-            userRepository.save(mhs);
-        }
+        userRepository.save(mhs);
         session.login(mhs);
         return mhs;
     }
@@ -190,19 +157,15 @@ public class AuthService {
         String emailClean = email.trim().toLowerCase();
         String namaClean = nama.trim();
 
-        if (userRepository != null) {
-            if (userRepository.existsByNomorIdentitas(nipClean) || userRepository.findById(nipClean).isPresent()) {
-                throw new AksesDitolakException("NIP " + nipClean + " sudah terdaftar.");
-            }
-            if (userRepository.existsByEmail(emailClean) || userRepository.findByEmail(emailClean).isPresent()) {
-                throw new AksesDitolakException("Email " + emailClean + " sudah terdaftar.");
-            }
+        if (userRepository.existsByNomorIdentitas(nipClean) || userRepository.findById(nipClean).isPresent()) {
+            throw new AksesDitolakException("NIP " + nipClean + " sudah terdaftar.");
+        }
+        if (userRepository.existsByEmail(emailClean) || userRepository.findByEmail(emailClean).isPresent()) {
+            throw new AksesDitolakException("Email " + emailClean + " sudah terdaftar.");
         }
 
         Petugas petugas = new Petugas(namaClean, nipClean, emailClean, password, true);
-        if (userRepository != null) {
-            userRepository.save(petugas);
-        }
+        userRepository.save(petugas);
         return petugas;
     }
 
@@ -212,9 +175,6 @@ public class AuthService {
      */
     public User ubahStatusAktifUser(String nomorIdentitasTarget, boolean aktif) {
         pastikanAksesAdmin();
-        if (userRepository == null) {
-            throw new ValidationException("Repositori pengguna tidak tersedia.");
-        }
         if (nomorIdentitasTarget == null || nomorIdentitasTarget.isBlank()) {
             throw new ValidationException("Nomor identitas pengguna wajib dipilih.");
         }
@@ -240,9 +200,6 @@ public class AuthService {
      */
     public User ubahRoleUser(String nomorIdentitasTarget, Role roleBaru) {
         pastikanAksesAdmin();
-        if (userRepository == null) {
-            throw new ValidationException("Repositori pengguna tidak tersedia.");
-        }
         if (nomorIdentitasTarget == null || nomorIdentitasTarget.isBlank()) {
             throw new ValidationException("Nomor identitas pengguna wajib dipilih.");
         }
@@ -264,18 +221,18 @@ public class AuthService {
             return lama;
         }
 
-        User pengganti = buatUser(
-                roleBaru,
-                lama.getNama(),
-                lama.getNomorIdentitas(),
-                lama.getEmail(),
-                lama.getPasswordHash(),
-                lama.isAktif()
-        );
-        userRepository.save(pengganti);
+        // Role disimpan sebagai kolom; identitas pengguna tetap sama sehingga
+        // laporan dan klaim lama tidak kehilangan keterkaitan.
+        userRepository.updateRole(targetId, roleBaru);
+        User diperbarui = userRepository.findById(targetId).orElseThrow(() ->
+                new NotFoundException("Pengguna dengan identitas '" + targetId + "' tidak ditemukan."));
         catatAudit("UBAH_ROLE_USER", "USER", targetId,
                 "Role diubah dari " + lama.getRole().name() + " menjadi " + roleBaru.name());
-        return pengganti;
+        if (session.isLoggedIn()
+                && targetId.equalsIgnoreCase(session.getUser().getNomorIdentitas())) {
+            session.login(diperbarui);
+        }
+        return diperbarui;
     }
 
     /**
@@ -283,9 +240,6 @@ public class AuthService {
      */
     public User ubahDataUser(String nomorIdentitasTarget, String namaBaru, String emailBaru) {
         pastikanAksesAdmin();
-        if (userRepository == null) {
-            throw new ValidationException("Repositori pengguna tidak tersedia.");
-        }
         if (nomorIdentitasTarget == null || nomorIdentitasTarget.isBlank()) {
             throw new ValidationException("Nomor identitas pengguna wajib dipilih.");
         }
@@ -330,9 +284,6 @@ public class AuthService {
      */
     public boolean hapusUser(String nomorIdentitasTarget) {
         pastikanAksesAdmin();
-        if (userRepository == null) {
-            throw new ValidationException("Repositori pengguna tidak tersedia.");
-        }
         if (nomorIdentitasTarget == null || nomorIdentitasTarget.isBlank()) {
             throw new ValidationException("Nomor identitas pengguna wajib dipilih.");
         }
@@ -372,12 +323,10 @@ public class AuthService {
                 throw new ValidationException(hasilPass.getFirstError());
             }
         }
-        if (userRepository != null) {
-            Optional<User> pemilikEmail = userRepository.findByEmail(emailBersih);
-            if (pemilikEmail.isPresent()
-                    && !pemilikEmail.get().getNomorIdentitas().equalsIgnoreCase(aktif.getNomorIdentitas())) {
-                throw new ValidationException("Email tersebut sudah digunakan oleh akun lain.");
-            }
+        Optional<User> pemilikEmail = userRepository.findByEmail(emailBersih);
+        if (pemilikEmail.isPresent()
+                && !pemilikEmail.get().getNomorIdentitas().equalsIgnoreCase(aktif.getNomorIdentitas())) {
+            throw new ValidationException("Email tersebut sudah digunakan oleh akun lain.");
         }
 
         String passwordFinal = passBaru.isBlank() ? aktif.getPasswordHash() : passBaru;
@@ -389,11 +338,35 @@ public class AuthService {
                 passwordFinal,
                 aktif.isAktif()
         );
-        if (userRepository != null) {
-            userRepository.save(pengganti);
-        }
+        userRepository.save(pengganti);
         session.login(pengganti);
         return pengganti;
+    }
+
+    /**
+     * Mengganti kata sandi saat login pertama (flag {@code harusGantiPassword}).
+     * Kata sandi lama wajib benar dan kata sandi baru mengikuti kebijakan.
+     */
+    public User gantiPasswordWajib(String passwordLama, String passwordBaru) {
+        if (!session.isLoggedIn()) {
+            throw new AksesDitolakException("Silakan masuk terlebih dahulu.");
+        }
+        User aktif = session.getUser();
+        if (!aktif.cekPassword(passwordLama)) {
+            throw new AksesDitolakException("Kata sandi lama tidak sesuai.");
+        }
+        ValidationResult hasil = PasswordPolicy.validate(
+                passwordBaru, aktif.getNomorIdentitas(), aktif.getEmail());
+        if (!hasil.isValid()) {
+            throw new ValidationException(hasil.getFirstError());
+        }
+        aktif.setPasswordHash(passwordBaru);
+        aktif.setHarusGantiPassword(false);
+        userRepository.save(aktif);
+        catatAudit("GANTI_PASSWORD_WAJIB", "USER", aktif.getNomorIdentitas(),
+                "Kata sandi awal diganti pada login pertama");
+        session.login(aktif);
+        return aktif;
     }
 
     private void pastikanAksesAdmin() {

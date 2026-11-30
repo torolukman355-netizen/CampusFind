@@ -40,7 +40,7 @@ public class DataSnapshot implements Serializable {
         klaimAktifIndex = new HashMap<>();
         for (Map.Entry<String, Klaim> entry : klaim.entrySet()) {
             StatusKlaim status = entry.getValue().getStatus();
-            if (status == StatusKlaim.DIAJUKAN || status == StatusKlaim.MENUNGGU_VERIFIKASI
+            if (status == StatusKlaim.DIAJUKAN
                     || status == StatusKlaim.DISETUJUI) {
                 klaimAktifIndex.put(entry.getValue().getItemId(), entry.getKey());
             }

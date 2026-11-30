@@ -1,17 +1,12 @@
 package com.campusfind;
 
 import com.campusfind.exception.StorageException;
+import com.campusfind.repository.AuditLogRepository;
 import com.campusfind.repository.DatabaseManager;
 import com.campusfind.repository.DatabaseSchema;
 import com.campusfind.repository.DatabaseSeeder;
-import com.campusfind.repository.FileDataStore;
-import com.campusfind.repository.FileItemRepository;
-import com.campusfind.repository.FileKlaimRepository;
-import com.campusfind.repository.FileNotificationRepository;
-import com.campusfind.repository.FilePetugasAuditRepository;
-import com.campusfind.repository.FilePosRepository;
-import com.campusfind.repository.FileUserRepository;
 import com.campusfind.repository.ItemRepository;
+import com.campusfind.repository.JdbcAuditLogRepository;
 import com.campusfind.repository.JdbcItemRepository;
 import com.campusfind.repository.JdbcKlaimRepository;
 import com.campusfind.repository.JdbcNotificationRepository;
@@ -71,7 +66,6 @@ public class App {
 
         boolean demoSeedEnabled = "true".equalsIgnoreCase(System.getenv("CAMPUSFIND_SEED_DEMO"))
                 || hasFlag(args, "--demo");
-        boolean offlineDemoEnabled = hasFlag(args, "--offline-demo");
 
         ItemRepository itemRepository;
         KlaimRepository klaimRepository;
@@ -79,7 +73,7 @@ public class App {
         NotificationRepository notificationRepository;
         UserRepository userRepository;
         PetugasAuditRepository petugasAuditRepository;
-        String storageWarning = null;
+        AuditLogRepository auditLogRepository;
 
         try {
             DatabaseManager databaseManager = new DatabaseManager();
@@ -90,46 +84,31 @@ public class App {
             notificationRepository = new JdbcNotificationRepository(databaseManager);
             userRepository = new JdbcUserRepository(databaseManager);
             petugasAuditRepository = new JdbcPetugasAuditRepository(databaseManager);
+            auditLogRepository = new JdbcAuditLogRepository(databaseManager);
             if (demoSeedEnabled) {
                 DatabaseSeeder.seedIfEmpty(posRepository, itemRepository, klaimRepository, notificationRepository, userRepository);
             }
             LOG.info("Penyimpanan data: PostgreSQL " + databaseManager.safeUrl());
         } catch (StorageException e) {
-            if (!offlineDemoEnabled) {
-                LOG.log(Level.SEVERE, "Database tidak dapat dihubungi: " + e.getMessage(), e);
-                if (!GraphicsEnvironment.isHeadless()) {
-                    JOptionPane.showMessageDialog(
-                            null,
-                            "Database tidak dapat dihubungi.\n\n"
-                                    + e.getMessage()
-                                    + "\n\nPastikan PostgreSQL berjalan (mis. `docker compose up -d`) "
-                                    + "dan `database.properties` sudah dikonfigurasi.\n"
-                                    + "Untuk mode demo offline sementara, jalankan dengan argumen `--offline-demo`.",
-                            "Koneksi Database Gagal",
-                            JOptionPane.ERROR_MESSAGE
-                    );
-                }
-                System.exit(1);
-                return;
+            LOG.log(Level.SEVERE, "Database tidak dapat dihubungi: " + e.getMessage(), e);
+            if (!GraphicsEnvironment.isHeadless()) {
+                JOptionPane.showMessageDialog(
+                        null,
+                        "Database tidak dapat dihubungi.\n\n"
+                                + e.getMessage()
+                                + "\n\nPastikan PostgreSQL berjalan (mis. `docker compose up -d`) "
+                                + "dan `database.properties` sudah dikonfigurasi.",
+                        "Koneksi Database Gagal",
+                        JOptionPane.ERROR_MESSAGE
+                );
             }
-            LOG.log(Level.WARNING,
-                    "Mode --offline-demo aktif, beralih ke penyimpanan file: " + e.getMessage());
-            FileDataStore dataStore = new FileDataStore();
-            itemRepository = new FileItemRepository(dataStore);
-            klaimRepository = new FileKlaimRepository(dataStore);
-            posRepository = new FilePosRepository(dataStore);
-            notificationRepository = new FileNotificationRepository(dataStore);
-            userRepository = new FileUserRepository();
-            petugasAuditRepository = new FilePetugasAuditRepository(dataStore);
-            if (demoSeedEnabled) {
-                DatabaseSeeder.seedIfEmpty(posRepository, itemRepository, klaimRepository, notificationRepository, userRepository);
-            }
-            storageWarning = "MODE OFFLINE DEMO: data disimpan secara lokal di data/campusfind.dat dan tidak tersinkron ke database.";
+            System.exit(1);
+            return;
         }
 
-        final String warning = storageWarning;
         final KlaimRepository klaimRepositoryFinal = klaimRepository;
         final UserRepository userRepositoryFinal = userRepository;
+        final AuditLogRepository auditLogRepositoryFinal = auditLogRepository;
 
         Clock clock = Clock.systemDefaultZone();
         try {
@@ -149,6 +128,7 @@ public class App {
                 clock
         );
         klaimService.setUserRepository(userRepository);
+        klaimService.setAuditLogRepository(auditLogRepository);
         PosService posService = new PosService(posRepository);
         NotificationService notificationService = new NotificationService(notificationRepository);
         QRCodeService qrCodeService = new QRCodeService();
@@ -160,6 +140,7 @@ public class App {
                 petugasAuditRepository,
                 klaimRepository
         );
+        petugasService.setAuditLogRepository(auditLogRepository);
 
         CandidateMatchingStrategy candidateMatchingStrategy = new WeightedAttributeStrategy();
         KandidatService kandidatService = new KandidatService(itemRepository, candidateMatchingStrategy);
@@ -174,13 +155,6 @@ public class App {
         AppSession appSession = new AppSession();
 
         SwingUtilities.invokeLater(() -> {
-            if (warning != null && !GraphicsEnvironment.isHeadless()) {
-                JOptionPane.showMessageDialog(
-                        null,
-                        warning,
-                        "Mode Penyimpanan File",
-                        JOptionPane.WARNING_MESSAGE);
-            }
             AppFrame frame = new AppFrame(
                     itemService,
                     klaimService,
@@ -191,6 +165,7 @@ public class App {
                     petugasService,
                     qrCodeService,
                     userRepositoryFinal,
+                    auditLogRepositoryFinal,
                     appSession
             );
             frame.setVisible(true);

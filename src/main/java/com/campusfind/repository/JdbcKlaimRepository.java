@@ -25,7 +25,7 @@ public class JdbcKlaimRepository implements KlaimRepository {
 
     private static final Logger LOG = Logger.getLogger(JdbcKlaimRepository.class.getName());
 
-    private static final String STATUS_AKTIF = "('DIAJUKAN', 'DISETUJUI', 'MENUNGGU_VERIFIKASI')";
+    private static final String STATUS_AKTIF = "('DIAJUKAN', 'DISETUJUI')";
 
     private static final String COLUMNS = """
             id, item_id, pengklaim_nomor_identitas, pengklaim_nama, pengklaim_role,
@@ -131,6 +131,18 @@ public class JdbcKlaimRepository implements KlaimRepository {
     }
 
     @Override
+    public List<Klaim> findByItemId(String itemId) {
+        if (itemId == null || itemId.isBlank()) {
+            return List.of();
+        }
+        return query("SELECT " + COLUMNS + """
+                 FROM klaim
+                WHERE item_id = ?
+                ORDER BY diajukan_pada ASC, id ASC
+                """, itemId);
+    }
+
+    @Override
     public Optional<Klaim> findAktifByItemId(String itemId) {
         String sql = "SELECT " + COLUMNS + """
                  FROM klaim
@@ -221,9 +233,6 @@ public class JdbcKlaimRepository implements KlaimRepository {
                 rs.getString("sesi"), SesiLayanan.PAGI);
         StatusKlaim status = JdbcSupport.enumOr(StatusKlaim.class,
                 rs.getString("status"), StatusKlaim.DIAJUKAN);
-        if (status == StatusKlaim.MENUNGGU_VERIFIKASI) {
-            status = StatusKlaim.DIAJUKAN;
-        }
         LocalDate serahTerima = JdbcSupport.readDate(rs, "tanggal_serah_terima");
         LocalDateTime diajukan = JdbcSupport.readTimestamp(rs, "diajukan_pada");
         byte[] buktiBytes = rs.getBytes("bukti_bytes");

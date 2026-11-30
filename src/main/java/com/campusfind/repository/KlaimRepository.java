@@ -20,6 +20,11 @@ public interface KlaimRepository {
     List<Klaim> findByPengklaim(String nomorIdentitas);
 
     /**
+     * Mengambil seluruh klaim untuk satu item tanpa memuat semua klaim.
+     */
+    List<Klaim> findByItemId(String itemId);
+
+    /**
      * Finds an active claim for the given item ID.
      * Active means status is DIAJUKAN or DISETUJUI.
      */

@@ -16,6 +16,11 @@ public interface ItemRepository {
 
     Optional<Item> findById(String id);
 
+    /**
+     * Mencari item berdasarkan token QR unik yang tersimpan.
+     */
+    Optional<Item> findByQrToken(String qrToken);
+
     List<Item> findAll();
 
     List<Item> findByJenis(JenisLaporan jenis);

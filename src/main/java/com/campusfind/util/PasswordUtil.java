@@ -12,9 +12,8 @@ import java.util.Base64;
  * Utilitas hash dan verifikasi kata sandi (US-003 & US-005).
  * <p>
  * Format hash: {@code pbkdf2$<iterasi>$<salt-base64>$<hash-base64>}.
- * Nilai lama yang masih berupa teks biasa tetap dapat diverifikasi agar
- * data yang sudah tersimpan tidak langsung terkunci; pemanggil dapat
- * memanggil {@link #needsRehash(String)} lalu menyimpan hash baru.
+ * Hanya nilai berformat hash yang dapat diverifikasi. Data lama berupa teks
+ * biasa tidak lagi diterima dan harus di-reset oleh administrator.
  */
 public final class PasswordUtil {
 
@@ -50,17 +49,13 @@ public final class PasswordUtil {
     }
 
     /**
-     * Memeriksa kata sandi terhadap nilai tersimpan (hash PBKDF2 atau teks biasa lama).
+     * Memeriksa kata sandi terhadap nilai tersimpan (hanya hash PBKDF2).
+     * Nilai teks biasa ditolak agar kata sandi tidak pernah tersimpan tanpa hash.
      */
     public static boolean verify(String rawPassword, String storedValue) {
-        if (rawPassword == null || storedValue == null || storedValue.isBlank()) {
+        if (rawPassword == null || storedValue == null || storedValue.isBlank()
+                || !isHashed(storedValue)) {
             return false;
-        }
-        if (!isHashed(storedValue)) {
-            // Kompatibilitas data lama: bandingkan dengan waktu konstan.
-            return MessageDigest.isEqual(
-                    rawPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8),
-                    storedValue.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
 
         String[] parts = storedValue.split("\\$");

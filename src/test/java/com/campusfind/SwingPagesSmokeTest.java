@@ -7,13 +7,11 @@ import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KategoriBarang;
 import com.campusfind.model.Petugas;
 import com.campusfind.model.StatusItem;
-import com.campusfind.repository.FileDataStore;
-import com.campusfind.repository.FileItemRepository;
-import com.campusfind.repository.FileKlaimRepository;
-import com.campusfind.repository.FileNotificationRepository;
-import com.campusfind.repository.FilePetugasAuditRepository;
-import com.campusfind.repository.FilePosRepository;
-import com.campusfind.repository.FileUserRepository;
+import com.campusfind.repository.InMemoryItemRepository;
+import com.campusfind.repository.InMemoryKlaimRepository;
+import com.campusfind.repository.InMemoryNotificationRepository;
+import com.campusfind.repository.InMemoryPetugasAuditRepository;
+import com.campusfind.repository.InMemoryPosRepository;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.AuthService;
 import com.campusfind.service.ItemService;
@@ -54,27 +52,25 @@ class SwingPagesSmokeTest {
     @TempDir
     Path tempDir;
 
-    private FileDataStore dataStore;
     private ItemService itemService;
     private KlaimService klaimService;
-    private FileKlaimRepository klaimRepository;
+    private InMemoryKlaimRepository klaimRepository;
     private PosService posService;
     private NotificationService notificationService;
     private KandidatService kandidatService;
     private PetugasService petugasService;
     private QRCodeService qrCodeService;
-    private FileUserRepository userRepository;
+    private InMemoryUserRepository userRepository;
     private AppSession session;
     private NavigationController controller;
 
     @BeforeEach
     void setUp() {
-        dataStore = new FileDataStore(tempDir);
-        FileItemRepository itemRepository = new FileItemRepository(dataStore);
-        FilePosRepository posRepository = new FilePosRepository(dataStore);
-        FileNotificationRepository notificationRepository = new FileNotificationRepository(dataStore);
-        klaimRepository = new FileKlaimRepository(dataStore);
-        userRepository = new FileUserRepository();
+        InMemoryItemRepository itemRepository = new InMemoryItemRepository();
+        InMemoryPosRepository posRepository = new InMemoryPosRepository();
+        InMemoryNotificationRepository notificationRepository = new InMemoryNotificationRepository();
+        klaimRepository = new InMemoryKlaimRepository();
+        userRepository = new InMemoryUserRepository();
 
         Clock clock = Clock.systemDefaultZone();
         itemService = new ItemService(itemRepository, posRepository, clock);
@@ -94,10 +90,11 @@ class SwingPagesSmokeTest {
                 posRepository,
                 notificationService,
                 new QRCodeService(),
-                new FilePetugasAuditRepository(dataStore),
+                new InMemoryPetugasAuditRepository(),
                 klaimRepository
         );
         qrCodeService = new QRCodeService();
+        klaimService.setUserRepository(userRepository);
 
         session = new AppSession();
         controller = new NavigationController(
@@ -111,6 +108,7 @@ class SwingPagesSmokeTest {
                 petugasService,
                 qrCodeService,
                 userRepository,
+                null,
                 session
         );
 

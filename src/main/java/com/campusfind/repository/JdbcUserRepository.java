@@ -22,7 +22,7 @@ import java.util.Optional;
 public class JdbcUserRepository implements UserRepository {
 
     private static final String COLUMNS =
-            "nomor_identitas, nama, email, password_hash, role, status";
+            "nomor_identitas, nama, email, password_hash, role, status, harus_ganti_password";
 
     private final DatabaseManager databaseManager;
 
@@ -43,14 +43,16 @@ public class JdbcUserRepository implements UserRepository {
         }
 
         String sql = """
-                INSERT INTO users (nomor_identitas, nama, email, password_hash, role, status, dibuat_pada)
-                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                INSERT INTO users (nomor_identitas, nama, email, password_hash, role, status,
+                                   harus_ganti_password, dibuat_pada)
+                VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 ON CONFLICT (nomor_identitas) DO UPDATE SET
                     nama = EXCLUDED.nama,
                     email = EXCLUDED.email,
                     password_hash = COALESCE(EXCLUDED.password_hash, users.password_hash),
                     role = EXCLUDED.role,
-                    status = EXCLUDED.status
+                    status = EXCLUDED.status,
+                    harus_ganti_password = EXCLUDED.harus_ganti_password
                 """;
 
         try (Connection connection = databaseManager.getConnection();
@@ -61,6 +63,7 @@ public class JdbcUserRepository implements UserRepository {
             ps.setString(4, user.getPasswordHash());
             ps.setString(5, user.getRole().name());
             ps.setString(6, user.isAktif() ? "AKTIF" : "NONAKTIF");
+            ps.setBoolean(7, user.isHarusGantiPassword());
             ps.executeUpdate();
             return user;
         } catch (SQLException e) {
@@ -182,6 +185,7 @@ public class JdbcUserRepository implements UserRepository {
         String statusStr = rs.getString("status");
 
         boolean aktif = statusStr == null || !"NONAKTIF".equalsIgnoreCase(statusStr);
+        boolean harusGanti = rs.getBoolean("harus_ganti_password");
         Role role;
         try {
             role = Role.valueOf(roleStr);
@@ -189,10 +193,87 @@ public class JdbcUserRepository implements UserRepository {
             role = Role.MAHASISWA;
         }
 
-        return switch (role) {
+        User user = switch (role) {
             case MAHASISWA -> new Mahasiswa(nama, nomorIdentitas, email, passwordHash, aktif);
             case PETUGAS -> new Petugas(nama, nomorIdentitas, email, passwordHash, aktif);
             case ADMIN -> new Admin(nama, nomorIdentitas, email, passwordHash, aktif);
         };
+        user.setHarusGantiPassword(harusGanti);
+        return user;
+    }
+
+    @Override
+    public void updateRole(String nomorIdentitas, Role role) {
+        if (nomorIdentitas == null || nomorIdentitas.isBlank() || role == null) {
+            return;
+        }
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement ps = connection.prepareStatement(
+                     "UPDATE users SET role = ? WHERE nomor_identitas = ?")) {
+            ps.setString(1, role.name());
+            ps.setString(2, nomorIdentitas.trim());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw JdbcSupport.failure("mengubah role pengguna " + nomorIdentitas, e);
+        }
+    }
+
+    @Override
+    public boolean isLoginLocked(String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        String sql = "SELECT 1 FROM users WHERE LOWER(email) = LOWER(?) "
+                + "AND terkunci_sampai IS NOT NULL AND terkunci_sampai > CURRENT_TIMESTAMP LIMIT 1";
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw JdbcSupport.failure("memeriksa kunci login " + email, e);
+        }
+    }
+
+    @Override
+    public void recordLoginFailure(String email, int maxAttempts, long lockDurationMillis) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+        String sql = """
+                UPDATE users
+                   SET gagal_login = gagal_login + 1,
+                       terkunci_sampai = CASE
+                           WHEN gagal_login + 1 >= ? THEN CURRENT_TIMESTAMP + (? * INTERVAL '1 millisecond')
+                           ELSE terkunci_sampai
+                       END
+                 WHERE LOWER(email) = LOWER(?)
+                """;
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, maxAttempts);
+            ps.setLong(2, lockDurationMillis);
+            ps.setString(3, email.trim());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw JdbcSupport.failure("mencatat kegagalan login " + email, e);
+        }
+    }
+
+    @Override
+    public void clearLoginFailures(String email) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+        String sql = "UPDATE users SET gagal_login = 0, terkunci_sampai = NULL "
+                + "WHERE LOWER(email) = LOWER(?)";
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw JdbcSupport.failure("menghapus catatan gagal login " + email, e);
+        }
     }
 }

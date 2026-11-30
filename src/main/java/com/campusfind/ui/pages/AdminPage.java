@@ -964,9 +964,6 @@ public class AdminPage extends JPanel {
     private Object[][] dataKlaim(List<Klaim> daftarKlaim) {
         Map<StatusKlaim, Integer> jumlah = new EnumMap<>(StatusKlaim.class);
         for (StatusKlaim status : StatusKlaim.values()) {
-            if ("MENUNGGU_VERIFIKASI".equals(status.name())) {
-                continue;
-            }
             jumlah.put(status, 0);
         }
         for (Klaim klaim : daftarKlaim) {

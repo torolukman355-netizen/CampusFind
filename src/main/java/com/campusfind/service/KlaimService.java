@@ -55,9 +55,8 @@ public class KlaimService {
     private AuditLogRepository auditLogRepository;
     private UserRepository userRepository;
 
-    @SuppressWarnings("deprecation")
     private static boolean isStatusDiajukan(StatusKlaim status) {
-        return status == StatusKlaim.DIAJUKAN || status == StatusKlaim.MENUNGGU_VERIFIKASI;
+        return status == StatusKlaim.DIAJUKAN;
     }
 
     public KlaimService(KlaimRepository klaimRepository,
@@ -172,18 +171,15 @@ public class KlaimService {
         // 4. Hitung skor kecocokan
         int skorKecocokan = matchingStrategy.skor(item.getCiriRahasia(), ciriKhusus);
 
-        // 5. Ambil User asli dari UserRepository jika tersedia (S2), fallback ke model jika mode unit test
-        User pengklaim;
-        if (userRepository != null) {
-            pengklaim = userRepository.findById(nomorIdentitas)
-                    .orElseThrow(() -> new IllegalStateException("Akun pengklaim tidak ditemukan."));
-            if (!pengklaim.isAktif()) {
-                throw new IllegalStateException("Akun pengklaim sedang dinonaktifkan.");
-            }
-        } else if (nomorIdentitas.length() == ServicePolicy.NIM_LENGTH) {
-            pengklaim = new Mahasiswa(namaPengklaim, nomorIdentitas);
-        } else {
-            pengklaim = new Petugas(namaPengklaim, nomorIdentitas);
+        // 5. Pengklaim wajib berasal dari UserRepository; tidak ada lagi
+        //    pembuatan objek pengganti berdasarkan panjang NIM.
+        if (userRepository == null) {
+            throw new IllegalStateException("UserRepository wajib dikonfigurasi untuk pengajuan klaim.");
+        }
+        User pengklaim = userRepository.findById(nomorIdentitas)
+                .orElseThrow(() -> new IllegalStateException("Akun pengklaim tidak ditemukan."));
+        if (!pengklaim.isAktif()) {
+            throw new IllegalStateException("Akun pengklaim sedang dinonaktifkan.");
         }
 
         // 6. Salin bukti file
@@ -288,10 +284,8 @@ public class KlaimService {
 
         // Otomatis tolak klaim aktif lain pada item yang sama
         String alasanAutoTolak = "Otomatis: klaim lain untuk barang ini telah disetujui";
-        List<Klaim> klaimLain = klaimRepository.findAll().stream()
-                .filter(k -> k.getItemId().equals(klaim.getItemId())
-                        && !k.getId().equals(klaimId)
-                        && isStatusDiajukan(k.getStatus()))
+        List<Klaim> klaimLain = klaimRepository.findByItemId(klaim.getItemId()).stream()
+                .filter(k -> !k.getId().equals(klaimId) && isStatusDiajukan(k.getStatus()))
                 .toList();
 
         for (Klaim lain : klaimLain) {

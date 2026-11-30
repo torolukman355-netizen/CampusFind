@@ -1,5 +1,6 @@
 package com.campusfind;
 
+import com.campusfind.model.Role;
 import com.campusfind.model.User;
 import com.campusfind.repository.UserRepository;
 
@@ -15,6 +16,8 @@ import java.util.Optional;
 public class InMemoryUserRepository implements UserRepository {
 
     private final Map<String, User> store = new LinkedHashMap<>();
+    private final Map<String, Integer> gagalLogin = new LinkedHashMap<>();
+    private final Map<String, Long> terkunciSampai = new LinkedHashMap<>();
 
     @Override
     public User save(User entity) {
@@ -64,5 +67,49 @@ public class InMemoryUserRepository implements UserRepository {
     @Override
     public boolean existsByNomorIdentitas(String nomorIdentitas) {
         return findById(nomorIdentitas).isPresent();
+    }
+
+    @Override
+    public void updateRole(String nomorIdentitas, Role role) {
+        findById(nomorIdentitas).ifPresent(user -> {
+            User pengganti = switch (role) {
+                case MAHASISWA -> new com.campusfind.model.Mahasiswa(
+                        user.getNama(), user.getNomorIdentitas(), user.getEmail(), user.getPasswordHash(), user.isAktif());
+                case PETUGAS -> new com.campusfind.model.Petugas(
+                        user.getNama(), user.getNomorIdentitas(), user.getEmail(), user.getPasswordHash(), user.isAktif());
+                case ADMIN -> new com.campusfind.model.Admin(
+                        user.getNama(), user.getNomorIdentitas(), user.getEmail(), user.getPasswordHash(), user.isAktif());
+            };
+            pengganti.setHarusGantiPassword(user.isHarusGantiPassword());
+            store.put(nomorIdentitas.trim(), pengganti);
+        });
+    }
+
+    @Override
+    public boolean isLoginLocked(String email) {
+        String key = key(email);
+        Long sampai = terkunciSampai.get(key);
+        return sampai != null && sampai > System.currentTimeMillis();
+    }
+
+    @Override
+    public void recordLoginFailure(String email, int maxAttempts, long lockDurationMillis) {
+        String key = key(email);
+        int jumlah = gagalLogin.getOrDefault(key, 0) + 1;
+        gagalLogin.put(key, jumlah);
+        if (jumlah >= maxAttempts) {
+            terkunciSampai.put(key, System.currentTimeMillis() + lockDurationMillis);
+        }
+    }
+
+    @Override
+    public void clearLoginFailures(String email) {
+        String key = key(email);
+        gagalLogin.remove(key);
+        terkunciSampai.remove(key);
+    }
+
+    private String key(String email) {
+        return email == null ? "" : email.trim().toLowerCase();
     }
 }

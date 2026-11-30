@@ -69,6 +69,10 @@ class DevPetugasSimulatorTest {
                 new TokenOverlapStrategy(),
                 clock
         );
+        InMemoryUserRepository userRepo = new InMemoryUserRepository();
+        userRepo.save(new com.campusfind.model.Mahasiswa(
+                "Pengklaim", "444555666", "pengklaim@student.kampus.ac", "passwordKuat123", true));
+        klaimService.setUserRepository(userRepo);
 
         simulator = new DevPetugasSimulator(klaimService);
     }

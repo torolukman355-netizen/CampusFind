@@ -183,7 +183,7 @@ public class FileDataStore {
                     // Migrasi klaim: petakan MENUNGGU_VERIFIKASI -> DIAJUKAN
                     if (loaded.getKlaim() != null) {
                         for (Klaim k : loaded.getKlaim().values()) {
-                            if (k.getStatus() == StatusKlaim.MENUNGGU_VERIFIKASI) {
+                            if ("MENUNGGU_VERIFIKASI".equals(k.getStatus().name())) {
                                 k.setStatus(StatusKlaim.DIAJUKAN);
                             }
                         }

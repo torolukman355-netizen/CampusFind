@@ -5,14 +5,7 @@ public enum StatusKlaim {
     DISETUJUI("Disetujui"),
     DITOLAK("Ditolak"),
     DIBATALKAN("Dibatalkan"),
-    SELESAI("Selesai"),
-
-    /**
-     * @deprecated Dipertahankan semata-mata untuk kompatibilitas deserialisasi data versi lama (schemaVersion 1).
-     * Dimigrasikan otomatis menjadi {@link #DIAJUKAN} oleh FileDataStore.
-     */
-    @Deprecated
-    MENUNGGU_VERIFIKASI("Diajukan");
+    SELESAI("Selesai");
 
     private final String label;
 
