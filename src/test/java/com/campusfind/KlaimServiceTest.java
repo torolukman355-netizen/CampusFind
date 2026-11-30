@@ -373,6 +373,7 @@ class KlaimServiceTest {
             public void markAllAsRead(String nomorIdentitas) {}
 
             @Override
+            @Deprecated
             public void markAsRead(String id) {}
         };
 
