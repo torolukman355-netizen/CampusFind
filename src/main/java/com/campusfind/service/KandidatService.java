@@ -9,8 +9,10 @@ import com.campusfind.repository.ItemRepository;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.logging.Logger;
 
 /**
@@ -41,12 +43,21 @@ public class KandidatService {
      * @throws SecurityException        jika peminta bukan pelapor asli laporan kehilangan
      */
     public List<KandidatCocokItem> cariKandidat(String laporanHilangId, String nomorIdentitasPeminta) {
+        return cariKandidat(laporanHilangId, nomorIdentitasPeminta,
+                ServicePolicy.MIN_SKOR_KANDIDAT, ServicePolicy.MAX_KANDIDAT_HASIL);
+    }
+
+    public List<KandidatCocokItem> cariKandidat(String laporanHilangId,
+                                                String nomorIdentitasPeminta,
+                                                int minSkor,
+                                                int maxHasil) {
         if (laporanHilangId == null || laporanHilangId.isBlank()) {
             throw new IllegalArgumentException("ID laporan kehilangan wajib diisi.");
         }
         if (nomorIdentitasPeminta == null || nomorIdentitasPeminta.isBlank()) {
             throw new SecurityException("Nomor identitas peminta wajib diisi.");
         }
+        int limitHasil = Math.max(1, maxHasil);
 
         Item hilang = itemRepository.findById(laporanHilangId)
                 .orElseThrow(() -> new IllegalArgumentException("Laporan kehilangan dengan ID " + laporanHilangId + " tidak ditemukan."));
@@ -61,9 +72,17 @@ public class KandidatService {
 
         List<Item> temuanList = itemRepository.findByJenis(JenisLaporan.TEMUAN);
         List<KandidatCocokItem> hasil = new ArrayList<>();
+        Set<String> seenIds = new HashSet<>();
 
         for (Item temuan : temuanList) {
-            // Hanya barang berstatus TERSEDIA
+            if (temuan == null || temuan.getId() == null) {
+                continue;
+            }
+            // Tidak merekomendasikan item yang sama & hindari duplikasi kandidat
+            if (temuan.getId().equals(hilang.getId()) || !seenIds.add(temuan.getId())) {
+                continue;
+            }
+            // Hanya barang temuan berstatus aktif/tersedia (bukan diklaim/diserahkan/ditolak)
             if (temuan.getStatus() != StatusItem.TERSEDIA) {
                 continue;
             }
@@ -74,7 +93,7 @@ public class KandidatService {
             }
 
             MatchResult result = matchingStrategy.evaluate(hilang, temuan);
-            if (result.getSkor() >= ServicePolicy.MIN_SKOR_KANDIDAT) {
+            if (result.getSkor() >= minSkor) {
                 hasil.add(new KandidatCocokItem(temuan, result));
             }
         }
@@ -84,7 +103,7 @@ public class KandidatService {
                 .sorted(Comparator.comparingInt(KandidatCocokItem::getSkor).reversed()
                         .thenComparing(k -> k.getItemTemuan().getTanggalKejadian(), Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparing(k -> k.getItemTemuan().getDibuatPada(), Comparator.nullsLast(Comparator.reverseOrder())))
-                .limit(ServicePolicy.MAX_KANDIDAT_HASIL)
+                .limit(limitHasil)
                 .toList();
     }
 }

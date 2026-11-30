@@ -154,8 +154,8 @@ class WeightedAttributeStrategyTest {
         );
 
         MatchResult result = strategy.evaluate(hilang, temuan);
-        // Total tanpa waktu (30 nama + 20 deskripsi + 20 lokasi + 10 merek = 80)
-        assertEquals(80, result.getSkor());
+        // Total tanpa waktu (25 nama + 20 deskripsi + 10 kategori + 15 lokasi + 20 merek = 90)
+        assertEquals(90, result.getSkor());
         // Alasan waktu tidak boleh ada
         assertFalse(result.getAlasan().stream().anyMatch(a -> a.contains("hari setelah kehilangan") || a.contains("hari yang sama")));
     }
