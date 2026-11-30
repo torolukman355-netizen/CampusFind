@@ -183,25 +183,6 @@ public class LoginPage extends JPanel {
         subtitle.setForeground(TEXT_NAVY_MUTED);
         subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
         centerContainer.add(subtitle);
-
-        centerContainer.add(Box.createVerticalStrut(32));
-
-        // 4 Feature Cards (2x2 Grid)
-        JPanel cardsGrid = new JPanel(new GridLayout(2, 2, 14, 14));
-        cardsGrid.setOpaque(false);
-        cardsGrid.setMaximumSize(new Dimension(500, 160));
-        cardsGrid.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        cardsGrid.add(createFeatureCard(new SparkleIcon(20, new Color(0xFB, 0xBF, 0x24)),
-                "Smart Matching", "Skor kecocokan 0–100"));
-        cardsGrid.add(createFeatureCard(new QrMiniIcon(20, new Color(0xFB, 0xBF, 0x24)),
-                "QR Code unik", "Lacak barang fisik"));
-        cardsGrid.add(createFeatureCard(new ShieldMiniIcon(20, new Color(0xFB, 0xBF, 0x24)),
-                "Verifikasi klaim", "Bukti kepemilikan wajib"));
-        cardsGrid.add(createFeatureCard(new BellMiniIcon(20, new Color(0xFB, 0xBF, 0x24)),
-                "Notifikasi", "Status selalu jelas"));
-
-        centerContainer.add(cardsGrid);
         leftPanel.add(centerContainer, BorderLayout.CENTER);
 
         // Footer note
