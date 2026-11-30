@@ -158,7 +158,6 @@ public class NavBar extends JPanel {
         if (bolehAtauBelumLogin(HakAkses.AJUKAN_KLAIM)) {
             centerLinksPanel.add(createNavLink("Klaim Barang", () -> controller.navigateToKlaim(null)));
         }
-        centerLinksPanel.add(createNavLink("Pos Satpam", () -> controller.navigateToPos()));
         centerLinksPanel.add(createNavLink("Bantuan", () -> controller.navigateToBantuan()));
 
         centerLinksPanel.revalidate();
@@ -198,7 +197,6 @@ public class NavBar extends JPanel {
         if (bolehAtauBelumLogin(HakAkses.AJUKAN_KLAIM)) {
             popup.add(createMenuItem("Klaim Barang", () -> controller.navigateToKlaim(null)));
         }
-        popup.add(createMenuItem("Pos Satpam", () -> controller.navigateToPos()));
         popup.add(createMenuItem("Bantuan", () -> controller.navigateToBantuan()));
 
         popup.addSeparator();

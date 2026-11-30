@@ -65,8 +65,6 @@ public class FooterBar extends JPanel {
 
         rightLinksPanel.add(createFooterLink("Panduan Restitusi", () -> controller.navigateToBantuan()));
         rightLinksPanel.add(createSpacing(24));
-        rightLinksPanel.add(createFooterLink("Daftar Pos Jaga", () -> controller.navigateToPos()));
-        rightLinksPanel.add(createSpacing(24));
         rightLinksPanel.add(createFooterLink("Privasi", () -> controller.showPrivasiDialog()));
         rightLinksPanel.add(createSpacing(24));
         rightLinksPanel.add(createFooterLink("Kontak Darurat", () -> controller.showKontakDaruratDialog()));

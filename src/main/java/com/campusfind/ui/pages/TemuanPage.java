@@ -75,7 +75,6 @@ public class TemuanPage extends ResponsivePage {
     private JButton btnFilterTemuan;
     private String selectedTypeFilter = "SEMUA"; // "SEMUA", "HILANG", "TEMUAN"
 
-    private JComboBox<String> locationCombo;
     private JComboBox<String> sortCombo;
     private JCheckBox cbSembunyikanDiklaim;
     private JLabel countLabel;
@@ -259,15 +258,6 @@ public class TemuanPage extends ResponsivePage {
         typeSegment.add(btnFilterTemuan);
         leftGroup.add(typeSegment);
 
-        // Dropdown Semua Lokasi
-        locationCombo = new JComboBox<>(new String[]{"Semua lokasi"});
-        locationCombo.setPreferredSize(new Dimension(160, 36));
-        locationCombo.setFont(Fonts.sans(12.5f, Font.PLAIN));
-        locationCombo.setBackground(Color.WHITE);
-        locationCombo.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        locationCombo.addActionListener(e -> applyFilterAndSearch());
-        leftGroup.add(locationCombo);
-
         // Dropdown Sort
         sortCombo = new JComboBox<>(new String[]{"Terbaru", "Terlama", "Nama (A-Z)"});
         sortCombo.setPreferredSize(new Dimension(120, 36));
@@ -374,7 +364,6 @@ public class TemuanPage extends ResponsivePage {
             protected void done() {
                 try {
                     rawItems = get();
-                    populateLocations(rawItems);
                     applyFilterAndSearch();
                 } catch (Exception ignored) {
                     renderEmpty();
@@ -382,27 +371,6 @@ public class TemuanPage extends ResponsivePage {
             }
         };
         worker.execute();
-    }
-
-    private void populateLocations(List<Item> items) {
-        if (locationCombo == null || items == null) {
-            return;
-        }
-        locationCombo.removeAllItems();
-        locationCombo.addItem("Semua lokasi");
-
-        List<String> locations = items.stream()
-                .map(Item::getLokasiKejadian)
-                .filter(Objects::nonNull)
-                .map(String::trim)
-                .filter(s -> !s.isEmpty() && !s.equals("-"))
-                .distinct()
-                .sorted()
-                .toList();
-
-        for (String loc : locations) {
-            locationCombo.addItem(loc);
-        }
     }
 
     private void applyFilterAndSearch() {
@@ -440,17 +408,7 @@ public class TemuanPage extends ResponsivePage {
             }
         }
 
-        // 4. Location Filter
-        if (locationCombo != null && locationCombo.getSelectedIndex() > 0) {
-            String selectedLoc = (String) locationCombo.getSelectedItem();
-            if (selectedLoc != null && !selectedLoc.equals("Semua lokasi")) {
-                filtered = filtered.stream()
-                        .filter(i -> selectedLoc.equalsIgnoreCase(i.getLokasiKejadian()))
-                        .collect(Collectors.toList());
-            }
-        }
-
-        // 5. Sembunyikan barang yang sudah diklaim / selesai jika opsi aktif
+        // 4. Sembunyikan barang yang sudah diklaim / selesai jika opsi aktif
         if (cbSembunyikanDiklaim != null && cbSembunyikanDiklaim.isSelected()) {
             filtered = filtered.stream()
                     .filter(i -> i.getStatus() != StatusItem.DIKLAIM
