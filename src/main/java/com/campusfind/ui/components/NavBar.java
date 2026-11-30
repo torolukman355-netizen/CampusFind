@@ -202,23 +202,24 @@ public class NavBar extends JPanel {
         popup.add(createMenuItem("Bantuan", () -> controller.navigateToBantuan()));
 
         popup.addSeparator();
-        if (!controller.isLoggedIn() || controller.getRoleSesi() != com.campusfind.model.Role.ADMIN) {
-            popup.add(createMenuItem("Profil Saya", () -> controller.navigateToProfil()));
-        }
-        if (bolehAtauBelumLogin(HakAkses.LIHAT_KLAIM_SENDIRI)) {
-            popup.add(createMenuItem("Klaim Saya", () -> controller.showKlaimSaya()));
-        }
-        String notifText = "Notifikasi (" + unreadNotificationsCount + ")";
-        popup.add(createMenuItem(notifText, () -> controller.showNotifikasi()));
+        if (controller.isLoggedIn()) {
+            if (controller.getRoleSesi() != com.campusfind.model.Role.ADMIN) {
+                popup.add(createMenuItem("Profil Saya", () -> controller.navigateToProfil()));
+            }
+            if (controller.boleh(HakAkses.LIHAT_KLAIM_SENDIRI)) {
+                popup.add(createMenuItem("Klaim Saya", () -> controller.showKlaimSaya()));
+            }
+            String notifText = "Notifikasi (" + unreadNotificationsCount + ")";
+            popup.add(createMenuItem(notifText, () -> controller.showNotifikasi()));
 
-        if (bolehAtauBelumLogin(HakAkses.VERIFIKASI_LAPORAN)) {
-            popup.add(createMenuItem("Dashboard Petugas", () -> controller.navigateToPetugas()));
+            if (controller.boleh(HakAkses.VERIFIKASI_LAPORAN)) {
+                popup.add(createMenuItem("Dashboard Petugas", () -> controller.navigateToPetugas()));
+            }
+            if (controller.boleh(HakAkses.LIHAT_STATISTIK)) {
+                popup.add(createMenuItem("Dashboard Admin", () -> controller.navigateToAdmin()));
+            }
+            popup.addSeparator();
         }
-        if (bolehAtauBelumLogin(HakAkses.LIHAT_STATISTIK)) {
-            popup.add(createMenuItem("Dashboard Admin", () -> controller.navigateToAdmin()));
-        }
-
-        popup.addSeparator();
         popup.add(createMenuItem(
                 controller.isLoggedIn() ? "Ganti Akun / Logout" : "Masuk",
                 controller.isLoggedIn() ? controller::logout : controller::bukaLogin));
@@ -229,39 +230,41 @@ public class NavBar extends JPanel {
     private void showUserMenu(JButton source) {
         JPopupMenu menu = newPopup();
 
-        if (controller.isLoggedIn()) {
-            menu.add(createMenuItem("Akun: " + controller.getNamaSesi()
-                    + " (" + controller.getRoleSesi().getLabel() + ")", () -> {
-            }, false));
-            menu.addSeparator();
+        if (!controller.isLoggedIn()) {
+            menu.add(createMenuItem("Masuk", controller::bukaLogin));
+            showAlignedPopup(menu, source);
+            return;
         }
 
-        if (!controller.isLoggedIn() || controller.getRoleSesi() != com.campusfind.model.Role.ADMIN) {
+        menu.add(createMenuItem("Akun: " + controller.getNamaSesi()
+                + " (" + controller.getRoleSesi().getLabel() + ")", () -> {
+        }, false));
+        menu.addSeparator();
+
+        if (controller.getRoleSesi() != com.campusfind.model.Role.ADMIN) {
             menu.add(createMenuItem("Profil Saya", () -> controller.navigateToProfil()));
         }
-        if (bolehAtauBelumLogin(HakAkses.LIHAT_KLAIM_SENDIRI)) {
+        if (controller.boleh(HakAkses.LIHAT_KLAIM_SENDIRI)) {
             menu.add(createMenuItem("Klaim Saya", () -> controller.showKlaimSaya()));
         }
 
         String notifText = "Notifikasi (" + unreadNotificationsCount + " belum dibaca)";
         menu.add(createMenuItem(notifText, () -> controller.showNotifikasi()));
 
-        boolean adaMenuRole = bolehAtauBelumLogin(HakAkses.VERIFIKASI_LAPORAN)
-                || bolehAtauBelumLogin(HakAkses.LIHAT_STATISTIK);
+        boolean adaMenuRole = controller.boleh(HakAkses.VERIFIKASI_LAPORAN)
+                || controller.boleh(HakAkses.LIHAT_STATISTIK);
         if (adaMenuRole) {
             menu.addSeparator();
         }
-        if (bolehAtauBelumLogin(HakAkses.VERIFIKASI_LAPORAN)) {
+        if (controller.boleh(HakAkses.VERIFIKASI_LAPORAN)) {
             menu.add(createMenuItem("Dashboard Petugas", () -> controller.navigateToPetugas()));
         }
-        if (bolehAtauBelumLogin(HakAkses.LIHAT_STATISTIK)) {
+        if (controller.boleh(HakAkses.LIHAT_STATISTIK)) {
             menu.add(createMenuItem("Dashboard Admin", () -> controller.navigateToAdmin()));
         }
 
         menu.addSeparator();
-        menu.add(createMenuItem(
-                controller.isLoggedIn() ? "Ganti Akun / Logout" : "Masuk",
-                controller.isLoggedIn() ? controller::logout : controller::bukaLogin));
+        menu.add(createMenuItem("Ganti Akun / Logout", controller::logout));
 
         showAlignedPopup(menu, source);
     }
