@@ -282,7 +282,7 @@ Lalu hapus baris `<sourceDirectory>` dari `pom.xml`, jalankan `mvn clean test`, 
 - [x] S5: perbaiki matching dan tambah tes kasus klaim palsu
 - [x] S7: audit log permanen
 - [x] R4: hapus `legacy/`, status deprecated, adapter yang tidak terpakai
-- [ ] S6: pecah kelas UI satu per satu
+- [x] S6: pecah kelas UI satu per satu (`AdminBarChartPanel`, `AdminUsersPanel`)
 
 ### Fase 4: Fitur lanjutan
 
