@@ -59,9 +59,14 @@ public class App {
         });
 
         try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            com.formdev.flatlaf.FlatLightLaf.setup();
+            UIManager.put("defaultFont", com.campusfind.ui.theme.Fonts.sans(13f, java.awt.Font.PLAIN));
         } catch (Exception e) {
-            LOG.log(Level.WARNING, "Tidak dapat mengatur System Look & Feel", e);
+            LOG.log(Level.WARNING, "Tidak dapat mengatur FlatLightLaf, mencoba System Look & Feel", e);
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ignored) {
+            }
         }
 
         boolean demoSeedEnabled = "true".equalsIgnoreCase(System.getenv("CAMPUSFIND_SEED_DEMO"))

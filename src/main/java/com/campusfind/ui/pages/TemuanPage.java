@@ -457,7 +457,7 @@ public class TemuanPage extends ResponsivePage {
         }
 
         int hGap = 20;
-        int vGap = 24;
+        int vGap = 20;
 
         JPanel gridPanel = new JPanel(new GridLayout(0, cols, hGap, vGap));
         gridPanel.setOpaque(false);
@@ -471,6 +471,7 @@ public class TemuanPage extends ResponsivePage {
                     this::handleClaim,
                     this::handleSighting
             );
+            card.setOnDetailAction(it -> com.campusfind.ui.components.ItemDetailDialog.show(TemuanPage.this, it));
             gridPanel.add(card);
         }
 
