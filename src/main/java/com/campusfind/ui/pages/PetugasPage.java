@@ -20,6 +20,8 @@ import com.campusfind.service.QRCodeService;
 import com.campusfind.service.ServicePolicy;
 import com.campusfind.ui.components.ItemDetailDialog;
 import com.campusfind.ui.components.ItemImages;
+import com.campusfind.ui.components.PetugasDashboardPanel;
+import com.campusfind.ui.components.VectorIcon;
 import com.campusfind.ui.theme.Fonts;
 
 import javax.swing.BorderFactory;
@@ -37,16 +39,20 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.RowFilter;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import javax.swing.border.MatteBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
+import javax.swing.table.TableRowSorter;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -112,7 +118,12 @@ public class PetugasPage extends JPanel {
     private final JProgressBar progressWorker = new JProgressBar();
 
     // Navigation & Tables
+    private JPanel mainWorkspace;
+    private JPanel queueArea;
     private JPanel contentCards;
+    private PetugasDashboardPanel dashboardPanel;
+    private JPanel rightDetailPanel;
+    private JTextField txtGlobalSearch;
     private final List<SidebarNavItem> sidebarItems = new ArrayList<>();
     private int activeTabIndex = 0;
     private JTable tblVerifikasi, tblKlaim, tblMatching, tblInventaris, tblSerahTerima;
@@ -162,18 +173,28 @@ public class PetugasPage extends JPanel {
         this.qrCodeService = qrCodeService;
         this.appSession = appSession;
 
-        setLayout(new BorderLayout(14, 14));
-        setBorder(new EmptyBorder(16, 20, 16, 20));
-        setBackground(COLOR_PAGE_BG);
+        setLayout(new BorderLayout(0, 0));
+        setBorder(null);
+        setBackground(new Color(0xF7F8FC));
 
         if (this.petugasService != null) {
             this.petugasService.pastikanDataAwalLengkap(this.klaimRepository);
         }
 
+        mainWorkspace = new JPanel(new BorderLayout(0, 0));
+        mainWorkspace.setBackground(new Color(0xF7F8FC));
+
+        queueArea = new JPanel(new BorderLayout(14, 0));
+        queueArea.setOpaque(false);
+
         initHeaderAndKPI();
         initCenterTabs();
         initRightDetailPanel();
 
+        mainWorkspace.add(queueArea, BorderLayout.CENTER);
+        add(mainWorkspace, BorderLayout.CENTER);
+
+        selectTab(0);
         refreshAllQueues();
     }
 
@@ -185,93 +206,88 @@ public class PetugasPage extends JPanel {
     }
 
     // =========================================================================
-    // 1. Header & KPI Cards (US-010, US-028)
+    // 1. Top Bar Modern (Search + Quick Actions + Petugas Profile)
     // =========================================================================
     private void initHeaderAndKPI() {
-        JPanel topContainer = new JPanel(new BorderLayout(0, 12));
-        topContainer.setOpaque(false);
+        JPanel topBar = new JPanel(new BorderLayout(16, 0));
+        topBar.setBackground(Color.WHITE);
+        topBar.setPreferredSize(new Dimension(0, 58));
+        topBar.setBorder(BorderFactory.createCompoundBorder(
+                new MatteBorder(0, 0, 1, 0, new Color(0xEAECEF)),
+                new EmptyBorder(10, 22, 10, 22)
+        ));
 
-        JPanel headerCard = new JPanel(new BorderLayout(14, 0)) {
+        // Search Box
+        JPanel searchWrap = new JPanel(new BorderLayout(8, 0)) {
             @Override
             protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(COLOR_HEADER_DARK);
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                g2.setColor(new Color(0xF8FAFC));
+                g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 18, 18));
+                g2.setColor(new Color(0xE2E8F0));
+                g2.draw(new RoundRectangle2D.Double(0.5, 0.5, getWidth() - 1.0, getHeight() - 1.0, 18, 18));
                 g2.dispose();
             }
         };
-        headerCard.setOpaque(false);
-        headerCard.setBorder(new EmptyBorder(14, 20, 14, 20));
+        searchWrap.setOpaque(false);
+        searchWrap.setPreferredSize(new Dimension(300, 36));
+        searchWrap.setBorder(new EmptyBorder(0, 12, 0, 12));
+        searchWrap.add(new JLabel(new VectorIcon(VectorIcon.Kind.SEARCH, 14, new Color(0x64748B))), BorderLayout.WEST);
 
-        JPanel leftHeader = new JPanel();
-        leftHeader.setLayout(new BoxLayout(leftHeader, BoxLayout.Y_AXIS));
-        leftHeader.setOpaque(false);
+        txtGlobalSearch = new JTextField();
+        txtGlobalSearch.setBorder(null);
+        txtGlobalSearch.setOpaque(false);
+        txtGlobalSearch.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        txtGlobalSearch.setForeground(new Color(0x1E293B));
+        txtGlobalSearch.setToolTipText("Cari laporan, nama barang, lokasi, atau pelapor...");
+        txtGlobalSearch.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { applyTableFilter(); }
+            @Override public void removeUpdate(DocumentEvent e) { applyTableFilter(); }
+            @Override public void changedUpdate(DocumentEvent e) { applyTableFilter(); }
+        });
+        searchWrap.add(txtGlobalSearch, BorderLayout.CENTER);
 
-        JLabel lblEyebrow = new JLabel("CAMPUSFIND • SISTEM PENGELOLAAN BARANG HILANG & TEMUAN");
-        lblEyebrow.setFont(Fonts.sans(10.5f, Font.BOLD));
-        lblEyebrow.setForeground(new Color(148, 163, 184));
+        JPanel leftBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        leftBar.setOpaque(false);
+        leftBar.add(searchWrap);
 
-        JLabel lblTitle = new JLabel("Pusat Kendali & Antrean Kerja Petugas");
-        lblTitle.setFont(Fonts.sans(18f, Font.BOLD));
-        lblTitle.setForeground(Color.WHITE);
-
-        String namaP = (appSession != null && appSession.isLoggedIn()) ? appSession.getNama() : "Petugas";
-        String nipP = (appSession != null && appSession.isLoggedIn()) ? appSession.getNomorIdentitas() : "-";
-        JLabel lblPetugasInfo = new JLabel("Petugas Aktif: " + namaP + "  |  NIP: " + nipP + "  •  Status: ON-DUTY (Aktif)");
-        lblPetugasInfo.setFont(Fonts.sans(12f, Font.PLAIN));
-        lblPetugasInfo.setForeground(new Color(203, 213, 225));
-
-        leftHeader.add(lblEyebrow);
-        leftHeader.add(Box.createVerticalStrut(2));
-        leftHeader.add(lblTitle);
-        leftHeader.add(Box.createVerticalStrut(4));
-        leftHeader.add(lblPetugasInfo);
-
-        JPanel rightControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
+        // Right Controls
+        JPanel rightControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         rightControls.setOpaque(false);
 
-        lblStatusWorker.setFont(Fonts.sans(11.5f, Font.ITALIC));
-        lblStatusWorker.setForeground(new Color(226, 232, 240));
+        lblStatusWorker.setFont(Fonts.sans(11.5f, Font.PLAIN));
+        lblStatusWorker.setForeground(new Color(0x64748B));
 
-        progressWorker.setPreferredSize(new Dimension(80, 14));
+        progressWorker.setPreferredSize(new Dimension(72, 12));
         progressWorker.setVisible(false);
 
-        JButton btnScanMatch = createModernButton("⚡ Pindai Matching", new Color(122, 92, 68), Color.WHITE);
-        btnScanMatch.setToolTipText("Jalankan algoritma pencocokan cerdas di latar belakang (SwingWorker)");
-        btnScanMatch.addActionListener(e -> jalankanSmartMatchingSemua());
-
-        JButton btnCariQR = createModernButton("🔍 Lacak via QR Code", new Color(74, 67, 60), Color.WHITE);
+        JButton btnCariQR = createModernButton("Lacak QR", new Color(0xF1F5F9), new Color(0x1E293B));
         btnCariQR.setToolTipText("Lacak dan verifikasi barang fisik menggunakan QR Code unik");
         btnCariQR.addActionListener(e -> dialogLacakBarangQR());
 
-        JButton btnRefresh = createModernButton("🔄 Segarkan", new Color(110, 101, 92), Color.WHITE);
+        JButton btnRefresh = createModernButton("Segarkan", new Color(0xEEF2FF), new Color(0x4F46E5));
         btnRefresh.setToolTipText("Muat ulang seluruh antrean data");
         btnRefresh.addActionListener(e -> {
             refreshAllQueues();
             JOptionPane.showMessageDialog(this, "Seluruh antrean data berhasil disegarkan.", "Informasi", JOptionPane.INFORMATION_MESSAGE);
         });
 
+        String namaP = (appSession != null && appSession.isLoggedIn()) ? appSession.getNama() : "Petugas";
+        JLabel lblProfile = new JLabel(namaP);
+        lblProfile.setFont(Fonts.sans(12.5f, Font.BOLD));
+        lblProfile.setForeground(new Color(0x1E293B));
+        lblProfile.setBorder(new EmptyBorder(0, 6, 0, 0));
+
         rightControls.add(lblStatusWorker);
         rightControls.add(progressWorker);
-        rightControls.add(btnScanMatch);
         rightControls.add(btnCariQR);
         rightControls.add(btnRefresh);
+        rightControls.add(lblProfile);
 
-        headerCard.add(leftHeader, BorderLayout.WEST);
-        headerCard.add(rightControls, BorderLayout.EAST);
-
-        JPanel kpiPanel = new JPanel(new GridLayout(1, 4, 12, 0));
-        kpiPanel.setOpaque(false);
-        kpiPanel.add(createKpiCard("LAPORAN MASUK", lblCountVerifikasi, "Menunggu verifikasi petugas", COLOR_ACCENT_BLUE));
-        kpiPanel.add(createKpiCard("ANTREAN KLAIM", lblCountKlaim, "Menunggu pemeriksaan bukti", COLOR_ACCENT_AMBER));
-        kpiPanel.add(createKpiCard("SMART MATCHING (≥" + ServicePolicy.MIN_SKOR_KANDIDAT + "%)", lblCountMatching, "Pasangan siap dikonfirmasi", COLOR_ACCENT_PURPLE));
-        kpiPanel.add(createKpiCard("SIAP SERAH TERIMA", lblCountSerahTerima, "Klaim selesai disetujui", COLOR_ACCENT_GREEN));
-
-        topContainer.add(headerCard, BorderLayout.NORTH);
-        topContainer.add(kpiPanel, BorderLayout.CENTER);
-        add(topContainer, BorderLayout.NORTH);
+        topBar.add(leftBar, BorderLayout.WEST);
+        topBar.add(rightControls, BorderLayout.EAST);
+        mainWorkspace.add(topBar, BorderLayout.NORTH);
     }
 
     private JPanel createKpiCard(String title, JLabel countLabel, String subtitle, Color accentColor) {
@@ -313,30 +329,40 @@ public class PetugasPage extends JPanel {
     }
 
     // =========================================================================
-    // 2. Center Sidebar Navigation + Card Tables
+    // 2. White Sidebar Navigation + Card Content
     // =========================================================================
     private void initCenterTabs() {
-        JPanel centerContainer = new JPanel(new BorderLayout(16, 0));
-        centerContainer.setOpaque(false);
-
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setBackground(COLOR_CARD_BG);
-        sidebar.setPreferredSize(new Dimension(236, 0));
+        sidebar.setBackground(Color.WHITE);
+        sidebar.setPreferredSize(new Dimension(228, 0));
         sidebar.setBorder(BorderFactory.createCompoundBorder(
-                new LineBorder(COLOR_CARD_BORDER, 1),
-                new EmptyBorder(16, 12, 16, 12)
+                new MatteBorder(0, 0, 0, 1, new Color(0xEAECEF)),
+                new EmptyBorder(16, 14, 16, 14)
         ));
 
-        JLabel navHeader = new JLabel("ANTREAN KERJA");
-        navHeader.setFont(Fonts.sans(11f, Font.BOLD));
-        navHeader.setForeground(new Color(120, 113, 108));
-        navHeader.setBorder(new EmptyBorder(0, 10, 10, 10));
-        navHeader.setAlignmentX(LEFT_ALIGNMENT);
-        sidebar.add(navHeader);
+        // Brand Header
+        JPanel brandRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
+        brandRow.setOpaque(false);
+        brandRow.setAlignmentX(LEFT_ALIGNMENT);
+        brandRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        JLabel brandIcon = new JLabel(new VectorIcon(VectorIcon.Kind.BADGE_CHECK, 22, new Color(0x4F46E5)));
+        JLabel brandTitle = new JLabel("Panel Petugas");
+        brandTitle.setFont(Fonts.sans(16f, Font.BOLD));
+        brandTitle.setForeground(new Color(0x1E293B));
+        brandRow.add(brandIcon);
+        brandRow.add(brandTitle);
+
+        sidebar.add(brandRow);
+        sidebar.add(Box.createVerticalStrut(18));
 
         contentCards = new JPanel(new CardLayout());
         contentCards.setOpaque(false);
+
+        dashboardPanel = new PetugasDashboardPanel(
+                this::jalankanSmartMatchingSemua,
+                () -> selectTab(1)
+        );
 
         modelVerifikasi = createReadOnlyModel(new String[]{"ID", "Jenis", "Nama Barang", "Kategori", "Lokasi Kejadian", "Pelapor", "Status"});
         tblVerifikasi = createModernTable(modelVerifikasi);
@@ -359,27 +385,38 @@ public class PetugasPage extends JPanel {
         setupTableSelection(tblSerahTerima, "SERAH_TERIMA");
 
         sidebarItems.clear();
-        addSidebarSection(sidebar, 0, "1. Verifikasi Laporan", true, wrapTableInScrollPane(tblVerifikasi));
-        addSidebarSection(sidebar, 1, "2. Antrean Klaim", true, wrapTableInScrollPane(tblKlaim));
-        addSidebarSection(sidebar, 2, "3. Rekomendasi Cocok", true, wrapTableInScrollPane(tblMatching));
-        addSidebarSection(sidebar, 3, "4. Lokasi & QR Code", false, wrapTableInScrollPane(tblInventaris));
-        addSidebarSection(sidebar, 4, "5. Serah Terima", true, wrapTableInScrollPane(tblSerahTerima));
+        addSidebarSection(sidebar, 0, "Dashboard", VectorIcon.Kind.PACKAGE_CHECK, false, dashboardPanel);
+        addSidebarSection(sidebar, 1, "Verifikasi Laporan", VectorIcon.Kind.FILE_TEXT, true, wrapQueueCard("1. Verifikasi Laporan Masuk", tblVerifikasi));
+        addSidebarSection(sidebar, 2, "Antrean Klaim", VectorIcon.Kind.BADGE_CHECK, true, wrapQueueCard("2. Antrean Pemeriksaan Klaim", tblKlaim));
+        addSidebarSection(sidebar, 3, "Rekomendasi Cocok", VectorIcon.Kind.LINK, true, wrapQueueCard("3. Rekomendasi Smart Matching", tblMatching));
+        addSidebarSection(sidebar, 4, "Lokasi & QR Code", VectorIcon.Kind.MAP_PIN, false, wrapQueueCard("4. Lokasi Penyimpanan & QR Code", tblInventaris));
+        addSidebarSection(sidebar, 5, "Serah Terima", VectorIcon.Kind.CHECK_CIRCLE, true, wrapQueueCard("5. Pencatatan Serah Terima", tblSerahTerima));
 
         sidebar.add(Box.createVerticalGlue());
 
-        selectTab(0);
-
-        centerContainer.add(sidebar, BorderLayout.WEST);
-        centerContainer.add(contentCards, BorderLayout.CENTER);
-        add(centerContainer, BorderLayout.CENTER);
+        add(sidebar, BorderLayout.WEST);
+        queueArea.add(contentCards, BorderLayout.CENTER);
     }
 
-    private void addSidebarSection(JPanel sidebar, int index, String title, boolean showBadge, Component content) {
-        SidebarNavItem navItem = new SidebarNavItem(title, showBadge);
+    private JPanel wrapQueueCard(String title, JTable table) {
+        JPanel outer = new JPanel(new BorderLayout(0, 12));
+        outer.setOpaque(false);
+        outer.setBorder(new EmptyBorder(18, 22, 18, 8));
+
+        JLabel lbl = new JLabel(title);
+        lbl.setFont(Fonts.sans(18f, Font.BOLD));
+        lbl.setForeground(new Color(0x1E293B));
+        outer.add(lbl, BorderLayout.NORTH);
+        outer.add(wrapTableInScrollPane(table), BorderLayout.CENTER);
+        return outer;
+    }
+
+    private void addSidebarSection(JPanel sidebar, int index, String title, VectorIcon.Kind iconKind, boolean showBadge, Component content) {
+        SidebarNavItem navItem = new SidebarNavItem(title, iconKind, showBadge);
         navItem.addActionListener(e -> selectTab(index));
         sidebarItems.add(navItem);
         sidebar.add(navItem);
-        sidebar.add(Box.createVerticalStrut(6));
+        sidebar.add(Box.createVerticalStrut(4));
         contentCards.add(content, "TAB_" + index);
     }
 
@@ -393,17 +430,45 @@ public class PetugasPage extends JPanel {
         for (int i = 0; i < sidebarItems.size(); i++) {
             sidebarItems.get(i).setActive(i == index);
         }
+        if (rightDetailPanel != null) {
+            rightDetailPanel.setVisible(index > 0);
+        }
+        applyTableFilter();
         clearDetailPanel();
     }
 
     private void updateSidebarCounts(int countVerif, int countKlaim, int countMatching, int countSerah) {
-        if (sidebarItems.size() < 5) {
+        if (sidebarItems.size() < 6) {
             return;
         }
-        sidebarItems.get(0).setCount(countVerif);
-        sidebarItems.get(1).setCount(countKlaim);
-        sidebarItems.get(2).setCount(countMatching);
-        sidebarItems.get(4).setCount(countSerah);
+        sidebarItems.get(1).setCount(countVerif);
+        sidebarItems.get(2).setCount(countKlaim);
+        sidebarItems.get(3).setCount(countMatching);
+        sidebarItems.get(5).setCount(countSerah);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void applyTableFilter() {
+        String q = txtGlobalSearch != null ? txtGlobalSearch.getText().trim() : "";
+        JTable target = switch (activeTabIndex) {
+            case 1 -> tblVerifikasi;
+            case 2 -> tblKlaim;
+            case 3 -> tblMatching;
+            case 4 -> tblInventaris;
+            case 5 -> tblSerahTerima;
+            default -> null;
+        };
+        if (target == null) return;
+        TableRowSorter<DefaultTableModel> sorter = (TableRowSorter<DefaultTableModel>) target.getRowSorter();
+        if (sorter == null) {
+            sorter = new TableRowSorter<>((DefaultTableModel) target.getModel());
+            target.setRowSorter(sorter);
+        }
+        if (q.isEmpty()) {
+            sorter.setRowFilter(null);
+        } else {
+            sorter.setRowFilter(RowFilter.regexFilter("(?i)" + java.util.regex.Pattern.quote(q)));
+        }
     }
 
     private JScrollPane wrapTableInScrollPane(JTable table) {
@@ -658,7 +723,13 @@ public class PetugasPage extends JPanel {
         rightPanel.add(centerPanel, BorderLayout.CENTER);
         rightPanel.add(actionButtonPanel, BorderLayout.SOUTH);
 
-        add(rightPanel, BorderLayout.EAST);
+        JPanel eastWrap = new JPanel(new BorderLayout());
+        eastWrap.setOpaque(false);
+        eastWrap.setBorder(new EmptyBorder(18, 0, 18, 22));
+        eastWrap.add(rightPanel, BorderLayout.CENTER);
+        rightDetailPanel = eastWrap;
+        rightDetailPanel.setVisible(activeTabIndex > 0);
+        queueArea.add(rightDetailPanel, BorderLayout.EAST);
     }
 
     private JButton createModernButton(String text, Color bg, Color fg) {
@@ -993,7 +1064,7 @@ public class PetugasPage extends JPanel {
                     progressWorker.setIndeterminate(false);
                     progressWorker.setVisible(false);
                     refreshAllQueues();
-                    selectTab(2);
+                    selectTab(3);
                 }
             }
         };
@@ -1362,6 +1433,9 @@ public class PetugasPage extends JPanel {
         lblCountSerahTerima.setText(String.valueOf(countSerah));
 
         updateSidebarCounts(countVerif, countKlaim, daftarKandidatCocok.size(), countSerah);
+        if (dashboardPanel != null) {
+            dashboardPanel.updateStats(itemService.findAll(), countVerif, countKlaim, daftarKandidatCocok.size(), countSerah);
+        }
 
         clearDetailPanel();
     }
@@ -1379,13 +1453,15 @@ public class PetugasPage extends JPanel {
     }
 
     private final class SidebarNavItem extends JButton {
+        private final VectorIcon.Kind iconKind;
         private final boolean showBadge;
         private int count;
         private boolean active;
         private boolean hovered;
 
-        SidebarNavItem(String title, boolean showBadge) {
+        SidebarNavItem(String title, VectorIcon.Kind iconKind, boolean showBadge) {
             super(title);
+            this.iconKind = iconKind;
             this.showBadge = showBadge;
             setFont(Fonts.sans(12.5f, Font.BOLD));
             setContentAreaFilled(false);
@@ -1395,9 +1471,9 @@ public class PetugasPage extends JPanel {
             setHorizontalAlignment(SwingConstants.LEFT);
             setAlignmentX(LEFT_ALIGNMENT);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setPreferredSize(new Dimension(212, 42));
-            setMinimumSize(new Dimension(212, 42));
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+            setPreferredSize(new Dimension(200, 40));
+            setMinimumSize(new Dimension(200, 40));
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
             addMouseListener(new MouseAdapter() {
                 @Override
@@ -1432,19 +1508,28 @@ public class PetugasPage extends JPanel {
 
             int w = getWidth();
             int h = getHeight();
+            Color indigo = new Color(0x4F46E5);
+            Color dark = new Color(0x334155);
+
             if (active) {
-                g2.setColor(COLOR_PRIMARY);
-                g2.fill(new RoundRectangle2D.Double(0, 0, w, h, 16, 16));
+                g2.setColor(indigo);
+                g2.fill(new RoundRectangle2D.Double(0, 0, w, h, 14, 14));
             } else if (hovered) {
-                g2.setColor(new Color(244, 239, 230));
-                g2.fill(new RoundRectangle2D.Double(0, 0, w, h, 16, 16));
+                g2.setColor(new Color(0xF1F5F9));
+                g2.fill(new RoundRectangle2D.Double(0, 0, w, h, 14, 14));
+            }
+
+            Color fg = active ? Color.WHITE : dark;
+            if (iconKind != null) {
+                VectorIcon icon = new VectorIcon(iconKind, 15, active ? Color.WHITE : new Color(0x64748B));
+                icon.paintIcon(this, g2, 12, (h - 15) / 2);
             }
 
             g2.setFont(getFont());
-            g2.setColor(active ? Color.WHITE : COLOR_PRIMARY);
+            g2.setColor(fg);
             FontMetrics fm = g2.getFontMetrics();
             int textY = (h - fm.getHeight()) / 2 + fm.getAscent();
-            g2.drawString(getText(), 12, textY);
+            g2.drawString(getText(), 34, textY);
 
             if (showBadge) {
                 String badgeText = String.valueOf(count);
@@ -1456,10 +1541,10 @@ public class PetugasPage extends JPanel {
                 int bx = w - bw - 10;
                 int by = (h - bh) / 2;
 
-                g2.setColor(active ? new Color(255, 255, 255, 42) : new Color(239, 234, 225));
+                g2.setColor(active ? new Color(255, 255, 255, 48) : new Color(0xEEF2FF));
                 g2.fill(new RoundRectangle2D.Double(bx, by, bw, bh, bh, bh));
 
-                g2.setColor(active ? Color.WHITE : COLOR_PRIMARY);
+                g2.setColor(active ? Color.WHITE : indigo);
                 int btx = bx + (bw - bfm.stringWidth(badgeText)) / 2;
                 int bty = by + (bh - bfm.getHeight()) / 2 + bfm.getAscent();
                 g2.drawString(badgeText, btx, bty);
