@@ -147,6 +147,31 @@ public class LaporPage extends ResponsivePage {
         updateNoticeBannerWidth(getCurrentContentWidth());
     }
 
+    /**
+     * Mengisi awal formulir sebagai laporan TEMUAN ketika pengguna menekan "Saya Melihat Ini"
+     * pada laporan barang hilang milik orang lain.
+     */
+    public void prefillTemuanDariHilang(Item hilang) {
+        if (hilang == null) {
+            return;
+        }
+        isTemuanSelected = true;
+        updateSegmentStyles();
+        if (temuanExtraPanel != null) {
+            temuanExtraPanel.setVisible(true);
+        }
+        if (hilang.getNama() != null && !hilang.getNama().isBlank()) {
+            namaBarangField.setText(hilang.getNama());
+        }
+        if (hilang.getKategori() != null) {
+            kategoriComboBox.setSelectedIndex(hilang.getKategori() == KategoriBarang.ELEKTRONIK ? 0 : 1);
+        }
+        deskripsiArea.setText("Menemukan / melihat barang sesuai laporan #" + hilang.getId()
+                + " (" + hilang.getNama() + "). ");
+        revalidate();
+        repaint();
+    }
+
     private void updateNoticeBannerWidth(int contentWidth) {
         int textWrap = Math.min(800, Math.max(240, contentWidth - 64));
         noticeText.setText(String.format(

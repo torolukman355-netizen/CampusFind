@@ -233,6 +233,27 @@ public class NavigationController {
                 });
     }
 
+    public void navigateToLaporTemuan(Item laporanHilang) {
+        denganHak(HakAkses.BUAT_LAPORAN,
+                "Pelaporan barang temuan hanya dapat dilakukan oleh Mahasiswa.",
+                () -> {
+                    setNavBarVisible(true);
+                    pushHistory("LAPOR");
+                    LaporPage page = new LaporPage(this, itemService, posService, appSession);
+                    page.prefillTemuanDariHilang(laporanHilang);
+                    viewSetter.accept(page);
+                    updateNotificationCount();
+                });
+    }
+
+    public boolean isCurrentUserPelapor(Item item) {
+        if (appSession == null || !appSession.isLoggedIn() || item == null || item.getPelapor() == null) {
+            return false;
+        }
+        return appSession.getNomorIdentitas() != null
+                && appSession.getNomorIdentitas().equals(item.getPelapor().getNomorIdentitas());
+    }
+
     public void navigateToKlaim(String itemId) {
         denganHak(HakAkses.AJUKAN_KLAIM,
                 "Pengajuan klaim hanya dapat dilakukan oleh Mahasiswa.",

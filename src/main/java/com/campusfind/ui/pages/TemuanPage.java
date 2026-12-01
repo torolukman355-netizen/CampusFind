@@ -480,7 +480,11 @@ public class TemuanPage extends ResponsivePage {
         if (item == null) {
             return;
         }
-        controller.showKandidatCocok(item);
+        if (controller.isCurrentUserPelapor(item)) {
+            controller.showKandidatCocok(item);
+        } else {
+            controller.navigateToLaporTemuan(item);
+        }
     }
 
     private void renderEmpty() {
