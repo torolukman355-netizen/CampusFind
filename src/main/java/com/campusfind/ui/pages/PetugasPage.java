@@ -19,7 +19,6 @@ import com.campusfind.service.PetugasService;
 import com.campusfind.service.ServicePolicy;
 import com.campusfind.ui.components.ItemDetailDialog;
 import com.campusfind.ui.components.ItemImages;
-import com.campusfind.ui.components.PetugasDashboardPanel;
 import com.campusfind.ui.components.VectorIcon;
 import com.campusfind.ui.theme.Fonts;
 
@@ -119,7 +118,6 @@ public class PetugasPage extends JPanel {
     private JPanel mainWorkspace;
     private JPanel queueArea;
     private JPanel contentCards;
-    private PetugasDashboardPanel dashboardPanel;
     private JPanel rightDetailPanel;
     private JTextField txtGlobalSearch;
     private final List<SidebarNavItem> sidebarItems = new ArrayList<>();
@@ -258,6 +256,10 @@ public class PetugasPage extends JPanel {
         progressWorker.setPreferredSize(new Dimension(72, 12));
         progressWorker.setVisible(false);
 
+        JButton btnScanMatch = createModernButton("Pindai Matching", new Color(0x4F46E5), Color.WHITE);
+        btnScanMatch.setToolTipText("Jalankan algoritma pencocokan cerdas di latar belakang");
+        btnScanMatch.addActionListener(e -> jalankanSmartMatchingSemua());
+
         JButton btnRefresh = createModernButton("Segarkan", new Color(0xEEF2FF), new Color(0x4F46E5));
         btnRefresh.setToolTipText("Muat ulang seluruh antrean data");
         btnRefresh.addActionListener(e -> {
@@ -273,6 +275,7 @@ public class PetugasPage extends JPanel {
 
         rightControls.add(lblStatusWorker);
         rightControls.add(progressWorker);
+        rightControls.add(btnScanMatch);
         rightControls.add(btnRefresh);
         rightControls.add(lblProfile);
 
@@ -350,11 +353,6 @@ public class PetugasPage extends JPanel {
         contentCards = new JPanel(new CardLayout());
         contentCards.setOpaque(false);
 
-        dashboardPanel = new PetugasDashboardPanel(
-                this::jalankanSmartMatchingSemua,
-                () -> selectTab(1)
-        );
-
         modelVerifikasi = createReadOnlyModel(new String[]{"ID", "Jenis", "Nama Barang", "Kategori", "Lokasi Kejadian", "Pelapor", "Status"});
         tblVerifikasi = createModernTable(modelVerifikasi);
         setupTableSelection(tblVerifikasi, "VERIFIKASI");
@@ -376,12 +374,11 @@ public class PetugasPage extends JPanel {
         setupTableSelection(tblSerahTerima, "SERAH_TERIMA");
 
         sidebarItems.clear();
-        addSidebarSection(sidebar, 0, "Dashboard", VectorIcon.Kind.PACKAGE_CHECK, false, dashboardPanel);
-        addSidebarSection(sidebar, 1, "Verifikasi Laporan", VectorIcon.Kind.FILE_TEXT, true, wrapQueueCard("1. Verifikasi Laporan Masuk", tblVerifikasi));
-        addSidebarSection(sidebar, 2, "Antrean Klaim", VectorIcon.Kind.BADGE_CHECK, true, wrapQueueCard("2. Antrean Pemeriksaan Klaim", tblKlaim));
-        addSidebarSection(sidebar, 3, "Rekomendasi Cocok", VectorIcon.Kind.LINK, true, wrapQueueCard("3. Rekomendasi Smart Matching", tblMatching));
-        addSidebarSection(sidebar, 4, "Lokasi Simpan", VectorIcon.Kind.MAP_PIN, false, wrapQueueCard("4. Lokasi Penyimpanan Barang", tblInventaris));
-        addSidebarSection(sidebar, 5, "Serah Terima", VectorIcon.Kind.CHECK_CIRCLE, true, wrapQueueCard("5. Pencatatan Serah Terima", tblSerahTerima));
+        addSidebarSection(sidebar, 0, "Verifikasi Laporan", VectorIcon.Kind.FILE_TEXT, true, wrapQueueCard("1. Verifikasi Laporan Masuk", tblVerifikasi));
+        addSidebarSection(sidebar, 1, "Antrean Klaim", VectorIcon.Kind.BADGE_CHECK, true, wrapQueueCard("2. Antrean Pemeriksaan Klaim", tblKlaim));
+        addSidebarSection(sidebar, 2, "Rekomendasi Cocok", VectorIcon.Kind.LINK, true, wrapQueueCard("3. Rekomendasi Smart Matching", tblMatching));
+        addSidebarSection(sidebar, 3, "Lokasi Simpan", VectorIcon.Kind.MAP_PIN, false, wrapQueueCard("4. Lokasi Penyimpanan Barang", tblInventaris));
+        addSidebarSection(sidebar, 4, "Serah Terima", VectorIcon.Kind.CHECK_CIRCLE, true, wrapQueueCard("5. Pencatatan Serah Terima", tblSerahTerima));
 
         sidebar.add(Box.createVerticalGlue());
 
@@ -422,31 +419,31 @@ public class PetugasPage extends JPanel {
             sidebarItems.get(i).setActive(i == index);
         }
         if (rightDetailPanel != null) {
-            rightDetailPanel.setVisible(index > 0);
+            rightDetailPanel.setVisible(true);
         }
         applyTableFilter();
         clearDetailPanel();
     }
 
     private void updateSidebarCounts(int countVerif, int countKlaim, int countMatching, int countSerah) {
-        if (sidebarItems.size() < 6) {
+        if (sidebarItems.size() < 5) {
             return;
         }
-        sidebarItems.get(1).setCount(countVerif);
-        sidebarItems.get(2).setCount(countKlaim);
-        sidebarItems.get(3).setCount(countMatching);
-        sidebarItems.get(5).setCount(countSerah);
+        sidebarItems.get(0).setCount(countVerif);
+        sidebarItems.get(1).setCount(countKlaim);
+        sidebarItems.get(2).setCount(countMatching);
+        sidebarItems.get(4).setCount(countSerah);
     }
 
     @SuppressWarnings("unchecked")
     private void applyTableFilter() {
         String q = txtGlobalSearch != null ? txtGlobalSearch.getText().trim() : "";
         JTable target = switch (activeTabIndex) {
-            case 1 -> tblVerifikasi;
-            case 2 -> tblKlaim;
-            case 3 -> tblMatching;
-            case 4 -> tblInventaris;
-            case 5 -> tblSerahTerima;
+            case 0 -> tblVerifikasi;
+            case 1 -> tblKlaim;
+            case 2 -> tblMatching;
+            case 3 -> tblInventaris;
+            case 4 -> tblSerahTerima;
             default -> null;
         };
         if (target == null) return;
@@ -716,7 +713,7 @@ public class PetugasPage extends JPanel {
         eastWrap.setBorder(new EmptyBorder(18, 0, 18, 22));
         eastWrap.add(rightPanel, BorderLayout.CENTER);
         rightDetailPanel = eastWrap;
-        rightDetailPanel.setVisible(activeTabIndex > 0);
+        rightDetailPanel.setVisible(true);
         queueArea.add(rightDetailPanel, BorderLayout.EAST);
     }
 
@@ -1044,7 +1041,7 @@ public class PetugasPage extends JPanel {
                     progressWorker.setIndeterminate(false);
                     progressWorker.setVisible(false);
                     refreshAllQueues();
-                    selectTab(3);
+                    selectTab(2);
                 }
             }
         };
@@ -1322,9 +1319,6 @@ public class PetugasPage extends JPanel {
         lblCountSerahTerima.setText(String.valueOf(countSerah));
 
         updateSidebarCounts(countVerif, countKlaim, daftarKandidatCocok.size(), countSerah);
-        if (dashboardPanel != null) {
-            dashboardPanel.updateStats(itemService.findAll(), countVerif, countKlaim, daftarKandidatCocok.size(), countSerah);
-        }
 
         clearDetailPanel();
     }
