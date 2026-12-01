@@ -33,7 +33,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
@@ -49,18 +48,21 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.time.LocalDate;
@@ -109,8 +111,10 @@ public class PetugasPage extends JPanel {
     private final JLabel lblStatusWorker = new JLabel("Smart Matching: Siap");
     private final JProgressBar progressWorker = new JProgressBar();
 
-    // Tables & Models
-    private JTabbedPane tabbedPane;
+    // Navigation & Tables
+    private JPanel contentCards;
+    private final List<SidebarNavItem> sidebarItems = new ArrayList<>();
+    private int activeTabIndex = 0;
     private JTable tblVerifikasi, tblKlaim, tblMatching, tblInventaris, tblSerahTerima;
     private DefaultTableModel modelVerifikasi, modelKlaim, modelMatching, modelInventaris, modelSerahTerima;
 
@@ -309,40 +313,97 @@ public class PetugasPage extends JPanel {
     }
 
     // =========================================================================
-    // 2. Center Tabbed Tables
+    // 2. Center Sidebar Navigation + Card Tables
     // =========================================================================
     private void initCenterTabs() {
-        tabbedPane = new JTabbedPane();
-        tabbedPane.setFont(Fonts.sans(12.5f, Font.BOLD));
-        tabbedPane.setBackground(Color.WHITE);
+        JPanel centerContainer = new JPanel(new BorderLayout(16, 0));
+        centerContainer.setOpaque(false);
+
+        JPanel sidebar = new JPanel();
+        sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
+        sidebar.setBackground(COLOR_CARD_BG);
+        sidebar.setPreferredSize(new Dimension(236, 0));
+        sidebar.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(COLOR_CARD_BORDER, 1),
+                new EmptyBorder(16, 12, 16, 12)
+        ));
+
+        JLabel navHeader = new JLabel("ANTREAN KERJA");
+        navHeader.setFont(Fonts.sans(11f, Font.BOLD));
+        navHeader.setForeground(new Color(120, 113, 108));
+        navHeader.setBorder(new EmptyBorder(0, 10, 10, 10));
+        navHeader.setAlignmentX(LEFT_ALIGNMENT);
+        sidebar.add(navHeader);
+
+        contentCards = new JPanel(new CardLayout());
+        contentCards.setOpaque(false);
 
         modelVerifikasi = createReadOnlyModel(new String[]{"ID", "Jenis", "Nama Barang", "Kategori", "Lokasi Kejadian", "Pelapor", "Status"});
         tblVerifikasi = createModernTable(modelVerifikasi);
         setupTableSelection(tblVerifikasi, "VERIFIKASI");
-        tabbedPane.addTab("1. Verifikasi Laporan", wrapTableInScrollPane(tblVerifikasi));
 
         modelKlaim = createReadOnlyModel(new String[]{"ID Klaim", "ID Barang", "Pengaju", "Ciri Khusus / Bukti", "Skor", "Status Klaim"});
         tblKlaim = createModernTable(modelKlaim);
         setupTableSelection(tblKlaim, "KLAIM");
-        tabbedPane.addTab("2. Antrean Klaim", wrapTableInScrollPane(tblKlaim));
 
         modelMatching = createReadOnlyModel(new String[]{"ID Hilang", "Nama Barang Hilang", "ID Temuan", "Nama Barang Temuan", "Skor Kecocokan (%)"});
         tblMatching = createModernTable(modelMatching);
         setupTableSelection(tblMatching, "MATCHING");
-        tabbedPane.addTab("3. Rekomendasi Cocok", wrapTableInScrollPane(tblMatching));
 
         modelInventaris = createReadOnlyModel(new String[]{"ID", "Jenis", "Nama Barang", "Status", "Lokasi Simpan Fisik", "Kode QR Unik"});
         tblInventaris = createModernTable(modelInventaris);
         setupTableSelection(tblInventaris, "INVENTARIS");
-        tabbedPane.addTab("4. Lokasi & QR Code", wrapTableInScrollPane(tblInventaris));
 
         modelSerahTerima = createReadOnlyModel(new String[]{"ID Barang", "Nama Barang", "Kategori", "Lokasi Simpan", "Status", "Proteksi Data"});
         tblSerahTerima = createModernTable(modelSerahTerima);
         setupTableSelection(tblSerahTerima, "SERAH_TERIMA");
-        tabbedPane.addTab("5. Serah Terima", wrapTableInScrollPane(tblSerahTerima));
 
-        tabbedPane.addChangeListener(e -> clearDetailPanel());
-        add(tabbedPane, BorderLayout.CENTER);
+        sidebarItems.clear();
+        addSidebarSection(sidebar, 0, "1. Verifikasi Laporan", true, wrapTableInScrollPane(tblVerifikasi));
+        addSidebarSection(sidebar, 1, "2. Antrean Klaim", true, wrapTableInScrollPane(tblKlaim));
+        addSidebarSection(sidebar, 2, "3. Rekomendasi Cocok", true, wrapTableInScrollPane(tblMatching));
+        addSidebarSection(sidebar, 3, "4. Lokasi & QR Code", false, wrapTableInScrollPane(tblInventaris));
+        addSidebarSection(sidebar, 4, "5. Serah Terima", true, wrapTableInScrollPane(tblSerahTerima));
+
+        sidebar.add(Box.createVerticalGlue());
+
+        selectTab(0);
+
+        centerContainer.add(sidebar, BorderLayout.WEST);
+        centerContainer.add(contentCards, BorderLayout.CENTER);
+        add(centerContainer, BorderLayout.CENTER);
+    }
+
+    private void addSidebarSection(JPanel sidebar, int index, String title, boolean showBadge, Component content) {
+        SidebarNavItem navItem = new SidebarNavItem(title, showBadge);
+        navItem.addActionListener(e -> selectTab(index));
+        sidebarItems.add(navItem);
+        sidebar.add(navItem);
+        sidebar.add(Box.createVerticalStrut(6));
+        contentCards.add(content, "TAB_" + index);
+    }
+
+    private void selectTab(int index) {
+        if (contentCards == null || index < 0 || index >= sidebarItems.size()) {
+            return;
+        }
+        activeTabIndex = index;
+        CardLayout cl = (CardLayout) contentCards.getLayout();
+        cl.show(contentCards, "TAB_" + index);
+        for (int i = 0; i < sidebarItems.size(); i++) {
+            sidebarItems.get(i).setActive(i == index);
+        }
+        clearDetailPanel();
+    }
+
+    private void updateSidebarCounts(int countVerif, int countKlaim, int countMatching, int countSerah) {
+        if (sidebarItems.size() < 5) {
+            return;
+        }
+        sidebarItems.get(0).setCount(countVerif);
+        sidebarItems.get(1).setCount(countKlaim);
+        sidebarItems.get(2).setCount(countMatching);
+        sidebarItems.get(4).setCount(countSerah);
     }
 
     private JScrollPane wrapTableInScrollPane(JTable table) {
@@ -932,7 +993,7 @@ public class PetugasPage extends JPanel {
                     progressWorker.setIndeterminate(false);
                     progressWorker.setVisible(false);
                     refreshAllQueues();
-                    tabbedPane.setSelectedIndex(2);
+                    selectTab(2);
                 }
             }
         };
@@ -1300,21 +1361,110 @@ public class PetugasPage extends JPanel {
         lblCountMatching.setText(String.valueOf(daftarKandidatCocok.size()));
         lblCountSerahTerima.setText(String.valueOf(countSerah));
 
-        tabbedPane.setTitleAt(0, "1. Verifikasi Laporan (" + countVerif + ")");
-        tabbedPane.setTitleAt(1, "2. Antrean Klaim (" + countKlaim + ")");
-        tabbedPane.setTitleAt(2, "3. Rekomendasi Cocok (" + daftarKandidatCocok.size() + ")");
-        tabbedPane.setTitleAt(3, "4. Lokasi & QR Code");
-        tabbedPane.setTitleAt(4, "5. Serah Terima (" + countSerah + ")");
+        updateSidebarCounts(countVerif, countKlaim, daftarKandidatCocok.size(), countSerah);
 
         clearDetailPanel();
     }
 
     private void clearDetailPanel() {
         currentDetailItem = null;
+        if (fotoPreview == null || txtDetailItem == null || actionButtonPanel == null) {
+            return;
+        }
         tampilkanFoto(null);
         txtDetailItem.setText("Pilih salah satu baris pada antrean tabel di samping untuk melihat rincian barang dan melakukan aksi petugas.");
         actionButtonPanel.removeAll();
         actionButtonPanel.revalidate();
         actionButtonPanel.repaint();
+    }
+
+    private final class SidebarNavItem extends JButton {
+        private final boolean showBadge;
+        private int count;
+        private boolean active;
+        private boolean hovered;
+
+        SidebarNavItem(String title, boolean showBadge) {
+            super(title);
+            this.showBadge = showBadge;
+            setFont(Fonts.sans(12.5f, Font.BOLD));
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setOpaque(false);
+            setHorizontalAlignment(SwingConstants.LEFT);
+            setAlignmentX(LEFT_ALIGNMENT);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setPreferredSize(new Dimension(212, 42));
+            setMinimumSize(new Dimension(212, 42));
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    hovered = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hovered = false;
+                    repaint();
+                }
+            });
+        }
+
+        void setActive(boolean active) {
+            this.active = active;
+            repaint();
+        }
+
+        void setCount(int count) {
+            this.count = count;
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int w = getWidth();
+            int h = getHeight();
+            if (active) {
+                g2.setColor(COLOR_PRIMARY);
+                g2.fill(new RoundRectangle2D.Double(0, 0, w, h, 16, 16));
+            } else if (hovered) {
+                g2.setColor(new Color(244, 239, 230));
+                g2.fill(new RoundRectangle2D.Double(0, 0, w, h, 16, 16));
+            }
+
+            g2.setFont(getFont());
+            g2.setColor(active ? Color.WHITE : COLOR_PRIMARY);
+            FontMetrics fm = g2.getFontMetrics();
+            int textY = (h - fm.getHeight()) / 2 + fm.getAscent();
+            g2.drawString(getText(), 12, textY);
+
+            if (showBadge) {
+                String badgeText = String.valueOf(count);
+                Font badgeFont = Fonts.sans(11f, Font.BOLD);
+                g2.setFont(badgeFont);
+                FontMetrics bfm = g2.getFontMetrics();
+                int bw = Math.max(22, bfm.stringWidth(badgeText) + 12);
+                int bh = 20;
+                int bx = w - bw - 10;
+                int by = (h - bh) / 2;
+
+                g2.setColor(active ? new Color(255, 255, 255, 42) : new Color(239, 234, 225));
+                g2.fill(new RoundRectangle2D.Double(bx, by, bw, bh, bh, bh));
+
+                g2.setColor(active ? Color.WHITE : COLOR_PRIMARY);
+                int btx = bx + (bw - bfm.stringWidth(badgeText)) / 2;
+                int bty = by + (bh - bfm.getHeight()) / 2 + bfm.getAscent();
+                g2.drawString(badgeText, btx, bty);
+            }
+            g2.dispose();
+        }
     }
 }
