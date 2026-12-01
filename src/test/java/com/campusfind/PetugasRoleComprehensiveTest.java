@@ -32,7 +32,6 @@ import com.campusfind.service.KlaimService;
 import com.campusfind.service.MatchingStrategy;
 import com.campusfind.service.NotificationService;
 import com.campusfind.service.PetugasService;
-import com.campusfind.service.QRCodeService;
 import com.campusfind.service.TokenOverlapStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -75,7 +74,6 @@ public class PetugasRoleComprehensiveTest {
     private ItemService itemService;
     private KlaimService klaimService;
     private NotificationService notificationService;
-    private QRCodeService qrCodeService;
     private PetugasService petugasService;
 
     private Petugas petugasBintang;
@@ -98,8 +96,7 @@ public class PetugasRoleComprehensiveTest {
         itemService = new ItemService(itemRepository, posRepository, clock);
         klaimService = new KlaimService(klaimRepository, itemRepository, posRepository, notificationRepository, matchingStrategy, clock);
         notificationService = new NotificationService(notificationRepository);
-        qrCodeService = new QRCodeService();
-        petugasService = new PetugasService(itemRepository, posRepository, notificationService, qrCodeService, auditRepository);
+        petugasService = new PetugasService(itemRepository, posRepository, notificationService, auditRepository);
 
         petugasBintang = new Petugas("Bintang (Petugas)", "199504122020121001");
         mhsPelapor = new Mahasiswa("Rama", "230001001");
@@ -141,8 +138,8 @@ public class PetugasRoleComprehensiveTest {
     }
 
     @Test
-    @DisplayName("US-011: Verifikasi Laporan Masuk (Terima & Otomatis QR Code Temuan)")
-    void testVerifikasiLaporanTerimaDanQR() {
+    @DisplayName("US-011: Verifikasi Laporan Masuk")
+    void testVerifikasiLaporanTerima() {
         Item temuan = new BarangElektronik(
                 "T-001", JenisLaporan.TEMUAN, "Laptop Asus ROG",
                 KategoriBarang.ELEKTRONIK, "Tertinggal di Lab",
@@ -158,10 +155,6 @@ public class PetugasRoleComprehensiveTest {
 
         Item verified = itemRepository.findById("T-001").orElseThrow();
         assertEquals(StatusItem.TERSEDIA, verified.getStatus(), "Status temuan terverifikasi menjadi TERSEDIA");
-
-        String qr = petugasService.getKodeQR(verified);
-        assertNotNull(qr);
-        assertTrue(qr.matches("^QR-[A-Z2-7]{12}$"), "Kode QR harus berformat token acak 12 karakter: " + qr);
     }
 
     @Test
@@ -297,40 +290,6 @@ public class PetugasRoleComprehensiveTest {
 
         Item itemTerkunci = itemRepository.findById("T-030").orElseThrow();
         assertEquals(StatusItem.DIKLAIM, itemTerkunci.getStatus());
-    }
-
-    @Test
-    @DisplayName("US-017 & US-018: Pembuatan, Penyimpanan File, Dekode Gambar, & Pencarian QR Code")
-    void testQRCodeGenerationDanDecoding() throws IOException {
-        Item temuan = new BarangNonElektronik(
-                "T-050", JenisLaporan.TEMUAN, "Botol Corkcicle Hitam",
-                KategoriBarang.NON_ELEKTRONIK, "Tertinggal di kelas",
-                "Gedung C", LocalDate.now(), "POS-0001", null, null,
-                StatusItem.TERSEDIA, LocalDateTime.now(), mhsPelapor,
-                "Hitam", "Stainless"
-        );
-        itemRepository.save(temuan);
-
-        String kode = petugasService.getKodeQR(temuan);
-        assertTrue(kode.matches("^QR-[A-Z2-7]{12}$"), "Kode QR harus berformat token acak 12 karakter: " + kode);
-
-        BufferedImage image = qrCodeService.generateQRImage(kode, 200, 200);
-        assertNotNull(image);
-
-        File outputFile = tempDir.resolve("test-qr.png").toFile();
-        File saved = qrCodeService.saveQRToPng(kode, outputFile, 200);
-        assertTrue(saved.exists());
-        assertTrue(saved.length() > 0);
-
-        String decoded = qrCodeService.decodeQRFromFile(saved);
-        assertEquals(kode, decoded, "Teks hasil dekode QR sesuai kode awal");
-
-        // Pencarian barang via kode QR valid
-        Item found = petugasService.cariBarangByQR(decoded);
-        assertEquals("T-050", found.getId());
-
-        // Pencarian via kode QR tidak valid -> NotFoundException
-        assertThrows(NotFoundException.class, () -> petugasService.cariBarangByQR("QR-TIDAK-ADA"));
     }
 
     @Test

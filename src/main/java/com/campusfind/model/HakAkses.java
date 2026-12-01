@@ -26,7 +26,6 @@ public enum HakAkses {
     KELOLA_LOKASI_SIMPAN("Mengelola lokasi penyimpanan barang"),
     KONFIRMASI_KANDIDAT("Mengonfirmasi kandidat barang cocok"),
     KONFIRMASI_MATCHING("Konfirmasi Hasil Smart Matching (US-015)"),
-    KELOLA_QR_CODE("Membuat dan membaca QR code barang"),
     PUTUSKAN_KLAIM("Menyetujui atau menolak klaim"),
     KEPUTUSAN_KLAIM("Pemeriksaan dan Keputusan Klaim Mahasiswa (US-020)"),
     SERAH_TERIMA("Mencatat serah terima barang"),

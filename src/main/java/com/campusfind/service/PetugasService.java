@@ -42,7 +42,6 @@ public class PetugasService {
     private final ItemRepository itemRepository;
     private final PosRepository posRepository;
     private final NotificationService notificationService;
-    private final QRCodeService qrCodeService;
     private final PetugasAuditRepository auditRepository;
     private final KlaimRepository klaimRepository;
     private AuditLogRepository auditLogRepository;
@@ -54,29 +53,25 @@ public class PetugasService {
 
     public PetugasService(ItemRepository itemRepository,
                           PosRepository posRepository,
-                          NotificationService notificationService,
-                          QRCodeService qrCodeService) {
-        this(itemRepository, posRepository, notificationService, qrCodeService, null, null);
+                          NotificationService notificationService) {
+        this(itemRepository, posRepository, notificationService, null, null);
     }
 
     public PetugasService(ItemRepository itemRepository,
                           PosRepository posRepository,
                           NotificationService notificationService,
-                          QRCodeService qrCodeService,
                           PetugasAuditRepository auditRepository) {
-        this(itemRepository, posRepository, notificationService, qrCodeService, auditRepository, null);
+        this(itemRepository, posRepository, notificationService, auditRepository, null);
     }
 
     public PetugasService(ItemRepository itemRepository,
                           PosRepository posRepository,
                           NotificationService notificationService,
-                          QRCodeService qrCodeService,
                           PetugasAuditRepository auditRepository,
                           KlaimRepository klaimRepository) {
         this.itemRepository = itemRepository;
         this.posRepository = posRepository;
         this.notificationService = notificationService;
-        this.qrCodeService = qrCodeService;
         this.auditRepository = auditRepository;
         this.klaimRepository = klaimRepository;
     }
@@ -203,44 +198,6 @@ public class PetugasService {
         }
 
         kirimNotifSerahTerima(item, penerimaBersih, tglEfektif);
-    }
-
-    /**
-     * US-018 & US-029: Pencarian & Pelacakan Barang via QR Code.
-     */
-    public Item cariBarangByQR(String kodeQr) {
-        if (kodeQr == null || kodeQr.trim().isEmpty()) {
-            throw new ValidationException("Kode QR tidak boleh kosong.");
-        }
-        String target = kodeQr.trim();
-        String normalizedTarget = target.startsWith("QR-") ? target.substring(3).trim() : target;
-
-        Optional<Item> byToken = itemRepository.findByQrToken(target);
-        if (byToken.isPresent()) {
-            return byToken.get();
-        }
-        Optional<Item> byId = itemRepository.findById(target);
-        if (byId.isEmpty() && !normalizedTarget.equalsIgnoreCase(target)) {
-            byId = itemRepository.findById(normalizedTarget);
-        }
-        return byId.orElseThrow(() -> new NotFoundException(
-                "Barang dengan kode QR / ID '" + kodeQr + "' tidak ditemukan dalam sistem."));
-    }
-
-    public String getKodeQR(Item item) {
-        if (item == null || item.getJenis() != JenisLaporan.TEMUAN) return "-";
-        if (item.getQrToken() != null && !item.getQrToken().isBlank()) {
-            return item.getQrToken();
-        }
-        // Ulangi pembuatan bila token bentrok; unique index di database
-        // menjadi pengaman terakhir bila dua petugas membuat token bersamaan.
-        String token;
-        do {
-            token = qrCodeService.generateUniqueCode(item.getId());
-        } while (itemRepository.findByQrToken(token).isPresent());
-        item.setQrToken(token);
-        itemRepository.save(item);
-        return token;
     }
 
     public String getLokasiSimpan(Item item) {

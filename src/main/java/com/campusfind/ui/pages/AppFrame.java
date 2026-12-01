@@ -9,7 +9,6 @@ import com.campusfind.service.KlaimService;
 import com.campusfind.service.NotificationService;
 import com.campusfind.service.PetugasService;
 import com.campusfind.service.PosService;
-import com.campusfind.service.QRCodeService;
 import com.campusfind.ui.components.FooterBar;
 import com.campusfind.ui.components.NavBar;
 import com.campusfind.ui.theme.Theme;
@@ -33,7 +32,6 @@ public class AppFrame extends JFrame {
                     NotificationService notificationService,
                     KandidatService kandidatService,
                     PetugasService petugasService,
-                    QRCodeService qrCodeService,
                     com.campusfind.repository.UserRepository userRepository,
                     AuditLogRepository auditLogRepository,
                     AppSession appSession) {
@@ -53,7 +51,6 @@ public class AppFrame extends JFrame {
                 notificationService,
                 kandidatService,
                 petugasService,
-                qrCodeService,
                 userRepository,
                 auditLogRepository,
                 appSession
@@ -110,10 +107,9 @@ public class AppFrame extends JFrame {
                     NotificationService notificationService,
                     KandidatService kandidatService,
                     PetugasService petugasService,
-                    QRCodeService qrCodeService,
                     AppSession appSession) {
         this(itemService, klaimService, klaimRepository, posService, notificationService,
-                kandidatService, petugasService, qrCodeService, null, null, appSession);
+                kandidatService, petugasService, null, null, appSession);
     }
 
     public void setNavBarVisible(boolean visible) {
@@ -131,7 +127,7 @@ public class AppFrame extends JFrame {
                     NotificationService notificationService,
                     KandidatService kandidatService,
                     AppSession appSession) {
-        this(itemService, klaimService, null, posService, notificationService, kandidatService, null, null, appSession);
+        this(itemService, klaimService, null, posService, notificationService, kandidatService, null, appSession);
     }
 
     public AppFrame(ItemService itemService,
@@ -139,7 +135,7 @@ public class AppFrame extends JFrame {
                     PosService posService,
                     NotificationService notificationService,
                     AppSession appSession) {
-        this(itemService, klaimService, null, posService, notificationService, null, null, null, appSession);
+        this(itemService, klaimService, null, posService, notificationService, null, null, appSession);
     }
 
     private void setView(JComponent component) {

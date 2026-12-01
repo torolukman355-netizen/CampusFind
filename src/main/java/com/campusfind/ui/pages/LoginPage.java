@@ -177,7 +177,7 @@ public class LoginPage extends JPanel {
 
         // Subtitle
         JLabel subtitle = new JLabel("<html><body style='width: 380px;'>"
-                + "Satu sistem untuk lapor, cocokkan otomatis, lacak lewat QR Code, "
+                + "Satu sistem untuk lapor, cocokkan otomatis, verifikasi klaim terstruktur, "
                 + "dan serahkan hanya kepada pemilik sah.</body></html>");
         subtitle.setFont(Fonts.sans(14.5f, Font.PLAIN));
         subtitle.setForeground(TEXT_NAVY_MUTED);

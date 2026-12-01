@@ -16,7 +16,6 @@ import com.campusfind.service.KandidatService;
 import com.campusfind.service.KlaimService;
 import com.campusfind.service.NotificationService;
 import com.campusfind.service.PetugasService;
-import com.campusfind.service.QRCodeService;
 import com.campusfind.service.ServicePolicy;
 import com.campusfind.ui.components.ItemDetailDialog;
 import com.campusfind.ui.components.ItemImages;
@@ -104,7 +103,6 @@ public class PetugasPage extends JPanel {
     private final KlaimRepository klaimRepository;
     private final KandidatService kandidatService;
     private final PetugasService petugasService;
-    private final QRCodeService qrCodeService;
     private final AppSession appSession;
 
     private final List<MatchPair> daftarKandidatCocok = new ArrayList<>();
@@ -139,7 +137,7 @@ public class PetugasPage extends JPanel {
     private JButton btnTerimaLaporan, btnTolakLaporan;
     private JButton btnSetujuiKlaim, btnTolakKlaim;
     private JButton btnKonfirmasiCocok;
-    private JButton btnUpdateLokasi, btnLihatSimpanQR;
+    private JButton btnUpdateLokasi;
     private JButton btnSerahTerima;
 
     public static class MatchPair {
@@ -163,14 +161,12 @@ public class PetugasPage extends JPanel {
                        KlaimRepository klaimRepository,
                        KandidatService kandidatService,
                        PetugasService petugasService,
-                       QRCodeService qrCodeService,
                        AppSession appSession) {
         this.itemService = itemService;
         this.klaimService = klaimService;
         this.klaimRepository = klaimRepository;
         this.kandidatService = kandidatService;
         this.petugasService = petugasService;
-        this.qrCodeService = qrCodeService;
         this.appSession = appSession;
 
         setLayout(new BorderLayout(0, 0));
@@ -262,10 +258,6 @@ public class PetugasPage extends JPanel {
         progressWorker.setPreferredSize(new Dimension(72, 12));
         progressWorker.setVisible(false);
 
-        JButton btnCariQR = createModernButton("Lacak QR", new Color(0xF1F5F9), new Color(0x1E293B));
-        btnCariQR.setToolTipText("Lacak dan verifikasi barang fisik menggunakan QR Code unik");
-        btnCariQR.addActionListener(e -> dialogLacakBarangQR());
-
         JButton btnRefresh = createModernButton("Segarkan", new Color(0xEEF2FF), new Color(0x4F46E5));
         btnRefresh.setToolTipText("Muat ulang seluruh antrean data");
         btnRefresh.addActionListener(e -> {
@@ -281,7 +273,6 @@ public class PetugasPage extends JPanel {
 
         rightControls.add(lblStatusWorker);
         rightControls.add(progressWorker);
-        rightControls.add(btnCariQR);
         rightControls.add(btnRefresh);
         rightControls.add(lblProfile);
 
@@ -376,7 +367,7 @@ public class PetugasPage extends JPanel {
         tblMatching = createModernTable(modelMatching);
         setupTableSelection(tblMatching, "MATCHING");
 
-        modelInventaris = createReadOnlyModel(new String[]{"ID", "Jenis", "Nama Barang", "Status", "Lokasi Simpan Fisik", "Kode QR Unik"});
+        modelInventaris = createReadOnlyModel(new String[]{"ID", "Jenis", "Nama Barang", "Status", "Lokasi Simpan Fisik"});
         tblInventaris = createModernTable(modelInventaris);
         setupTableSelection(tblInventaris, "INVENTARIS");
 
@@ -389,7 +380,7 @@ public class PetugasPage extends JPanel {
         addSidebarSection(sidebar, 1, "Verifikasi Laporan", VectorIcon.Kind.FILE_TEXT, true, wrapQueueCard("1. Verifikasi Laporan Masuk", tblVerifikasi));
         addSidebarSection(sidebar, 2, "Antrean Klaim", VectorIcon.Kind.BADGE_CHECK, true, wrapQueueCard("2. Antrean Pemeriksaan Klaim", tblKlaim));
         addSidebarSection(sidebar, 3, "Rekomendasi Cocok", VectorIcon.Kind.LINK, true, wrapQueueCard("3. Rekomendasi Smart Matching", tblMatching));
-        addSidebarSection(sidebar, 4, "Lokasi & QR Code", VectorIcon.Kind.MAP_PIN, false, wrapQueueCard("4. Lokasi Penyimpanan & QR Code", tblInventaris));
+        addSidebarSection(sidebar, 4, "Lokasi Simpan", VectorIcon.Kind.MAP_PIN, false, wrapQueueCard("4. Lokasi Penyimpanan Barang", tblInventaris));
         addSidebarSection(sidebar, 5, "Serah Terima", VectorIcon.Kind.CHECK_CIRCLE, true, wrapQueueCard("5. Pencatatan Serah Terima", tblSerahTerima));
 
         sidebar.add(Box.createVerticalGlue());
@@ -504,7 +495,7 @@ public class PetugasPage extends JPanel {
             String colName = table.getColumnName(i).toLowerCase();
             if (colName.contains("status") || colName.contains("jenis") || colName.contains("proteksi")) {
                 table.getColumnModel().getColumn(i).setCellRenderer(new BadgeCellRenderer());
-            } else if (colName.contains("id") || colName.contains("skor") || colName.contains("qr")) {
+            } else if (colName.contains("id") || colName.contains("skor")) {
                 table.getColumnModel().getColumn(i).setCellRenderer(new ModernTextRenderer(SwingConstants.CENTER));
             } else {
                 table.getColumnModel().getColumn(i).setCellRenderer(new ModernTextRenderer(SwingConstants.LEFT));
@@ -713,9 +704,6 @@ public class PetugasPage extends JPanel {
         btnUpdateLokasi = createModernButton("📦 Atur Lokasi Simpan Pos", COLOR_ACCENT_AMBER, Color.WHITE);
         btnUpdateLokasi.addActionListener(e -> aksiUpdateLokasiSimpan());
 
-        btnLihatSimpanQR = createModernButton("🖨 Lihat / Cetak QR Code", new Color(14, 165, 233), Color.WHITE);
-        btnLihatSimpanQR.addActionListener(e -> aksiLihatDanSimpanQR());
-
         btnSerahTerima = createModernButton("🤝 Selesaikan Serah Terima", COLOR_ACCENT_GREEN, Color.WHITE);
         btnSerahTerima.addActionListener(e -> aksiSerahTerimaBarang());
 
@@ -838,9 +826,8 @@ public class PetugasPage extends JPanel {
                 currentDetailItem = item;
                 tampilkanFoto(item);
                 txtDetailItem.setText(formatDetailLengkap(item));
-                actionButtonPanel.setLayout(new GridLayout(2, 1, 8, 8));
+                actionButtonPanel.setLayout(new GridLayout(1, 1, 8, 8));
                 actionButtonPanel.add(btnUpdateLokasi);
-                actionButtonPanel.add(btnLihatSimpanQR);
             });
         } else if ("SERAH_TERIMA".equals(tipeTab)) {
             String id = (String) modelSerahTerima.getValueAt(row, 0);
@@ -879,13 +866,11 @@ public class PetugasPage extends JPanel {
 
     private String formatDetailLengkap(Item item) {
         String polymorphicDetails = item.tampilkanDetail();
-        String qrStr = petugasService.getKodeQR(item);
         String lokasiFisik = petugasService.getLokasiSimpan(item);
         String auditLogs = petugasService.getRiwayatLog(item.getId());
 
         return polymorphicDetails + "\n" +
-                "Lokasi Simpan   : " + lokasiFisik + "\n" +
-                "Kode QR Unik    : " + qrStr + "\n\n" +
+                "Lokasi Simpan   : " + lokasiFisik + "\n\n" +
                 "--- RIWAYAT AUDIT STATUS OLEH PETUGAS (US-012) ---\n" +
                 auditLogs;
     }
@@ -903,13 +888,8 @@ public class PetugasPage extends JPanel {
             Item item = itemService.findById(id).orElseThrow();
             petugasService.verifikasiLaporan(id, true, null, getCurrentPetugas());
 
-            String msgQR = "";
-            if (item.getJenis() == JenisLaporan.TEMUAN) {
-                msgQR = "\nKode QR unik resmi (" + petugasService.getKodeQR(item) + ") otomatis dibuat.";
-            }
-
             JOptionPane.showMessageDialog(this,
-                    "Laporan '" + item.getNama() + "' (" + id + ") berhasil diverifikasi!" + msgQR +
+                    "Laporan '" + item.getNama() + "' (" + id + ") berhasil diverifikasi!" +
                             "\nBarang kini aktif dalam sistem dan otomatis masuk ke proses Smart Matching.",
                     "Verifikasi Berhasil (US-011)", JOptionPane.INFORMATION_MESSAGE);
 
@@ -1182,96 +1162,6 @@ public class PetugasPage extends JPanel {
         }
     }
 
-    private void aksiLihatDanSimpanQR() {
-        int row = tblInventaris.getSelectedRow();
-        if (row == -1) return;
-
-        String id = (String) modelInventaris.getValueAt(row, 0);
-        Item item = itemService.findById(id).orElse(null);
-        if (item == null) return;
-
-        if (item.getJenis() != JenisLaporan.TEMUAN) {
-            JOptionPane.showMessageDialog(this,
-                    "QR Code unik hanya diterbitkan untuk barang berjenis TEMUAN yang diamankan pos.",
-                    "QR Tidak Tersedia", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        String kodeQr = petugasService.getKodeQR(item);
-        BufferedImage qrImage = qrCodeService.generateQRImage(kodeQr, 260, 260);
-
-        JPanel panelQR = new JPanel(new BorderLayout(10, 10));
-        panelQR.setBackground(Color.WHITE);
-        panelQR.setBorder(new EmptyBorder(12, 14, 12, 14));
-
-        JLabel lblTitle = new JLabel("<html><center><b>KODE QR RESMI BARANG TEMUAN</b><br>" +
-                "<font color='#2563EB'>" + kodeQr + "</font> (" + item.getNama() + ")<br>" +
-                "<font color='#64748B'>Lokasi Simpan: " + petugasService.getLokasiSimpan(item) + "</font></center></html>", SwingConstants.CENTER);
-        lblTitle.setFont(Fonts.sans(13f, Font.PLAIN));
-
-        panelQR.add(lblTitle, BorderLayout.NORTH);
-        panelQR.add(new JLabel(new ImageIcon(qrImage)), BorderLayout.CENTER);
-
-        int pilihan = JOptionPane.showOptionDialog(this, panelQR,
-                "Manajemen QR Code Barang (US-017)",
-                JOptionPane.YES_NO_OPTION, JOptionPane.PLAIN_MESSAGE, null,
-                new String[]{"💾 Simpan Gambar .PNG", "Tutup"}, "💾 Simpan Gambar .PNG");
-
-        if (pilihan == JOptionPane.YES_OPTION) {
-            JFileChooser fileChooser = new JFileChooser();
-            fileChooser.setDialogTitle("Simpan Gambar QR Code Barang (.PNG)");
-            fileChooser.setSelectedFile(new File(kodeQr + ".png"));
-            fileChooser.setFileFilter(new FileNameExtensionFilter("Gambar PNG (*.png)", "png"));
-
-            if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
-                try {
-                    File targetFile = fileChooser.getSelectedFile();
-                    File saved = qrCodeService.saveQRToPng(kodeQr, targetFile, 350);
-                    JOptionPane.showMessageDialog(this,
-                            "File gambar QR Code berhasil disimpan ke:\n" + saved.getAbsolutePath() +
-                                    "\nSilakan cetak dan tempelkan pada fisik barang temuan.",
-                            "QR Tersimpan", JOptionPane.INFORMATION_MESSAGE);
-                } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(this, "Gagal menyimpan file QR: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-                }
-            }
-        }
-    }
-
-    private void dialogLacakBarangQR() {
-        String[] opsi = {"⌨ Ketik Kode Unik QR", "📁 Buka File Gambar QR (.PNG/.JPG)"};
-        int mode = JOptionPane.showOptionDialog(this,
-                "Pilih metode pelacakan barang via QR Code:",
-                "Pelacakan Barang via QR (US-018)",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, opsi, opsi[0]);
-
-        String kodeDicari = null;
-        try {
-            if (mode == 0) {
-                kodeDicari = JOptionPane.showInputDialog(this,
-                        "Masukkan Kode QR unik atau ID Barang (contoh: QR-T-101 atau T-101):",
-                        "Lacak Barang via Kode QR", JOptionPane.QUESTION_MESSAGE);
-            } else if (mode == 1) {
-                JFileChooser chooser = new JFileChooser();
-                chooser.setDialogTitle("Pilih File Gambar QR Code untuk Didekode");
-                chooser.setFileFilter(new FileNameExtensionFilter("Berkas Gambar QR (*.png, *.jpg, *.jpeg)", "png", "jpg", "jpeg"));
-                if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-                    kodeDicari = qrCodeService.decodeQRFromFile(chooser.getSelectedFile());
-                }
-            }
-
-            if (kodeDicari == null || kodeDicari.trim().isEmpty()) return;
-
-            Item ditemukan = petugasService.cariBarangByQR(kodeDicari.trim());
-            JOptionPane.showMessageDialog(this,
-                    formatDetailLengkap(ditemukan),
-                    "Hasil Pelacakan Barang: " + kodeDicari,
-                    JOptionPane.INFORMATION_MESSAGE);
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Pelacakan QR", JOptionPane.WARNING_MESSAGE);
-        }
-    }
-
     private void aksiSerahTerimaBarang() {
         int row = tblSerahTerima.getSelectedRow();
         if (row == -1) return;
@@ -1380,8 +1270,7 @@ public class PetugasPage extends JPanel {
                     item.getJenis().name(),
                     item.getNama(),
                     item.getStatus().getLabel(),
-                    petugasService.getLokasiSimpan(item),
-                    petugasService.getKodeQR(item)
+                    petugasService.getLokasiSimpan(item)
             });
 
             if (item.getStatus() == StatusItem.DALAM_PROSES_KLAIM

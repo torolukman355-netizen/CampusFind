@@ -28,7 +28,6 @@ import com.campusfind.service.MatchingStrategy;
 import com.campusfind.service.NotificationService;
 import com.campusfind.service.PetugasService;
 import com.campusfind.service.PosService;
-import com.campusfind.service.QRCodeService;
 import com.campusfind.service.TokenOverlapStrategy;
 import com.campusfind.service.WeightedAttributeStrategy;
 import com.campusfind.ui.pages.AppFrame;
@@ -131,12 +130,10 @@ public class App {
         klaimService.setAuditLogRepository(auditLogRepository);
         PosService posService = new PosService(posRepository);
         NotificationService notificationService = new NotificationService(notificationRepository);
-        QRCodeService qrCodeService = new QRCodeService();
         PetugasService petugasService = new PetugasService(
                 itemRepository,
                 posRepository,
                 notificationService,
-                qrCodeService,
                 petugasAuditRepository,
                 klaimRepository
         );
@@ -163,7 +160,6 @@ public class App {
                     notificationService,
                     kandidatService,
                     petugasService,
-                    qrCodeService,
                     userRepositoryFinal,
                     auditLogRepositoryFinal,
                     appSession

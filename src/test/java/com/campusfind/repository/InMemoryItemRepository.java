@@ -31,16 +31,6 @@ public class InMemoryItemRepository implements ItemRepository {
     }
 
     @Override
-    public Optional<Item> findByQrToken(String qrToken) {
-        if (qrToken == null || qrToken.isBlank()) {
-            return Optional.empty();
-        }
-        return store.values().stream()
-                .filter(item -> qrToken.equals(item.getQrToken()))
-                .findFirst();
-    }
-
-    @Override
     public List<Item> findAll() {
         List<Item> result = new ArrayList<>(store.values());
         java.util.Collections.reverse(result);

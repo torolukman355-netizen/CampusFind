@@ -2,7 +2,7 @@ package com.campusfind.model;
 
 /**
  * Role Petugas Keamanan / Pos Kampus.
- * Memiliki hak akses penuh atas operasional pos, verifikasi, lokasi simpan, matching, QR, klaim, dan serah terima.
+ * Memiliki hak akses penuh atas operasional pos, verifikasi, lokasi simpan, matching, klaim, dan serah terima.
  */
 public class Petugas extends User {
 
@@ -27,7 +27,6 @@ public class Petugas extends User {
         daftarHakAkses.add(HakAkses.KELOLA_LOKASI_SIMPAN);
         daftarHakAkses.add(HakAkses.KONFIRMASI_KANDIDAT);
         daftarHakAkses.add(HakAkses.KONFIRMASI_MATCHING);
-        daftarHakAkses.add(HakAkses.KELOLA_QR_CODE);
         daftarHakAkses.add(HakAkses.PUTUSKAN_KLAIM);
         daftarHakAkses.add(HakAkses.KEPUTUSAN_KLAIM);
         daftarHakAkses.add(HakAkses.SERAH_TERIMA);

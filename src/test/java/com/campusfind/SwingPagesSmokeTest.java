@@ -20,7 +20,6 @@ import com.campusfind.service.KlaimService;
 import com.campusfind.service.NotificationService;
 import com.campusfind.service.PetugasService;
 import com.campusfind.service.PosService;
-import com.campusfind.service.QRCodeService;
 import com.campusfind.service.TokenOverlapStrategy;
 import com.campusfind.service.WeightedAttributeStrategy;
 import com.campusfind.ui.pages.AdminPage;
@@ -59,7 +58,6 @@ class SwingPagesSmokeTest {
     private NotificationService notificationService;
     private KandidatService kandidatService;
     private PetugasService petugasService;
-    private QRCodeService qrCodeService;
     private InMemoryUserRepository userRepository;
     private AppSession session;
     private NavigationController controller;
@@ -89,11 +87,9 @@ class SwingPagesSmokeTest {
                 itemRepository,
                 posRepository,
                 notificationService,
-                new QRCodeService(),
                 new InMemoryPetugasAuditRepository(),
                 klaimRepository
         );
-        qrCodeService = new QRCodeService();
         klaimService.setUserRepository(userRepository);
 
         session = new AppSession();
@@ -106,7 +102,6 @@ class SwingPagesSmokeTest {
                 notificationService,
                 kandidatService,
                 petugasService,
-                qrCodeService,
                 userRepository,
                 null,
                 session
@@ -166,7 +161,6 @@ class SwingPagesSmokeTest {
                 klaimRepository,
                 kandidatService,
                 petugasService,
-                qrCodeService,
                 session
         );
         assertNotNull(petugasPage);

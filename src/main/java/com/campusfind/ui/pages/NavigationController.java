@@ -17,7 +17,6 @@ import com.campusfind.service.KlaimService;
 import com.campusfind.service.NotificationService;
 import com.campusfind.service.PetugasService;
 import com.campusfind.service.PosService;
-import com.campusfind.service.QRCodeService;
 import com.campusfind.ui.theme.Fonts;
 import com.campusfind.validation.IdentitasValidator;
 import com.campusfind.validation.ValidationResult;
@@ -45,7 +44,6 @@ public class NavigationController {
     private final NotificationService notificationService;
     private final KandidatService kandidatService;
     private final PetugasService petugasService;
-    private final QRCodeService qrCodeService;
     private final UserRepository userRepository;
     private final AppSession appSession;
     private final AuthService authService;
@@ -66,7 +64,6 @@ public class NavigationController {
                                 NotificationService notificationService,
                                 KandidatService kandidatService,
                                 PetugasService petugasService,
-                                QRCodeService qrCodeService,
                                 UserRepository userRepository,
                                 AuditLogRepository auditLogRepository,
                                 AppSession appSession) {
@@ -78,7 +75,6 @@ public class NavigationController {
         this.notificationService = notificationService;
         this.kandidatService = kandidatService;
         this.petugasService = petugasService;
-        this.qrCodeService = qrCodeService;
         this.userRepository = userRepository;
         this.appSession = appSession;
         this.authService = new AuthService(appSession, userRepository);
@@ -94,11 +90,10 @@ public class NavigationController {
                                 NotificationService notificationService,
                                 KandidatService kandidatService,
                                 PetugasService petugasService,
-                                QRCodeService qrCodeService,
                                 UserRepository userRepository,
                                 AppSession appSession) {
         this(mainFrame, itemService, klaimService, klaimRepository, posService, notificationService,
-                kandidatService, petugasService, qrCodeService, userRepository, null, appSession);
+                kandidatService, petugasService, userRepository, null, appSession);
     }
 
     public NavigationController(JFrame mainFrame,
@@ -109,10 +104,9 @@ public class NavigationController {
                                 NotificationService notificationService,
                                 KandidatService kandidatService,
                                 PetugasService petugasService,
-                                QRCodeService qrCodeService,
                                 AppSession appSession) {
         this(mainFrame, itemService, klaimService, klaimRepository, posService, notificationService,
-                kandidatService, petugasService, qrCodeService, null, appSession);
+                kandidatService, petugasService, null, appSession);
     }
 
     public NavigationController(JFrame mainFrame,
@@ -276,7 +270,6 @@ public class NavigationController {
                             klaimRepository,
                             kandidatService,
                             petugasService,
-                            qrCodeService,
                             appSession
                     ));
                     updateNotificationCount();

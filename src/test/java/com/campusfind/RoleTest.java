@@ -44,7 +44,6 @@ class RoleTest {
         assertTrue(petugas.punyaHak(HakAkses.KELOLA_STATUS_ITEM));
         assertTrue(petugas.punyaHak(HakAkses.PUTUSKAN_KLAIM));
         assertTrue(petugas.punyaHak(HakAkses.SERAH_TERIMA));
-        assertTrue(petugas.punyaHak(HakAkses.KELOLA_QR_CODE));
 
         assertFalse(petugas.punyaHak(HakAkses.BUAT_LAPORAN));
         assertFalse(petugas.punyaHak(HakAkses.AJUKAN_KLAIM));

@@ -34,7 +34,6 @@ import com.campusfind.service.KandidatService;
 import com.campusfind.service.KlaimService;
 import com.campusfind.service.NotificationService;
 import com.campusfind.service.PetugasService;
-import com.campusfind.service.QRCodeService;
 import com.campusfind.service.StatistikService;
 import com.campusfind.service.TokenOverlapStrategy;
 import com.campusfind.service.WeightedAttributeStrategy;
@@ -79,7 +78,6 @@ class CampusFindFlowTest {
     private NotificationService notificationService;
     private PetugasService petugasService;
     private KandidatService kandidatService;
-    private QRCodeService qrCodeService;
     private StatistikService statistikService;
 
     private Mahasiswa budi;
@@ -124,12 +122,10 @@ class CampusFindFlowTest {
                 itemRepository,
                 posRepository,
                 notificationService,
-                new QRCodeService(),
                 new InMemoryPetugasAuditRepository(),
                 klaimRepository
         );
         kandidatService = new KandidatService(itemRepository, new WeightedAttributeStrategy());
-        qrCodeService = new QRCodeService();
         statistikService = new StatistikService();
 
         KandidatNotifier notifier = new KandidatNotifier(
@@ -143,7 +139,7 @@ class CampusFindFlowTest {
     }
 
     @Test
-    @DisplayName("Alur lengkap: lapor -> verifikasi -> matching -> klaim -> setujui -> QR -> serah terima -> statistik")
+    @DisplayName("Alur lengkap: lapor -> verifikasi -> matching -> klaim -> setujui -> serah terima -> statistik")
     void alurLengkapBarangHilangDanTemuan() throws IOException {
         // 1. Mahasiswa melaporkan barang hilang. Status awal wajib DILAPORKAN.
         Item hilang = itemService.laporkan(
@@ -229,15 +225,7 @@ class CampusFindFlowTest {
         assertTrue(notificationService.findByPenerima(fajar.getNomorIdentitas()).stream()
                 .anyMatch(n -> n.getTipe() == NotificationType.KLAIM_DISETUJUI));
 
-        // 8. QR Code dapat dibuat, disimpan, dibaca kembali, dan mencari item.
-        String kodeQr = petugasService.getKodeQR(temuan);
-        assertNotNull(kodeQr);
-        File qrFile = qrCodeService.saveQRToPng(kodeQr, tempDir.resolve("qr-temuan.png").toFile(), 200);
-        assertTrue(qrFile.exists());
-        assertEquals(kodeQr, qrCodeService.decodeQRFromFile(qrFile));
-        assertEquals(temuan.getId(), petugasService.cariBarangByQR(kodeQr).getId());
-
-        // 9. Serah terima hanya boleh untuk barang DIKLAIM dan mengunci data.
+        // 8. Serah terima hanya boleh untuk barang DIKLAIM dan mengunci data.
         petugasService.prosesSerahTerima(temuan.getId(), fajar.getNama(), LocalDate.of(2026, 11, 23), rina);
         Item setelahSerahTerima = itemRepository.findById(temuan.getId()).orElseThrow();
         assertEquals(StatusItem.DIKEMBALIKAN, setelahSerahTerima.getStatus());

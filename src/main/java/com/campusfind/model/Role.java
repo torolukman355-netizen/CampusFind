@@ -48,7 +48,6 @@ public enum Role {
                 HakAkses.KELOLA_LOKASI_SIMPAN,
                 HakAkses.KONFIRMASI_KANDIDAT,
                 HakAkses.KONFIRMASI_MATCHING,
-                HakAkses.KELOLA_QR_CODE,
                 HakAkses.PUTUSKAN_KLAIM,
                 HakAkses.KEPUTUSAN_KLAIM,
                 HakAkses.SERAH_TERIMA,
