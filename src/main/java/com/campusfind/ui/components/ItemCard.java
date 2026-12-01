@@ -41,10 +41,10 @@ import java.util.function.Consumer;
  */
 public class ItemCard extends JPanel {
 
-    public static final int CARD_WIDTH = 268;
-    public static final int CARD_HEIGHT = 385;
-    private static final int IMAGE_HEIGHT = 225;
-    private static final int CORNER_RADIUS = 14;
+    public static final int CARD_WIDTH = 274;
+    public static final int CARD_HEIGHT = 445;
+    private static final int IMAGE_HEIGHT = 175;
+    private static final int CORNER_RADIUS = 16;
 
     private static final Color CARD_BG = new Color(0xFF, 0xFD, 0xF9);
     private static final Color CARD_BORDER = new Color(0xE8, 0xE1, 0xD5);
@@ -58,7 +58,7 @@ public class ItemCard extends JPanel {
     private static final Color DISABLED_BTN_TEXT = new Color(0x8F, 0x87, 0x7E);
 
     private static final DateTimeFormatter DATE_FORMAT =
-            DateTimeFormatter.ofPattern("d MMM", new Locale("id", "ID"));
+            DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.forLanguageTag("id-ID"));
 
     private final Item item;
     private final String posNama;
@@ -148,38 +148,125 @@ public class ItemCard extends JPanel {
     }
 
     private void initContentUI() {
-        // Area bawah gambar: padding 14px
         JPanel bottomPanel = new JPanel();
         bottomPanel.setOpaque(false);
-        bottomPanel.setLayout(null);
+        bottomPanel.setLayout(new javax.swing.BoxLayout(bottomPanel, javax.swing.BoxLayout.Y_AXIS));
+        bottomPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 16, 14, 16));
         bottomPanel.setPreferredSize(new Dimension(CARD_WIDTH, CARD_HEIGHT - IMAGE_HEIGHT));
 
-        // 1. Title (Nama Barang)
-        String title = (item != null) ? item.getNama() : "Nama Barang";
-        JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(Fonts.sans(15f, Font.BOLD));
+        // 1. Judul Barang (maks 2 baris)
+        String title = (item != null && item.getNama() != null) ? item.getNama() : "Nama Barang";
+        JLabel titleLabel = new JLabel("<html><body style='width: 215px;'>" + escapeHtml(title) + "</body></html>");
+        titleLabel.setFont(Fonts.sans(15.5f, Font.BOLD));
         titleLabel.setForeground(Theme.TEXT_PRIMARY);
-        titleLabel.setBounds(14, 12, CARD_WIDTH - 28, 22);
+        titleLabel.setAlignmentX(LEFT_ALIGNMENT);
         bottomPanel.add(titleLabel);
 
-        // 2. Subtitle: Lokasi & Tanggal
-        String lokasi = (item != null && item.getLokasiKejadian() != null) ? item.getLokasiKejadian() : "-";
-        String tanggal = "";
-        if (item != null && item.getTanggalKejadian() != null) {
-            tanggal = " · " + item.getTanggalKejadian().format(DATE_FORMAT);
-        }
-        JLabel subLabel = new JLabel("📍 " + lokasi + tanggal);
-        subLabel.setFont(Fonts.sans(12f, Font.PLAIN));
-        subLabel.setForeground(Theme.TEXT_MUTED);
-        subLabel.setBounds(14, 38, CARD_WIDTH - 28, 18);
-        bottomPanel.add(subLabel);
+        bottomPanel.add(javax.swing.Box.createVerticalStrut(6));
 
-        // 3. Tombol Aksi di bagian paling bawah
+        // 2. Cuplikan Deskripsi (2-3 baris)
+        String deskripsi = (item != null && item.getDeskripsi() != null && !item.getDeskripsi().isBlank())
+                ? item.getDeskripsi().trim()
+                : "Tidak ada deskripsi tambahan.";
+        if (deskripsi.length() > 92) {
+            deskripsi = deskripsi.substring(0, 89).trim() + "...";
+        }
+        JLabel descLabel = new JLabel("<html><body style='width: 220px; color: #6E655E;'>"
+                + escapeHtml(deskripsi) + "</body></html>");
+        descLabel.setFont(Fonts.sans(12f, Font.PLAIN));
+        descLabel.setAlignmentX(LEFT_ALIGNMENT);
+        bottomPanel.add(descLabel);
+
+        bottomPanel.add(javax.swing.Box.createVerticalStrut(10));
+
+        // 3. Garis pemisah tipis
+        JPanel divider = new JPanel();
+        divider.setBackground(Theme.CARD_DIVIDER);
+        divider.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        divider.setPreferredSize(new Dimension(CARD_WIDTH - 32, 1));
+        divider.setAlignmentX(LEFT_ALIGNMENT);
+        bottomPanel.add(divider);
+
+        bottomPanel.add(javax.swing.Box.createVerticalStrut(10));
+
+        // 4. Baris Lokasi
+        String lokasi = (item != null && item.getLokasiKejadian() != null && !item.getLokasiKejadian().isBlank())
+                ? item.getLokasiKejadian()
+                : "-";
+        JLabel lokasiLabel = new JLabel("📍  " + lokasi);
+        lokasiLabel.setFont(Fonts.sans(12f, Font.PLAIN));
+        lokasiLabel.setForeground(Theme.TEXT_SECONDARY);
+        lokasiLabel.setAlignmentX(LEFT_ALIGNMENT);
+        bottomPanel.add(lokasiLabel);
+
+        bottomPanel.add(javax.swing.Box.createVerticalStrut(4));
+
+        // 5. Baris Tanggal ("Hilang: ..." / "Ditemukan: ...")
+        String prefixTgl = (item != null && item.getJenis() == JenisLaporan.TEMUAN) ? "Ditemukan: " : "Hilang: ";
+        String tanggal = (item != null && item.getTanggalKejadian() != null)
+                ? item.getTanggalKejadian().format(DATE_FORMAT)
+                : "-";
+        JLabel dateLabel = new JLabel("🕒  " + prefixTgl + tanggal);
+        dateLabel.setFont(Fonts.sans(12f, Font.PLAIN));
+        dateLabel.setForeground(Theme.TEXT_SECONDARY);
+        dateLabel.setAlignmentX(LEFT_ALIGNMENT);
+        bottomPanel.add(dateLabel);
+
+        bottomPanel.add(javax.swing.Box.createVerticalStrut(10));
+
+        // 6. Baris Pelapor dengan Avatar Inisial
+        String namaPelapor = (item != null && item.getPelapor() != null && item.getPelapor().getNama() != null)
+                ? item.getPelapor().getNama()
+                : "Pengguna Kampus";
+        String inisial = namaPelapor.isBlank() ? "U" : namaPelapor.substring(0, 1).toUpperCase(Locale.ROOT);
+
+        JPanel reporterRow = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 0));
+        reporterRow.setOpaque(false);
+        reporterRow.setAlignmentX(LEFT_ALIGNMENT);
+
+        JPanel avatar = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(new Color(0xD9, 0x77, 0x06));
+                g2.fillOval(0, 0, getWidth(), getHeight());
+                g2.setColor(Color.WHITE);
+                g2.setFont(Fonts.sans(11f, Font.BOLD));
+                FontMetrics fm = g2.getFontMetrics();
+                int x = (getWidth() - fm.stringWidth(inisial)) / 2;
+                int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+                g2.drawString(inisial, x, y);
+                g2.dispose();
+            }
+        };
+        avatar.setOpaque(false);
+        avatar.setPreferredSize(new Dimension(24, 24));
+
+        JLabel reporterLabel = new JLabel(namaPelapor);
+        reporterLabel.setFont(Fonts.sans(12.5f, Font.PLAIN));
+        reporterLabel.setForeground(Theme.TEXT_PRIMARY);
+
+        reporterRow.add(avatar);
+        reporterRow.add(reporterLabel);
+        bottomPanel.add(reporterRow);
+
+        bottomPanel.add(javax.swing.Box.createVerticalGlue());
+
+        // 7. Tombol Aksi di bagian bawah
         JButton actionBtn = createActionButton();
-        actionBtn.setBounds(14, 88, CARD_WIDTH - 28, 40);
+        actionBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        actionBtn.setPreferredSize(new Dimension(CARD_WIDTH - 32, 38));
+        actionBtn.setAlignmentX(LEFT_ALIGNMENT);
         bottomPanel.add(actionBtn);
 
         add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    private static String escapeHtml(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     private JButton createActionButton() {
