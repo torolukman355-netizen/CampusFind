@@ -3,40 +3,37 @@ package com.campusfind.ui.components;
 import com.campusfind.model.Item;
 import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.StatusItem;
-import com.campusfind.ui.theme.Fonts;
 
-import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
-import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
-import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.RoundRectangle2D;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -45,645 +42,670 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * Komponen kartu barang hilang & temuan sesuai spesifikasi desain ItemCard (280 x 440 px).
- * <p>
- * Struktur:
- * <ul>
- *   <li>{@code NORTH}: {@link CoverPanel} (180 px, crop cover, skeleton, overlay badge)</li>
- *   <li>{@code CENTER}: BodyPanel (judul, deskripsi 2 baris, divider, lokasi, tanggal relatif, pelapor)</li>
- *   <li>{@code SOUTH}: ActionPanel (strip Cocok jika ada, tombol primer 40 px, Bagikan &amp; Simpan)</li>
- * </ul>
+ * ItemCard v3 (280 x 540 px) murni Java Swing + Graphics2D.
+ * Seluruh blok dikunci tingginya agar tata letak deterministik antar kartu.
  */
 public class ItemCard extends JPanel {
 
-    public static final int CARD_WIDTH = 280;
-    public static final int CARD_HEIGHT = 440;
-    private static final int CORNER_RADIUS = 12;
+    private static final Locale ID_LOCALE = Locale.forLanguageTag("id-ID");
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("d MMM yyyy", ID_LOCALE);
 
-    // Design Tokens
-    private static final Color BG_CARD = new Color(0xFF, 0xFF, 0xFF);
-    private static final Color BORDER_DEFAULT = new Color(0xE5, 0xDE, 0xD3);
-    private static final Color BORDER_HOVER = new Color(0x8C, 0x7B, 0x6B);
-    private static final Color FOCUS_RING = new Color(0x3B, 0x82, 0xC4);
-    private static final Color TEXT_PRIMARY = new Color(0x2B, 0x25, 0x20);
-    private static final Color TEXT_SECONDARY = new Color(0x6B, 0x61, 0x58);
-    private static final Color CTA_BG = new Color(0x2B, 0x25, 0x20);
-    private static final Color CTA_HOVER = new Color(0x3E, 0x37, 0x31);
-    private static final Color DISABLED_BTN_BG = new Color(0xF4, 0xEF, 0xE6);
-    private static final Color DISABLED_BTN_FG = new Color(0x6B, 0x61, 0x58);
-
-    private static final Color[] AVATAR_PALETTE = {
-            new Color(0xC9, 0x7B, 0x2D),
-            new Color(0x2D, 0x7D, 0x6B),
-            new Color(0x5B, 0x5B, 0xD6),
-            new Color(0xB4, 0x45, 0x7A),
-            new Color(0x3B, 0x82, 0xC4)
+    private static final Color[] AVATAR_COLORS = {
+            new Color(0x3730A3),
+            new Color(0x2F7D5B),
+            new Color(0xC0392B),
+            new Color(0x0B5A8C),
+            new Color(0x8C5E3C),
+            new Color(0x6B4C9A)
     };
 
-    private static final DateTimeFormatter DATE_FORMAT =
-            DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("id-ID"));
-
     private final Item item;
-    private final String posNama;
+    private final String posName;
+    private final String matchPartnerTitle;
+    private final Integer matchScorePct;
     private final Consumer<Item> onClaimAction;
     private final Consumer<Item> onSightingAction;
     private Consumer<Item> onDetailAction;
 
-    private boolean isHovered;
-    private boolean isFocused;
-    private boolean isSaved;
+    private boolean hovered;
+    private boolean focused;
+    private boolean saved;
 
-    public ItemCard(Item item,
-                    String posNama,
-                    Consumer<Item> onClaimAction,
-                    Consumer<Item> onSightingAction) {
+    public ItemCard(
+            Item item,
+            String posName,
+            Consumer<Item> onClaimAction,
+            Consumer<Item> onSightingAction
+    ) {
+        this(item, posName, null, null, onClaimAction, onSightingAction);
+    }
+
+    public ItemCard(
+            Item item,
+            String posName,
+            String matchPartnerTitle,
+            Integer matchScorePct,
+            Consumer<Item> onClaimAction,
+            Consumer<Item> onSightingAction
+    ) {
         this.item = item;
-        this.posNama = posNama != null ? posNama : "-";
+        this.posName = posName;
+        this.matchPartnerTitle = matchPartnerTitle;
+        this.matchScorePct = matchScorePct;
         this.onClaimAction = onClaimAction;
         this.onSightingAction = onSightingAction;
 
-        setPreferredSize(new Dimension(CARD_WIDTH, CARD_HEIGHT));
-        setMinimumSize(new Dimension(CARD_WIDTH, CARD_HEIGHT));
-        setMaximumSize(new Dimension(CARD_WIDTH, CARD_HEIGHT));
-        setLayout(new BorderLayout());
+        setLayout(new BorderLayout(0, 0));
         setOpaque(false);
         setFocusable(true);
+        setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        buildAccessibleName();
+        Dimension fixed = new Dimension(CardTokens.CARD_W, CardTokens.CARD_H);
+        setPreferredSize(fixed);
+        setMinimumSize(fixed);
+        setMaximumSize(fixed);
 
-        add(new CoverPanel(item, CARD_WIDTH), BorderLayout.NORTH);
+        add(new CoverPanel(item), BorderLayout.NORTH);
         add(buildBodyPanel(), BorderLayout.CENTER);
-        add(buildActionPanel(), BorderLayout.SOUTH);
 
-        installInteractions();
+        initInteractions();
     }
 
     public void setOnDetailAction(Consumer<Item> onDetailAction) {
         this.onDetailAction = onDetailAction;
     }
 
-    private void buildAccessibleName() {
-        if (item == null) {
-            return;
-        }
-        String jenis = item.getJenis() == JenisLaporan.TEMUAN ? "Temuan" : "Hilang";
-        String nama = item.getNama() != null ? item.getNama() : "Barang";
-        String lokasi = item.getLokasiKejadian() != null ? item.getLokasiKejadian() : "-";
-        String status = item.getStatus() != null ? item.getStatus().getLabel() : "-";
-        getAccessibleContext().setAccessibleName(jenis + ", " + nama + ", " + lokasi + ", status " + status);
-    }
-
     private JPanel buildBodyPanel() {
         JPanel body = new JPanel();
-        body.setOpaque(false);
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
-        body.setBorder(BorderFactory.createEmptyBorder(14, 16, 8, 16));
+        body.setOpaque(false);
+        body.setBorder(BorderFactory.createEmptyBorder(12, CardTokens.PAD, 12, CardTokens.PAD));
 
-        int textMaxW = CARD_WIDTH - 32;
+        int innerW = CardTokens.CARD_W - (CardTokens.PAD * 2);
 
-        // 1. Judul (Title Case ringan, maks 1 baris + ellipsis)
-        String rawTitle = (item != null && item.getNama() != null && !item.getNama().isBlank())
-                ? toTitleCaseLight(item.getNama().trim())
-                : "Nama Barang";
-        JLabel titleLabel = new JLabel(rawTitle);
-        Font titleFont = Fonts.sans(17f, Font.BOLD);
-        titleLabel.setFont(titleFont);
-        titleLabel.setForeground(TEXT_PRIMARY);
-        titleLabel.setText(ellipsize(rawTitle, titleLabel.getFontMetrics(titleFont), textMaxW));
-        titleLabel.setToolTipText(rawTitle);
-        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        body.add(titleLabel);
-
-        body.add(Box.createVerticalStrut(6));
-
-        // 2. Deskripsi (maks 2 baris dengan ellipsize Manual, atau italic kosong)
-        String rawDesc = (item != null && item.getDeskripsi() != null) ? item.getDeskripsi().trim() : "";
-        Font descFont = Fonts.sans(13f, rawDesc.isEmpty() ? Font.ITALIC : Font.PLAIN);
-        if (rawDesc.isEmpty()) {
-            JLabel emptyDesc = new JLabel("Belum ada deskripsi");
-            emptyDesc.setFont(descFont);
-            emptyDesc.setForeground(new Color(0x8F, 0x87, 0x7E));
-            emptyDesc.setAlignmentX(Component.LEFT_ALIGNMENT);
-            body.add(emptyDesc);
-        } else {
-            JLabel probe = new JLabel();
-            List<String> lines = wrapTwoLines(rawDesc, probe.getFontMetrics(descFont), textMaxW);
-            for (String line : lines) {
-                JLabel lbl = new JLabel(line);
-                lbl.setFont(descFont);
-                lbl.setForeground(TEXT_SECONDARY);
-                lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
-                body.add(lbl);
-            }
-        }
-
-        body.add(Box.createVerticalStrut(10));
-
-        // 3. Divider 1 px
-        JPanel divider = new JPanel();
-        divider.setBackground(BORDER_DEFAULT);
-        divider.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
-        divider.setPreferredSize(new Dimension(textMaxW, 1));
-        divider.setAlignmentX(Component.LEFT_ALIGNMENT);
-        body.add(divider);
-
-        body.add(Box.createVerticalStrut(10));
-
-        // 4. Meta Lokasi (ikon vektor + ellipsize)
-        String lokasi = (item != null && item.getLokasiKejadian() != null && !item.getLokasiKejadian().isBlank())
-                ? item.getLokasiKejadian().trim()
-                : "-";
-        Font metaFont = Fonts.sans(12.5f, Font.PLAIN);
-        JLabel lokasiLabel = new JLabel(CardIcons.of(CardIcons.Kind.MAP_PIN, 14, TEXT_SECONDARY));
-        lokasiLabel.setFont(metaFont);
-        lokasiLabel.setForeground(TEXT_SECONDARY);
-        lokasiLabel.setIconTextGap(6);
-        lokasiLabel.setText(ellipsize(lokasi, lokasiLabel.getFontMetrics(metaFont), textMaxW - 22));
-        lokasiLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        body.add(lokasiLabel);
-
+        // 1. Judul (24 px, 1 baris + ellipsis)
+        String rawTitle = item != null && item.getNama() != null && !item.getNama().isBlank()
+                ? item.getNama().trim()
+                : "Barang Tanpa Nama";
+        TitleLabel titleComp = new TitleLabel(rawTitle, innerW);
+        titleComp.setToolTipText(rawTitle);
+        body.add(lockHeight(left(titleComp), 24));
         body.add(Box.createVerticalStrut(4));
 
-        // 5. Meta Tanggal + Waktu Relatif + Penanda "Lama" (> 90 hari)
-        JPanel dateRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        dateRow.setOpaque(false);
-        dateRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // 2. Deskripsi (36 px, selalu mencadangkan 2 baris)
+        String rawDesc = item != null && item.getDeskripsi() != null && !item.getDeskripsi().isBlank()
+                ? item.getDeskripsi().trim().replaceAll("\\s+", " ")
+                : "Belum ada deskripsi tambahan.";
+        DescriptionBlock descComp = new DescriptionBlock(rawDesc, innerW);
+        descComp.setToolTipText(rawDesc);
+        body.add(lockHeight(left(descComp), 36));
+        body.add(Box.createVerticalStrut(8));
 
-        String prefix = (item != null && item.getJenis() == JenisLaporan.TEMUAN) ? "Ditemukan: " : "Hilang: ";
-        LocalDate tgl = item != null ? item.getTanggalKejadian() : null;
-        String dateText = (tgl != null)
-                ? prefix + tgl.format(DATE_FORMAT) + " · " + formatRelativeDate(tgl)
-                : prefix + "-";
+        // 3. Divider (1 px)
+        body.add(lockHeight(left(divider()), 1));
+        body.add(Box.createVerticalStrut(8));
 
-        JLabel dateLabel = new JLabel(dateText, CardIcons.of(CardIcons.Kind.CLOCK, 14, TEXT_SECONDARY), JLabel.LEFT);
-        dateLabel.setFont(metaFont);
-        dateLabel.setForeground(TEXT_SECONDARY);
-        dateLabel.setIconTextGap(6);
-        dateRow.add(dateLabel);
+        // 4. Meta: Lokasi & Tanggal (44 px = 2 x 22 px)
+        JPanel metaPanel = new JPanel();
+        metaPanel.setLayout(new BoxLayout(metaPanel, BoxLayout.Y_AXIS));
+        metaPanel.setOpaque(false);
+        metaPanel.add(lockHeight(left(buildMetaRow(
+                VectorIcon.Kind.MAP_PIN,
+                resolveLokasiText(),
+                innerW
+        )), 22));
+        metaPanel.add(lockHeight(left(buildMetaRow(
+                VectorIcon.Kind.CLOCK,
+                resolveTanggalText(),
+                innerW
+        )), 22));
+        body.add(lockHeight(left(metaPanel), 44));
+        body.add(Box.createVerticalStrut(8));
 
-        if (tgl != null && ChronoUnit.DAYS.between(tgl, LocalDate.now()) > 90) {
-            dateRow.add(Box.createHorizontalStrut(6));
-            Badge lamaBadge = new Badge("Lama", null, new Color(0xEE, 0xF1, 0xF5), new Color(0x52, 0x58, 0x66),
-                    "Laporan lebih dari 90 hari");
-            lamaBadge.setFont(Fonts.sans(10.5f, Font.BOLD));
-            lamaBadge.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-            dateRow.add(lamaBadge);
-        }
-        body.add(dateRow);
+        // 5. Pelapor (40 px)
+        body.add(lockHeight(left(buildReporterRow(innerW)), 40));
+        body.add(Box.createVerticalStrut(8));
 
-        body.add(Box.createVerticalStrut(10));
+        // 6. Strip Cocok (slot tetap 36 px agar tombol selalu sejajar)
+        body.add(lockHeight(left(buildMatchStripSlot(innerW)), 36));
 
-        // 6. Pelapor (Avatar 28 px berwarna per nama + Role label + Nama depan + inisial belakang)
-        String namaAsli = (item != null && item.getPelapor() != null && item.getPelapor().getNama() != null)
-                ? item.getPelapor().getNama().trim()
-                : "Pengguna Kampus";
-        String namaSingkat = formatPrivacyName(namaAsli);
-        String inisial = namaAsli.isBlank() ? "U" : namaAsli.substring(0, 1).toUpperCase(Locale.ROOT);
-        Color avatarBg = avatarColor(namaAsli);
+        // Dorong blok aksi ke dasar kartu
+        body.add(Box.createVerticalGlue());
 
-        JPanel reporterRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        reporterRow.setOpaque(false);
-        reporterRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // 7. Tombol Aksi Utama (40 px)
+        RoundedButton primaryBtn = buildPrimaryButton();
+        body.add(lockHeight(left(primaryBtn), 40));
+        body.add(Box.createVerticalStrut(6));
 
-        JPanel avatar = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(avatarBg);
-                g2.fillOval(0, 0, getWidth(), getHeight());
-                g2.setColor(Color.WHITE);
-                g2.setFont(Fonts.sans(12f, Font.BOLD));
-                FontMetrics fm = g2.getFontMetrics();
-                int x = (getWidth() - fm.stringWidth(inisial)) / 2;
-                int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
-                g2.drawString(inisial, x, y);
-                g2.dispose();
-            }
-        };
-        avatar.setOpaque(false);
-        avatar.setPreferredSize(new Dimension(28, 28));
+        // 8. Aksi Sekunder 2 kolom (32 px)
+        JPanel secRow = new JPanel(new GridLayout(1, 2, 8, 0));
+        secRow.setOpaque(false);
 
-        JPanel reporterText = new JPanel();
-        reporterText.setOpaque(false);
-        reporterText.setLayout(new BoxLayout(reporterText, BoxLayout.Y_AXIS));
+        RoundedButton shareBtn = RoundedButton.secondary(
+                "Bagikan",
+                new VectorIcon(VectorIcon.Kind.SHARE, 14, CardTokens.TEXT_SECONDARY)
+        );
+        shareBtn.addActionListener(e -> handleShare());
 
-        String roleCaption = (item != null && item.getJenis() == JenisLaporan.TEMUAN)
-                ? "Ditemukan oleh" : "Dilaporkan oleh";
-        JLabel lblRole = new JLabel(roleCaption);
-        lblRole.setFont(Fonts.sans(11f, Font.PLAIN));
-        lblRole.setForeground(TEXT_SECONDARY);
+        RoundedButton saveBtn = RoundedButton.secondary(
+                "Simpan",
+                new VectorIcon(VectorIcon.Kind.BOOKMARK_OUTLINE, 14, CardTokens.TEXT_SECONDARY)
+        );
+        saveBtn.addActionListener(e -> {
+            saved = !saved;
+            saveBtn.setText(saved ? "Tersimpan" : "Simpan");
+            saveBtn.setIcon(new VectorIcon(
+                    saved ? VectorIcon.Kind.BOOKMARK_FILLED : VectorIcon.Kind.BOOKMARK_OUTLINE,
+                    14,
+                    saved ? CardTokens.TEXT_PRIMARY : CardTokens.TEXT_SECONDARY
+            ));
+            saveBtn.setForeground(saved ? CardTokens.TEXT_PRIMARY : CardTokens.TEXT_SECONDARY);
+            saveBtn.repaint();
+        });
 
-        JLabel lblNamaPelapor = new JLabel(namaSingkat);
-        lblNamaPelapor.setFont(Fonts.sans(13f, Font.BOLD));
-        lblNamaPelapor.setForeground(TEXT_PRIMARY);
-
-        reporterText.add(lblRole);
-        reporterText.add(lblNamaPelapor);
-
-        reporterRow.add(avatar);
-        reporterRow.add(reporterText);
-        body.add(reporterRow);
+        secRow.add(shareBtn);
+        secRow.add(saveBtn);
+        body.add(lockHeight(left(secRow), 32));
 
         return body;
     }
 
-    private JPanel buildActionPanel() {
-        JPanel south = new JPanel();
-        south.setOpaque(false);
-        south.setLayout(new BoxLayout(south, BoxLayout.Y_AXIS));
-        south.setBorder(BorderFactory.createEmptyBorder(0, 16, 12, 16));
+    private JPanel buildMetaRow(VectorIcon.Kind iconKind, String text, int maxW) {
+        JPanel row = new JPanel(new BorderLayout(6, 0));
+        row.setOpaque(false);
 
-        StatusItem status = item != null ? item.getStatus() : null;
-        boolean isDone = status == StatusItem.DIKEMBALIKAN || status == StatusItem.DISERAHKAN;
+        JLabel iconLbl = new JLabel(new VectorIcon(iconKind, 14, CardTokens.TEXT_SECONDARY));
+        iconLbl.setPreferredSize(new Dimension(16, 22));
+        row.add(iconLbl, BorderLayout.WEST);
 
-        // Strip khusus status COCOK
-        if (status == StatusItem.COCOK) {
-            JPanel matchStrip = new JPanel(new BorderLayout(6, 0));
-            matchStrip.setBackground(new Color(0xE8, 0xE6, 0xFB));
-            matchStrip.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
-            matchStrip.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
-            matchStrip.setAlignmentX(Component.LEFT_ALIGNMENT);
-            matchStrip.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-            JLabel lblMatch = new JLabel("Cocok: sistem temukan kandidat",
-                    CardIcons.of(CardIcons.Kind.LINK, 13, new Color(0x37, 0x30, 0xA3)), JLabel.LEFT);
-            lblMatch.setFont(Fonts.sans(11.5f, Font.BOLD));
-            lblMatch.setForeground(new Color(0x37, 0x30, 0xA3));
-
-            JLabel lblView = new JLabel("Lihat");
-            lblView.setFont(Fonts.sans(11.5f, Font.BOLD));
-            lblView.setForeground(new Color(0x37, 0x30, 0xA3));
-
-            matchStrip.add(lblMatch, BorderLayout.CENTER);
-            matchStrip.add(lblView, BorderLayout.EAST);
-            matchStrip.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    bukaDetail();
-                }
-            });
-
-            south.add(matchStrip);
-            south.add(Box.createVerticalStrut(6));
-        }
-
-        // Tombol primer (disembunyikan ketika status Selesai)
-        if (!isDone) {
-            JButton primaryBtn = createPrimaryActionButton();
-            primaryBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-            primaryBtn.setPreferredSize(new Dimension(CARD_WIDTH - 32, 40));
-            primaryBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
-            south.add(primaryBtn);
-            south.add(Box.createVerticalStrut(6));
-        }
-
-        // Baris Aksi Sekunder: Bagikan · Simpan
-        JPanel secondaryRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        secondaryRow.setOpaque(false);
-        secondaryRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JButton btnShare = createSecondaryIconButton(
-                "Bagikan",
-                CardIcons.of(CardIcons.Kind.SHARE, 14, TEXT_SECONDARY),
-                "Bagikan informasi barang"
-        );
-        btnShare.addActionListener(e -> aksiBagikan());
-
-        JButton btnSave = createSecondaryIconButton(
-                "Simpan",
-                CardIcons.of(CardIcons.Kind.BOOKMARK_OUTLINE, 14, TEXT_SECONDARY),
-                "Simpan ke daftar pantauan"
-        );
-        btnSave.addActionListener(e -> {
-            isSaved = !isSaved;
-            btnSave.setIcon(CardIcons.of(
-                    isSaved ? CardIcons.Kind.BOOKMARK_FILLED : CardIcons.Kind.BOOKMARK_OUTLINE,
-                    14,
-                    isSaved ? CTA_BG : TEXT_SECONDARY
-            ));
-            btnSave.setText(isSaved ? "Tersimpan" : "Simpan");
-        });
-
-        secondaryRow.add(btnShare);
-        secondaryRow.add(btnSave);
-        south.add(secondaryRow);
-
-        return south;
+        EllipsizedLabel textLbl = new EllipsizedLabel(text, CardTokens.BODY, CardTokens.TEXT_SECONDARY, maxW - 22);
+        textLbl.setToolTipText(text);
+        row.add(textLbl, BorderLayout.CENTER);
+        return row;
     }
 
-    private JButton createPrimaryActionButton() {
-        if (item == null) {
-            return createCardButton("Detail", DISABLED_BTN_BG, DISABLED_BTN_FG, false, null);
+    private JPanel buildReporterRow(int maxW) {
+        JPanel row = new JPanel(new BorderLayout(10, 0));
+        row.setOpaque(false);
+
+        String reporterName = resolveReporterName();
+        String roleText = (item != null && item.getJenis() == JenisLaporan.TEMUAN)
+                ? "Ditemukan oleh"
+                : "Dilaporkan oleh";
+
+        AvatarCircle avatar = new AvatarCircle(reporterName);
+        row.add(avatar, BorderLayout.WEST);
+
+        JPanel textCol = new JPanel();
+        textCol.setLayout(new BoxLayout(textCol, BoxLayout.Y_AXIS));
+        textCol.setOpaque(false);
+
+        JLabel roleLbl = new JLabel(roleText);
+        roleLbl.setFont(CardTokens.SMALL);
+        roleLbl.setForeground(CardTokens.TEXT_SECONDARY);
+        textCol.add(left(roleLbl));
+
+        EllipsizedLabel nameLbl = new EllipsizedLabel(reporterName, CardTokens.BODY_B, CardTokens.TEXT_PRIMARY, maxW - 38);
+        nameLbl.setToolTipText(reporterName);
+        textCol.add(left(nameLbl));
+
+        row.add(textCol, BorderLayout.CENTER);
+        return row;
+    }
+
+    private JComponent buildMatchStripSlot(int innerW) {
+        if (item == null || item.getStatus() != StatusItem.COCOK) {
+            JPanel empty = new JPanel();
+            empty.setOpaque(false);
+            return empty;
         }
-        StatusItem status = item.getStatus();
-        if (status == StatusItem.DIKLAIM || status == StatusItem.DALAM_PROSES_KLAIM) {
-            return createCardButton("Sedang diverifikasi", DISABLED_BTN_BG, DISABLED_BTN_FG, false, null);
-        }
-        if (item.getJenis() == JenisLaporan.TEMUAN) {
-            return createCardButton("Ini barang saya", CTA_BG, Color.WHITE, true, e -> {
+        return new MatchStrip(matchPartnerTitle, matchScorePct, innerW);
+    }
+
+    private RoundedButton buildPrimaryButton() {
+        StatusItem status = item != null ? item.getStatus() : StatusItem.DILAPORKAN;
+        JenisLaporan jenis = item != null ? item.getJenis() : JenisLaporan.HILANG;
+
+        String label;
+        boolean enabled = true;
+        Runnable action;
+
+        if (status == StatusItem.DIKEMBALIKAN || status == StatusItem.DISERAHKAN || status == StatusItem.DITOLAK) {
+            label = status == StatusItem.DITOLAK ? "Ditolak" : "Selesai";
+            enabled = false;
+            action = null;
+        } else if (jenis == JenisLaporan.TEMUAN) {
+            label = "Klaim Barang Ini";
+            action = () -> {
                 if (onClaimAction != null) {
                     onClaimAction.accept(item);
+                } else if (onDetailAction != null) {
+                    onDetailAction.accept(item);
                 }
-            });
+            };
+        } else {
+            label = "Saya Melihat Ini";
+            action = () -> {
+                if (onSightingAction != null) {
+                    onSightingAction.accept(item);
+                } else if (onDetailAction != null) {
+                    onDetailAction.accept(item);
+                }
+            };
         }
-        return createCardButton("Saya menemukan barang ini", CTA_BG, Color.WHITE, true, e -> {
-            if (onSightingAction != null) {
-                onSightingAction.accept(item);
-            }
-        });
-    }
 
-    private JButton createCardButton(String text,
-                                     Color bg,
-                                     Color fg,
-                                     boolean enabled,
-                                     java.awt.event.ActionListener al) {
-        JButton btn = new JButton(text) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                Color currentBg = (enabled && getModel().isRollover()) ? CTA_HOVER : bg;
-                g2.setColor(currentBg);
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-
-                g2.setFont(Fonts.sans(13.5f, Font.BOLD));
-                g2.setColor(fg);
-                FontMetrics fm = g2.getFontMetrics();
-                int x = (getWidth() - fm.stringWidth(getText())) / 2;
-                int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
-                g2.drawString(getText(), x, y);
-                g2.dispose();
-            }
-        };
-        btn.putClientProperty("JButton.buttonType", "roundRect");
-        btn.setContentAreaFilled(false);
-        btn.setBorderPainted(false);
-        btn.setOpaque(false);
+        RoundedButton btn = RoundedButton.primary(label);
         btn.setEnabled(enabled);
-        btn.getAccessibleContext().setAccessibleName(text);
-        if (enabled) {
-            btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            if (al != null) {
-                btn.addActionListener(al);
-            }
+        if (action != null) {
+            btn.addActionListener(e -> action.run());
         }
         return btn;
     }
 
-    private JButton createSecondaryIconButton(String label, javax.swing.Icon icon, String tooltip) {
-        JButton btn = new JButton(label, icon);
-        btn.setFont(Fonts.sans(11.5f, Font.PLAIN));
-        btn.setForeground(TEXT_SECONDARY);
-        btn.setIconTextGap(4);
-        btn.setContentAreaFilled(false);
-        btn.setBorderPainted(false);
-        btn.setOpaque(false);
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setBorder(BorderFactory.createEmptyBorder(2, 4, 2, 4));
-        btn.setToolTipText(tooltip);
-        btn.getAccessibleContext().setAccessibleName(label + " - " + tooltip);
-        return btn;
-    }
-
-    private void aksiBagikan() {
+    private void handleShare() {
         if (item == null) {
             return;
         }
-        String ringkasan = (item.getJenis() == JenisLaporan.TEMUAN ? "[Barang Temuan] " : "[Barang Hilang] ")
-                + item.getNama()
-                + " — Lokasi: " + (item.getLokasiKejadian() != null ? item.getLokasiKejadian() : "-")
-                + " (" + item.kode() + ")";
-        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(ringkasan), null);
-        JOptionPane.showMessageDialog(this,
-                "Ringkasan laporan disalin ke clipboard:\n" + ringkasan,
-                "Tautan Disalin",
-                JOptionPane.INFORMATION_MESSAGE);
-    }
-
-    private void installInteractions() {
-        MouseAdapter cardHoverAndClick = new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                isHovered = true;
-                repaint();
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                if (!containsPointer(e)) {
-                    isHovered = false;
-                    repaint();
-                }
-            }
-
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (!(e.getComponent() instanceof JButton)) {
-                    bukaDetail();
-                }
-            }
-        };
-        attachRecursiveMouseListener(this, cardHoverAndClick);
-
-        addFocusListener(new FocusAdapter() {
-            @Override
-            public void focusGained(FocusEvent e) {
-                isFocused = true;
-                repaint();
-            }
-
-            @Override
-            public void focusLost(FocusEvent e) {
-                isFocused = false;
-                repaint();
-            }
-        });
-
-        getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "openDetail");
-        getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), "openDetail");
-        getActionMap().put("openDetail", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                bukaDetail();
-            }
-        });
-    }
-
-    private void attachRecursiveMouseListener(Component comp, MouseAdapter listener) {
-        comp.addMouseListener(listener);
-        if (comp instanceof Container container) {
-            for (Component child : container.getComponents()) {
-                attachRecursiveMouseListener(child, listener);
-            }
-        }
-    }
-
-    private boolean containsPointer(MouseEvent e) {
+        String summary = String.format(
+                "[CampusFind] %s - %s | Lokasi: %s",
+                item.getJenis() == JenisLaporan.TEMUAN ? "Temuan" : "Hilang",
+                item.getNama(),
+                resolveLokasiText()
+        );
         try {
-            java.awt.Point p = javax.swing.SwingUtilities.convertPoint(e.getComponent(), e.getPoint(), this);
-            return p.x >= 0 && p.y >= 0 && p.x < getWidth() && p.y < getHeight();
-        } catch (Exception ex) {
-            return false;
+            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(summary), null);
+            JOptionPane.showMessageDialog(
+                    SwingUtilities.getWindowAncestor(this),
+                    "Ringkasan barang disalin ke clipboard:\n" + summary,
+                    "Bagikan Barang",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } catch (Exception ignored) {
         }
     }
 
-    private void bukaDetail() {
-        if (onDetailAction != null && item != null) {
-            onDetailAction.accept(item);
+    private String resolveLokasiText() {
+        if (item != null && item.getLokasiKejadian() != null && !item.getLokasiKejadian().isBlank()) {
+            return item.getLokasiKejadian().trim();
         }
+        if (posName != null && !posName.isBlank()) {
+            return posName.trim();
+        }
+        return "Lokasi belum dicatat";
     }
 
-    @Override
-    protected void paintComponent(Graphics g) {
-        Graphics2D g2 = (Graphics2D) g.create();
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-        int w = getWidth();
-        int h = getHeight();
-
-        // Subtle hover shadow
-        if (isHovered) {
-            g2.setColor(new Color(0, 0, 0, 14));
-            g2.fillRoundRect(2, 3, w - 3, h - 3, CORNER_RADIUS, CORNER_RADIUS);
+    private String resolveTanggalText() {
+        String prefix = (item != null && item.getJenis() == JenisLaporan.TEMUAN) ? "Ditemukan: " : "Hilang: ";
+        LocalDate date = item != null ? item.getTanggalKejadian() : null;
+        if (date == null && item != null && item.getDibuatPada() != null) {
+            date = item.getDibuatPada().toLocalDate();
         }
-
-        // Card background
-        g2.setColor(BG_CARD);
-        g2.fillRoundRect(0, 0, w - 1, h - 1, CORNER_RADIUS, CORNER_RADIUS);
-
-        // Border (Focus ring 2px -> Hover 2px -> Normal 1px)
-        if (isFocused) {
-            g2.setColor(FOCUS_RING);
-            g2.setStroke(new BasicStroke(2.0f));
-            g2.drawRoundRect(1, 1, w - 3, h - 3, CORNER_RADIUS, CORNER_RADIUS);
-        } else if (isHovered) {
-            g2.setColor(BORDER_HOVER);
-            g2.setStroke(new BasicStroke(2.0f));
-            g2.drawRoundRect(1, 1, w - 3, h - 3, CORNER_RADIUS, CORNER_RADIUS);
-        } else {
-            g2.setColor(BORDER_DEFAULT);
-            g2.setStroke(new BasicStroke(1.0f));
-            g2.drawRoundRect(0, 0, w - 1, h - 1, CORNER_RADIUS, CORNER_RADIUS);
+        if (date == null) {
+            return prefix + "Baru saja";
         }
-
-        g2.dispose();
+        String formatted = date.format(DATE_FMT);
+        String relative = formatRelative(date);
+        return prefix + formatted + " (" + relative + ")";
     }
 
-    // ── Static Text & Visual Helpers ──────────────────────────────────────
-
-    public static String ellipsize(String text, FontMetrics fm, int maxWidth) {
-        if (text == null) {
-            return "";
-        }
-        if (fm.stringWidth(text) <= maxWidth) {
-            return text;
-        }
-        String dots = "…";
-        int end = text.length();
-        while (end > 0 && fm.stringWidth(text.substring(0, end) + dots) > maxWidth) {
-            end--;
-        }
-        return text.substring(0, end).trim() + dots;
-    }
-
-    private static List<String> wrapTwoLines(String text, FontMetrics fm, int maxWidth) {
-        List<String> lines = new ArrayList<>(2);
-        String[] words = text.split("\\s+");
-        StringBuilder current = new StringBuilder();
-        int idx = 0;
-
-        while (idx < words.length) {
-            String candidate = current.isEmpty() ? words[idx] : current + " " + words[idx];
-            if (fm.stringWidth(candidate) <= maxWidth) {
-                current.setLength(0);
-                current.append(candidate);
-                idx++;
-            } else {
-                if (lines.isEmpty()) {
-                    lines.add(current.isEmpty() ? ellipsize(words[idx], fm, maxWidth) : current.toString());
-                    if (current.isEmpty()) {
-                        idx++;
-                    }
-                    current.setLength(0);
-                } else {
-                    StringBuilder rest = new StringBuilder(current);
-                    for (int k = idx; k < words.length; k++) {
-                        if (!rest.isEmpty()) {
-                            rest.append(' ');
-                        }
-                        rest.append(words[k]);
-                    }
-                    lines.add(ellipsize(rest.toString(), fm, maxWidth));
-                    return lines;
-                }
-            }
-        }
-        if (!current.isEmpty()) {
-            lines.add(current.toString());
-        }
-        return lines;
-    }
-
-    private static String toTitleCaseLight(String input) {
-        String[] words = input.split("\\s+");
-        StringBuilder sb = new StringBuilder();
-        for (String w : words) {
-            if (w.isEmpty()) {
-                continue;
-            }
-            if (!sb.isEmpty()) {
-                sb.append(' ');
-            }
-            if (w.equals(w.toUpperCase(Locale.ROOT)) && w.length() <= 5) {
-                sb.append(w);
-            } else {
-                sb.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
-            }
-        }
-        return sb.toString();
-    }
-
-    public static Color avatarColor(String name) {
-        String safe = (name == null || name.isBlank()) ? "U" : name;
-        return AVATAR_PALETTE[Math.floorMod(safe.hashCode(), AVATAR_PALETTE.length)];
-    }
-
-    public static String formatPrivacyName(String fullName) {
-        if (fullName == null || fullName.isBlank()) {
-            return "Pengguna";
-        }
-        String[] parts = fullName.trim().split("\\s+");
-        if (parts.length == 1) {
-            return parts[0];
-        }
-        String last = parts[parts.length - 1];
-        return parts[0] + " " + Character.toUpperCase(last.charAt(0)) + ".";
-    }
-
-    public static String formatRelativeDate(LocalDate date) {
-        long days = ChronoUnit.DAYS.between(date, LocalDate.now());
+    private static String formatRelative(LocalDate date) {
+        LocalDate today = LocalDate.now();
+        long days = ChronoUnit.DAYS.between(date, today);
         if (days <= 0) {
             return "hari ini";
         }
         if (days == 1) {
             return "kemarin";
         }
-        if (days < 7) {
-            return days + " hari lalu";
-        }
         if (days < 30) {
-            return (days / 7) + " minggu lalu";
+            return days + " hr lalu";
         }
-        if (days < 365) {
-            return (days / 30) + " bln lalu";
+        long months = ChronoUnit.MONTHS.between(date, today);
+        if (months < 12) {
+            return Math.max(1, months) + " bln lalu";
         }
-        return (days / 365) + " thn lalu";
+        long years = ChronoUnit.YEARS.between(date, today);
+        return Math.max(1, years) + " thn lalu";
     }
 
-    public Item getItem() {
-        return item;
+    private String resolveReporterName() {
+        if (item != null && item.getPelapor() != null && item.getPelapor().getNama() != null && !item.getPelapor().getNama().isBlank()) {
+            return item.getPelapor().getNama().trim();
+        }
+        return "Pengguna Kampus";
+    }
+
+    private void initInteractions() {
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                hovered = true;
+                repaint();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                hovered = false;
+                repaint();
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e) && onDetailAction != null && item != null) {
+                    onDetailAction.accept(item);
+                }
+            }
+        });
+
+        addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                focused = true;
+                repaint();
+            }
+
+            @Override
+            public void focusLost(FocusEvent e) {
+                focused = false;
+                repaint();
+            }
+        });
+
+        addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if ((e.getKeyCode() == KeyEvent.VK_ENTER || e.getKeyCode() == KeyEvent.VK_SPACE)
+                        && onDetailAction != null && item != null) {
+                    onDetailAction.accept(item);
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setColor(CardTokens.BG_CARD);
+        g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), CardTokens.RADIUS * 2.0, CardTokens.RADIUS * 2.0));
+        g2.dispose();
+    }
+
+    @Override
+    public void paint(Graphics g) {
+        super.paint(g);
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        Color borderColor = focused
+                ? CardTokens.FOCUS_RING
+                : (hovered ? CardTokens.BORDER_HOVER : CardTokens.BORDER);
+
+        g2.setColor(borderColor);
+        g2.setStroke(new BasicStroke(CardTokens.BORDER_W));
+        double half = CardTokens.BORDER_W / 2.0;
+        g2.draw(new RoundRectangle2D.Double(
+                half,
+                half,
+                getWidth() - CardTokens.BORDER_W,
+                getHeight() - CardTokens.BORDER_W,
+                CardTokens.RADIUS * 2.0,
+                CardTokens.RADIUS * 2.0
+        ));
+        g2.dispose();
+    }
+
+    // --- Helper layout pengunci ukuran v3 ---
+
+    private static JComponent left(JComponent c) {
+        c.setAlignmentX(LEFT_ALIGNMENT);
+        return c;
+    }
+
+    private static JComponent lockHeight(JComponent c, int h) {
+        c.setPreferredSize(new Dimension(CardTokens.CARD_W - CardTokens.PAD * 2, h));
+        c.setMinimumSize(new Dimension(0, h));
+        c.setMaximumSize(new Dimension(Integer.MAX_VALUE, h));
+        return c;
+    }
+
+    private static JComponent divider() {
+        JPanel line = new JPanel();
+        line.setBackground(CardTokens.BORDER);
+        line.setOpaque(true);
+        return line;
+    }
+
+    private static String ellipsize(String text, FontMetrics fm, int maxWidth) {
+        if (text == null || text.isEmpty() || maxWidth <= 0) {
+            return "";
+        }
+        if (fm.stringWidth(text) <= maxWidth) {
+            return text;
+        }
+        String ellipsis = "...";
+        int ellW = fm.stringWidth(ellipsis);
+        int end = text.length();
+        while (end > 0 && fm.stringWidth(text.substring(0, end)) + ellW > maxWidth) {
+            end--;
+        }
+        return text.substring(0, end).trim() + ellipsis;
+    }
+
+    // --- Sub-komponen kustom murni Swing ---
+
+    private static final class TitleLabel extends JComponent {
+        private final String text;
+        private final int maxW;
+
+        TitleLabel(String text, int maxW) {
+            this.text = text;
+            this.maxW = maxW;
+            setFont(CardTokens.TITLE);
+            setForeground(CardTokens.TEXT_PRIMARY);
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setFont(getFont());
+            g2.setColor(getForeground());
+            FontMetrics fm = g2.getFontMetrics();
+            int avail = getWidth() > 0 ? getWidth() : maxW;
+            String drawn = ellipsize(text, fm, avail);
+            int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+            g2.drawString(drawn, 0, y);
+            g2.dispose();
+        }
+    }
+
+    private static final class EllipsizedLabel extends JComponent {
+        private final String text;
+        private final int maxW;
+
+        EllipsizedLabel(String text, java.awt.Font font, Color fg, int maxW) {
+            this.text = text;
+            this.maxW = maxW;
+            setFont(font);
+            setForeground(fg);
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setFont(getFont());
+            g2.setColor(getForeground());
+            FontMetrics fm = g2.getFontMetrics();
+            int avail = getWidth() > 0 ? getWidth() : maxW;
+            String drawn = ellipsize(text, fm, avail);
+            int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+            g2.drawString(drawn, 0, y);
+            g2.dispose();
+        }
+    }
+
+    private static final class DescriptionBlock extends JComponent {
+        private final String text;
+        private final int maxW;
+
+        DescriptionBlock(String text, int maxW) {
+            this.text = text;
+            this.maxW = maxW;
+            setFont(CardTokens.BODY);
+            setForeground(CardTokens.TEXT_SECONDARY);
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setFont(getFont());
+            g2.setColor(getForeground());
+            FontMetrics fm = g2.getFontMetrics();
+            int avail = getWidth() > 0 ? getWidth() : maxW;
+
+            List<String> lines = wrapTwoLines(text, fm, avail);
+            int lineH = 18;
+            for (int i = 0; i < lines.size() && i < 2; i++) {
+                int y = i * lineH + fm.getAscent();
+                g2.drawString(lines.get(i), 0, y);
+            }
+            g2.dispose();
+        }
+
+        private static List<String> wrapTwoLines(String text, FontMetrics fm, int maxW) {
+            List<String> result = new ArrayList<>(2);
+            String[] words = text.split("\\s+");
+            StringBuilder line1 = new StringBuilder();
+            int idx = 0;
+
+            while (idx < words.length) {
+                String candidate = line1.isEmpty() ? words[idx] : line1 + " " + words[idx];
+                if (fm.stringWidth(candidate) <= maxW) {
+                    line1.setLength(0);
+                    line1.append(candidate);
+                    idx++;
+                } else {
+                    if (line1.isEmpty()) {
+                        line1.append(ellipsize(words[idx], fm, maxW));
+                        idx++;
+                    }
+                    break;
+                }
+            }
+            result.add(line1.toString());
+
+            if (idx < words.length) {
+                StringBuilder rest = new StringBuilder();
+                for (int i = idx; i < words.length; i++) {
+                    if (!rest.isEmpty()) {
+                        rest.append(' ');
+                    }
+                    rest.append(words[i]);
+                }
+                result.add(ellipsize(rest.toString(), fm, maxW));
+            }
+            return result;
+        }
+    }
+
+    private static final class AvatarCircle extends JComponent {
+        private final String initials;
+        private final Color bg;
+
+        AvatarCircle(String name) {
+            this.initials = extractInitials(name);
+            int idx = Math.abs(name.hashCode()) % AVATAR_COLORS.length;
+            this.bg = AVATAR_COLORS[idx];
+            setPreferredSize(new Dimension(28, 40));
+            setMinimumSize(new Dimension(28, 40));
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int size = 28;
+            int y = (getHeight() - size) / 2;
+            g2.setColor(bg);
+            g2.fill(new Ellipse2D.Double(0, y, size, size));
+
+            g2.setFont(CardTokens.SMALL);
+            g2.setColor(Color.WHITE);
+            FontMetrics fm = g2.getFontMetrics();
+            int tx = (size - fm.stringWidth(initials)) / 2;
+            int ty = y + (size - fm.getHeight()) / 2 + fm.getAscent();
+            g2.drawString(initials, tx, ty);
+            g2.dispose();
+        }
+
+        private static String extractInitials(String name) {
+            String[] parts = name.trim().split("\\s+");
+            if (parts.length == 0 || parts[0].isEmpty()) {
+                return "?";
+            }
+            if (parts.length == 1) {
+                return parts[0].substring(0, 1).toUpperCase(ID_LOCALE);
+            }
+            return (parts[0].substring(0, 1) + parts[1].substring(0, 1)).toUpperCase(ID_LOCALE);
+        }
+    }
+
+    private static final class MatchStrip extends JComponent {
+        private final String partnerTitle;
+        private final Integer scorePct;
+        private final int maxW;
+        private final VectorIcon linkIcon;
+
+        MatchStrip(String partnerTitle, Integer scorePct, int maxW) {
+            this.partnerTitle = partnerTitle;
+            this.scorePct = scorePct;
+            this.maxW = maxW;
+            this.linkIcon = new VectorIcon(VectorIcon.Kind.LINK, 13, CardTokens.MATCHED_FG);
+            setFont(CardTokens.BADGE);
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int w = getWidth() > 0 ? getWidth() : maxW;
+            int h = getHeight();
+            g2.setColor(CardTokens.MATCHED_BG);
+            g2.fill(new RoundRectangle2D.Double(0, 0, w, h, 12, 12));
+
+            linkIcon.paintIcon(this, g2, 10, (h - 13) / 2);
+
+            g2.setFont(getFont());
+            g2.setColor(CardTokens.MATCHED_FG);
+            FontMetrics fm = g2.getFontMetrics();
+            int textX = 10 + 13 + 6;
+            int avail = Math.max(20, w - textX - 10);
+
+            String text;
+            if (partnerTitle != null && !partnerTitle.isBlank()) {
+                String prefix = "Cocok dengan: ";
+                String suffix = scorePct != null ? " (" + scorePct + "%)" : "";
+                int titleMax = Math.max(20, avail - fm.stringWidth(prefix) - fm.stringWidth(suffix));
+                text = prefix + ellipsize(partnerTitle.trim(), fm, titleMax) + suffix;
+            } else {
+                text = ellipsize("Cocok: kandidat ditemukan", fm, avail);
+            }
+
+            int textY = (h - fm.getHeight()) / 2 + fm.getAscent();
+            g2.drawString(text, textX, textY);
+            g2.dispose();
+        }
     }
 }

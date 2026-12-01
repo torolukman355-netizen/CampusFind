@@ -9,6 +9,7 @@ import com.campusfind.service.ItemService;
 import com.campusfind.service.PosService;
 import com.campusfind.ui.components.FlatButton;
 import com.campusfind.ui.components.FooterBar;
+import com.campusfind.ui.components.CardGridLayout;
 import com.campusfind.ui.components.ItemCard;
 import com.campusfind.ui.components.PlaceholderTextField;
 import com.campusfind.ui.components.ResponsivePage;
@@ -446,20 +447,7 @@ public class TemuanPage extends ResponsivePage {
             return;
         }
 
-        // Hitung kolom grid responsif (4 kolom jika lebar >= 1120px)
-        int cols = 4;
-        if (contentWidth < 580) {
-            cols = 1;
-        } else if (contentWidth < 860) {
-            cols = 2;
-        } else if (contentWidth < 1120) {
-            cols = 3;
-        }
-
-        int hGap = 20;
-        int vGap = 20;
-
-        JPanel gridPanel = new JPanel(new GridLayout(0, cols, hGap, vGap));
+        JPanel gridPanel = new JPanel(new CardGridLayout());
         gridPanel.setOpaque(false);
 
         for (Item item : items) {
