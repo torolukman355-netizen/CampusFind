@@ -1,10 +1,10 @@
 package com.campusfind.repository;
 
+import com.campusfind.exception.KlaimGandaException;
 import com.campusfind.model.Klaim;
 import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusKlaim;
 import com.campusfind.model.User;
-import com.campusfind.service.KlaimGandaException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

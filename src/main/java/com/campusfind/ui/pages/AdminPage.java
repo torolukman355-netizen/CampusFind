@@ -21,7 +21,6 @@ import com.campusfind.ui.components.RoundedPanel;
 import com.campusfind.ui.components.RowActionColumn;
 import com.campusfind.ui.components.VectorIcon;
 import com.campusfind.ui.pages.admin.AdminAnalyticsPanel;
-import com.campusfind.ui.pages.admin.AdminBarChartPanel;
 import com.campusfind.ui.pages.admin.AdminUsersPanel;
 import com.campusfind.ui.theme.Fonts;
 import com.campusfind.ui.theme.Theme;
@@ -85,13 +84,10 @@ public class AdminPage extends JPanel {
     private final KlaimRepository klaimRepository;
     private final AppSession appSession;
     private final StatistikService statistikService = new StatistikService();
-    private final JPanel statRow;
-    private final JPanel chartRow;
     private final RoundedPanel kartuPengguna;
     private final RoundedPanel kartuStatus;
     private final RoundedPanel kartuKlaim;
     private final RoundedPanel kartuLaporan;
-    private final RoundedPanel kartuHakAkses;
 
     private CardLayout contentCardLayout;
     private JPanel contentCardContainer;
@@ -131,33 +127,6 @@ public class AdminPage extends JPanel {
         long totalTemuan = statistikService.hitungPerJenis(items, JenisLaporan.TEMUAN);
         int persenKembali = (int) Math.round(statistikService.hitungTingkatPengembalianPersen(items));
         String rataWaktu = statistikService.formatRataRataWaktuPengembalian(items, daftarKlaim);
-
-        statRow = new JPanel(new GridLayout(1, 5, 14, 0));
-        statRow.setOpaque(false);
-        statRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        statRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
-        statRow.add(statCard("Total Laporan", String.valueOf(items.size()), "seluruh laporan masuk"));
-        statRow.add(statCard("Barang Hilang", String.valueOf(totalHilang), "laporan kehilangan"));
-        statRow.add(statCard("Barang Temuan", String.valueOf(totalTemuan), "barang dititipkan"));
-        statRow.add(statCard("Pengembalian", persenKembali + "%", "tingkat kembali"));
-        statRow.add(statCard("Rata-rata Waktu", rataWaktu, "laporan ke kembali"));
-
-        chartRow = new JPanel(new GridLayout(1, 2, 16, 0));
-        chartRow.setOpaque(false);
-        chartRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        chartRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 280));
-        chartRow.add(buatKartuGrafik(
-                "Grafik Laporan per Kategori",
-                "Distribusi barang hilang & temuan berdasarkan kategori",
-                konversiDataKategori(statistikService.hitungPerKategori(items)),
-                new Color(0x5C, 0x4B, 0x3C)
-        ));
-        chartRow.add(buatKartuGrafik(
-                "Grafik Laporan per Periode (Bulan)",
-                "Tren jumlah laporan yang masuk setiap bulan",
-                statistikService.hitungPerBulan(items),
-                new Color(0x2D, 0x6A, 0x4F)
-        ));
 
         kartuPengguna = new AdminUsersPanel(controller);
         kartuPengguna.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -222,9 +191,6 @@ public class AdminPage extends JPanel {
 
         laporanSectionPanel.add(tabBar, BorderLayout.WEST);
         laporanSectionPanel.add(laporanTabContent, BorderLayout.CENTER);
-
-        kartuHakAkses = buatKartuHakAkses(appSession);
-        kartuHakAkses.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         contentCardLayout = new CardLayout();
         contentCardContainer = new JPanel(contentCardLayout);
@@ -978,35 +944,6 @@ public class AdminPage extends JPanel {
             hasil.put(entry.getKey().getLabel(), entry.getValue());
         }
         return hasil;
-    }
-
-    private RoundedPanel buatKartuGrafik(String judul, String keterangan, Map<String, Long> data, Color barColor) {
-        RoundedPanel card = new RoundedPanel(new BorderLayout(0, 10),
-                Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
-        card.setBorder(BorderFactory.createEmptyBorder(18, 20, 16, 20));
-
-        JPanel headerPanel = new JPanel();
-        headerPanel.setOpaque(false);
-        headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
-
-        JLabel lblJudul = new JLabel(judul);
-        lblJudul.setFont(Fonts.sans(14f, Font.BOLD));
-        lblJudul.setForeground(Theme.TEXT_PRIMARY);
-
-        JLabel lblKet = new JLabel(keterangan);
-        lblKet.setFont(Fonts.sans(11.5f, Font.PLAIN));
-        lblKet.setForeground(Theme.TEXT_MUTED);
-
-        headerPanel.add(lblJudul);
-        headerPanel.add(Box.createVerticalStrut(2));
-        headerPanel.add(lblKet);
-
-        AdminBarChartPanel chartPanel = new AdminBarChartPanel(data, barColor);
-        chartPanel.setPreferredSize(new Dimension(360, 185));
-
-        card.add(headerPanel, BorderLayout.NORTH);
-        card.add(chartPanel, BorderLayout.CENTER);
-        return card;
     }
 
     private Object[][] dataStatus(List<Item> items) {

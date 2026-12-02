@@ -1,8 +1,5 @@
-package com.campusfind.service;
+package com.campusfind.exception;
 
-/**
- * Dilempar ketika barang yang akan diklaim sudah memiliki klaim aktif (DIAJUKAN atau DISETUJUI).
- */
 public class KlaimGandaException extends IllegalStateException {
 
     private static final long serialVersionUID = 1L;

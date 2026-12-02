@@ -1,5 +1,6 @@
 package com.campusfind.service;
 
+import com.campusfind.exception.KlaimGandaException;
 import com.campusfind.exception.ValidationException;
 import com.campusfind.model.HakAkses;
 import com.campusfind.model.Item;

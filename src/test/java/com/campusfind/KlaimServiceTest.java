@@ -20,7 +20,7 @@ import com.campusfind.repository.KlaimRepository;
 import com.campusfind.repository.NotificationRepository;
 import com.campusfind.repository.PosRepository;
 import com.campusfind.service.BarangTidakTersediaException;
-import com.campusfind.service.KlaimGandaException;
+import com.campusfind.exception.KlaimGandaException;
 import com.campusfind.service.KlaimService;
 import com.campusfind.service.MatchingStrategy;
 import com.campusfind.service.TokenOverlapStrategy;

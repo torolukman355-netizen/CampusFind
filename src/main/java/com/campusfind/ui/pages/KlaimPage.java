@@ -1,7 +1,7 @@
 package com.campusfind.ui.pages;
 
 import com.campusfind.service.BarangTidakTersediaException;
-import com.campusfind.service.KlaimGandaException;
+import com.campusfind.exception.KlaimGandaException;
 import com.campusfind.model.Item;
 import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.PosPenyimpanan;
