@@ -280,21 +280,32 @@ public class NavigationController {
     }
 
     public void navigateToPetugas() {
-        denganHak(HakAkses.VERIFIKASI_LAPORAN,
-                "Dashboard Petugas hanya dapat diakses oleh Petugas atau Admin.",
-                () -> {
-                    setNavBarVisible(true);
-                    pushHistory("PETUGAS");
-                    viewSetter.accept(new PetugasPage(
-                            itemService,
-                            klaimService,
-                            klaimRepository,
-                            kandidatService,
-                            petugasService,
-                            appSession
-                    ));
-                    updateNotificationCount();
-                });
+        ensureLoggedIn(() -> {
+            if (appSession.getRole() != com.campusfind.model.Role.PETUGAS) {
+                JOptionPane.showMessageDialog(
+                        mainFrame,
+                        "Dashboard Petugas hanya dapat diakses oleh Petugas.",
+                        "Akses Ditolak",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+            denganHak(HakAkses.VERIFIKASI_LAPORAN,
+                    "Dashboard Petugas hanya dapat diakses oleh Petugas.",
+                    () -> {
+                        setNavBarVisible(true);
+                        pushHistory("PETUGAS");
+                        viewSetter.accept(new PetugasPage(
+                                itemService,
+                                klaimService,
+                                klaimRepository,
+                                kandidatService,
+                                petugasService,
+                                appSession
+                        ));
+                        updateNotificationCount();
+                    });
+        });
     }
 
     public void navigateToAdmin() {

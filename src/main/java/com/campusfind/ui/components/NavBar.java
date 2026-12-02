@@ -210,7 +210,8 @@ public class NavBar extends JPanel {
             String notifText = "Notifikasi (" + unreadNotificationsCount + ")";
             popup.add(createMenuItem(notifText, () -> controller.showNotifikasi()));
 
-            if (controller.boleh(HakAkses.VERIFIKASI_LAPORAN)) {
+            if (controller.getRoleSesi() == com.campusfind.model.Role.PETUGAS
+                    && controller.boleh(HakAkses.VERIFIKASI_LAPORAN)) {
                 popup.add(createMenuItem("Dashboard Petugas", () -> controller.navigateToPetugas()));
             }
             if (controller.boleh(HakAkses.LIHAT_STATISTIK)) {
@@ -249,12 +250,13 @@ public class NavBar extends JPanel {
         String notifText = "Notifikasi (" + unreadNotificationsCount + " belum dibaca)";
         menu.add(createMenuItem(notifText, () -> controller.showNotifikasi()));
 
-        boolean adaMenuRole = controller.boleh(HakAkses.VERIFIKASI_LAPORAN)
-                || controller.boleh(HakAkses.LIHAT_STATISTIK);
+        boolean isPetugas = controller.getRoleSesi() == com.campusfind.model.Role.PETUGAS
+                && controller.boleh(HakAkses.VERIFIKASI_LAPORAN);
+        boolean adaMenuRole = isPetugas || controller.boleh(HakAkses.LIHAT_STATISTIK);
         if (adaMenuRole) {
             menu.addSeparator();
         }
-        if (controller.boleh(HakAkses.VERIFIKASI_LAPORAN)) {
+        if (isPetugas) {
             menu.add(createMenuItem("Dashboard Petugas", () -> controller.navigateToPetugas()));
         }
         if (controller.boleh(HakAkses.LIHAT_STATISTIK)) {
