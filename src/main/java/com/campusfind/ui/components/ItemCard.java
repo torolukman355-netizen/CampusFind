@@ -175,37 +175,6 @@ public class ItemCard extends JPanel {
         // 7. Tombol Aksi Utama (40 px)
         RoundedButton primaryBtn = buildPrimaryButton();
         body.add(lockHeight(left(primaryBtn), 40));
-        body.add(Box.createVerticalStrut(6));
-
-        // 8. Aksi Sekunder 2 kolom (32 px)
-        JPanel secRow = new JPanel(new GridLayout(1, 2, 8, 0));
-        secRow.setOpaque(false);
-
-        RoundedButton shareBtn = RoundedButton.secondary(
-                "Bagikan",
-                new VectorIcon(VectorIcon.Kind.SHARE, 14, CardTokens.TEXT_SECONDARY)
-        );
-        shareBtn.addActionListener(e -> handleShare());
-
-        RoundedButton saveBtn = RoundedButton.secondary(
-                "Simpan",
-                new VectorIcon(VectorIcon.Kind.BOOKMARK_OUTLINE, 14, CardTokens.TEXT_SECONDARY)
-        );
-        saveBtn.addActionListener(e -> {
-            saved = !saved;
-            saveBtn.setText(saved ? "Tersimpan" : "Simpan");
-            saveBtn.setIcon(new VectorIcon(
-                    saved ? VectorIcon.Kind.BOOKMARK_FILLED : VectorIcon.Kind.BOOKMARK_OUTLINE,
-                    14,
-                    saved ? CardTokens.TEXT_PRIMARY : CardTokens.TEXT_SECONDARY
-            ));
-            saveBtn.setForeground(saved ? CardTokens.TEXT_PRIMARY : CardTokens.TEXT_SECONDARY);
-            saveBtn.repaint();
-        });
-
-        secRow.add(shareBtn);
-        secRow.add(saveBtn);
-        body.add(lockHeight(left(secRow), 32));
 
         return body;
     }

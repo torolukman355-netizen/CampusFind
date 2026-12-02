@@ -44,7 +44,7 @@ public final class CardTokens {
 
     // Ukuran & spasi
     public static final int CARD_W   = 280;
-    public static final int CARD_H   = 540;
+    public static final int CARD_H   = 490;
     public static final int COVER_H  = 180;
     public static final int PAD      = 16;
     public static final int RADIUS   = 12;
