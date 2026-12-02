@@ -169,14 +169,14 @@ public class PetugasPage extends JPanel {
 
         setLayout(new BorderLayout(0, 0));
         setBorder(null);
-        setBackground(new Color(0xF7F8FC));
+        setBackground(COLOR_PAGE_BG);
 
         if (this.petugasService != null) {
             this.petugasService.pastikanDataAwalLengkap(this.klaimRepository);
         }
 
         mainWorkspace = new JPanel(new BorderLayout(0, 0));
-        mainWorkspace.setBackground(new Color(0xF7F8FC));
+        mainWorkspace.setBackground(COLOR_PAGE_BG);
 
         queueArea = new JPanel(new BorderLayout(14, 0));
         queueArea.setOpaque(false);
@@ -204,10 +204,10 @@ public class PetugasPage extends JPanel {
     // =========================================================================
     private void initHeaderAndKPI() {
         JPanel topBar = new JPanel(new BorderLayout(16, 0));
-        topBar.setBackground(Color.WHITE);
+        topBar.setBackground(COLOR_CARD_BG);
         topBar.setPreferredSize(new Dimension(0, 58));
         topBar.setBorder(BorderFactory.createCompoundBorder(
-                new MatteBorder(0, 0, 1, 0, new Color(0xEAECEF)),
+                new MatteBorder(0, 0, 1, 0, COLOR_CARD_BORDER),
                 new EmptyBorder(10, 22, 10, 22)
         ));
 
@@ -217,9 +217,9 @@ public class PetugasPage extends JPanel {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(0xF8FAFC));
+                g2.setColor(COLOR_PAGE_BG);
                 g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 18, 18));
-                g2.setColor(new Color(0xE2E8F0));
+                g2.setColor(COLOR_CARD_BORDER);
                 g2.draw(new RoundRectangle2D.Double(0.5, 0.5, getWidth() - 1.0, getHeight() - 1.0, 18, 18));
                 g2.dispose();
             }
@@ -227,13 +227,13 @@ public class PetugasPage extends JPanel {
         searchWrap.setOpaque(false);
         searchWrap.setPreferredSize(new Dimension(300, 36));
         searchWrap.setBorder(new EmptyBorder(0, 12, 0, 12));
-        searchWrap.add(new JLabel(new VectorIcon(VectorIcon.Kind.SEARCH, 14, new Color(0x64748B))), BorderLayout.WEST);
+        searchWrap.add(new JLabel(new VectorIcon(VectorIcon.Kind.SEARCH, 14, new Color(0x6B6158))), BorderLayout.WEST);
 
         txtGlobalSearch = new JTextField();
         txtGlobalSearch.setBorder(null);
         txtGlobalSearch.setOpaque(false);
         txtGlobalSearch.setFont(Fonts.sans(12.5f, Font.PLAIN));
-        txtGlobalSearch.setForeground(new Color(0x1E293B));
+        txtGlobalSearch.setForeground(COLOR_PRIMARY);
         txtGlobalSearch.setToolTipText("Cari laporan, nama barang, lokasi, atau pelapor...");
         txtGlobalSearch.getDocument().addDocumentListener(new DocumentListener() {
             @Override public void insertUpdate(DocumentEvent e) { applyTableFilter(); }
@@ -251,16 +251,16 @@ public class PetugasPage extends JPanel {
         rightControls.setOpaque(false);
 
         lblStatusWorker.setFont(Fonts.sans(11.5f, Font.PLAIN));
-        lblStatusWorker.setForeground(new Color(0x64748B));
+        lblStatusWorker.setForeground(new Color(0x6B6158));
 
         progressWorker.setPreferredSize(new Dimension(72, 12));
         progressWorker.setVisible(false);
 
-        JButton btnScanMatch = createModernButton("Pindai Matching", new Color(0x4F46E5), Color.WHITE);
+        JButton btnScanMatch = createModernButton("Pindai Matching", COLOR_PRIMARY, Color.WHITE);
         btnScanMatch.setToolTipText("Jalankan algoritma pencocokan cerdas di latar belakang");
         btnScanMatch.addActionListener(e -> jalankanSmartMatchingSemua());
 
-        JButton btnRefresh = createModernButton("Segarkan", new Color(0xEEF2FF), new Color(0x4F46E5));
+        JButton btnRefresh = createModernButton("Segarkan", new Color(0xEFEAE1), COLOR_PRIMARY);
         btnRefresh.setToolTipText("Muat ulang seluruh antrean data");
         btnRefresh.addActionListener(e -> {
             refreshAllQueues();
@@ -270,7 +270,7 @@ public class PetugasPage extends JPanel {
         String namaP = (appSession != null && appSession.isLoggedIn()) ? appSession.getNama() : "Petugas";
         JLabel lblProfile = new JLabel(namaP);
         lblProfile.setFont(Fonts.sans(12.5f, Font.BOLD));
-        lblProfile.setForeground(new Color(0x1E293B));
+        lblProfile.setForeground(COLOR_PRIMARY);
         lblProfile.setBorder(new EmptyBorder(0, 6, 0, 0));
 
         rightControls.add(lblStatusWorker);
@@ -328,10 +328,10 @@ public class PetugasPage extends JPanel {
     private void initCenterTabs() {
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setBackground(Color.WHITE);
+        sidebar.setBackground(COLOR_CARD_BG);
         sidebar.setPreferredSize(new Dimension(228, 0));
         sidebar.setBorder(BorderFactory.createCompoundBorder(
-                new MatteBorder(0, 0, 0, 1, new Color(0xEAECEF)),
+                new MatteBorder(0, 0, 0, 1, COLOR_CARD_BORDER),
                 new EmptyBorder(16, 14, 16, 14)
         ));
 
@@ -340,10 +340,10 @@ public class PetugasPage extends JPanel {
         brandRow.setOpaque(false);
         brandRow.setAlignmentX(LEFT_ALIGNMENT);
         brandRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
-        JLabel brandIcon = new JLabel(new VectorIcon(VectorIcon.Kind.BADGE_CHECK, 22, new Color(0x4F46E5)));
+        JLabel brandIcon = new JLabel(new VectorIcon(VectorIcon.Kind.BADGE_CHECK, 22, COLOR_PRIMARY));
         JLabel brandTitle = new JLabel("Panel Petugas");
         brandTitle.setFont(Fonts.sans(16f, Font.BOLD));
-        brandTitle.setForeground(new Color(0x1E293B));
+        brandTitle.setForeground(COLOR_PRIMARY);
         brandRow.add(brandIcon);
         brandRow.add(brandTitle);
 
@@ -1391,20 +1391,20 @@ public class PetugasPage extends JPanel {
 
             int w = getWidth();
             int h = getHeight();
-            Color indigo = new Color(0x4F46E5);
-            Color dark = new Color(0x334155);
+            Color espresso = COLOR_PRIMARY;
+            Color dark = COLOR_PRIMARY;
 
             if (active) {
-                g2.setColor(indigo);
+                g2.setColor(espresso);
                 g2.fill(new RoundRectangle2D.Double(0, 0, w, h, 14, 14));
             } else if (hovered) {
-                g2.setColor(new Color(0xF1F5F9));
+                g2.setColor(new Color(0xF4EFE6));
                 g2.fill(new RoundRectangle2D.Double(0, 0, w, h, 14, 14));
             }
 
-            Color fg = active ? Color.WHITE : dark;
+            Color fg = active ? COLOR_PAGE_BG : dark;
             if (iconKind != null) {
-                VectorIcon icon = new VectorIcon(iconKind, 15, active ? Color.WHITE : new Color(0x64748B));
+                VectorIcon icon = new VectorIcon(iconKind, 15, active ? COLOR_PAGE_BG : new Color(0x6B6158));
                 icon.paintIcon(this, g2, 12, (h - 15) / 2);
             }
 
@@ -1424,10 +1424,10 @@ public class PetugasPage extends JPanel {
                 int bx = w - bw - 10;
                 int by = (h - bh) / 2;
 
-                g2.setColor(active ? new Color(255, 255, 255, 48) : new Color(0xEEF2FF));
+                g2.setColor(active ? new Color(255, 255, 255, 48) : new Color(0xEFEAE1));
                 g2.fill(new RoundRectangle2D.Double(bx, by, bw, bh, bh, bh));
 
-                g2.setColor(active ? Color.WHITE : indigo);
+                g2.setColor(active ? COLOR_PAGE_BG : espresso);
                 int btx = bx + (bw - bfm.stringWidth(badgeText)) / 2;
                 int bty = by + (bh - bfm.getHeight()) / 2 + bfm.getAscent();
                 g2.drawString(badgeText, btx, bty);

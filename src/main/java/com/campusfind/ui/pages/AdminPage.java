@@ -114,17 +114,17 @@ public class AdminPage extends JPanel {
         this.itemService = itemService;
         this.klaimRepository = klaimRepository;
         this.appSession = appSession;
-        setBackground(new Color(0xF7F8FC));
+        setBackground(new Color(0xFBF8F2));
 
         List<Item> items = itemService.findAll();
         List<Klaim> daftarKlaim = klaimRepository == null ? List.of() : klaimRepository.findAll();
 
-        // 1. Sidebar Putih Kiri
+        // 1. Sidebar Kiri (Warm Cream)
         add(buildSidebar(appSession), BorderLayout.WEST);
 
         // 2. Main Workspace (Top Bar + CardLayout)
         JPanel mainWorkspace = new JPanel(new BorderLayout(0, 0));
-        mainWorkspace.setBackground(new Color(0xF7F8FC));
+        mainWorkspace.setBackground(new Color(0xFBF8F2));
         mainWorkspace.add(buildTopBar(appSession, items, daftarKlaim), BorderLayout.NORTH);
         long totalHilang = statistikService.hitungPerJenis(items, JenisLaporan.HILANG);
         long totalTemuan = statistikService.hitungPerJenis(items, JenisLaporan.TEMUAN);
@@ -259,10 +259,10 @@ public class AdminPage extends JPanel {
 
     private JPanel buildTopBar(AppSession appSession, List<Item> items, List<Klaim> daftarKlaim) {
         JPanel topBar = new JPanel(new BorderLayout(16, 0));
-        topBar.setBackground(Color.WHITE);
+        topBar.setBackground(new Color(0xFFFDF9));
         topBar.setPreferredSize(new Dimension(0, 58));
         topBar.setBorder(BorderFactory.createCompoundBorder(
-                new MatteBorder(0, 0, 1, 0, new Color(0xEAECEF)),
+                new MatteBorder(0, 0, 1, 0, new Color(0xE8E1D5)),
                 new EmptyBorder(10, 24, 10, 24)
         ));
 
@@ -271,9 +271,9 @@ public class AdminPage extends JPanel {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(0xF8FAFC));
+                g2.setColor(new Color(0xFBF8F2));
                 g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 18, 18));
-                g2.setColor(new Color(0xE2E8F0));
+                g2.setColor(new Color(0xE8E1D5));
                 g2.draw(new RoundRectangle2D.Double(0.5, 0.5, getWidth() - 1.0, getHeight() - 1.0, 18, 18));
                 g2.dispose();
             }
@@ -281,11 +281,11 @@ public class AdminPage extends JPanel {
         searchWrap.setOpaque(false);
         searchWrap.setPreferredSize(new Dimension(280, 36));
         searchWrap.setBorder(new EmptyBorder(0, 12, 0, 12));
-        searchWrap.add(new JLabel(new VectorIcon(VectorIcon.Kind.SEARCH, 14, new Color(0x64748B))), BorderLayout.WEST);
+        searchWrap.add(new JLabel(new VectorIcon(VectorIcon.Kind.SEARCH, 14, new Color(0x6B6158))), BorderLayout.WEST);
 
         JLabel searchHint = new JLabel("Ringkasan layanan & administrasi kampus");
         searchHint.setFont(Fonts.sans(12f, Font.PLAIN));
-        searchHint.setForeground(new Color(0x64748B));
+        searchHint.setForeground(new Color(0x6B6158));
         searchWrap.add(searchHint, BorderLayout.CENTER);
 
         JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
@@ -300,10 +300,10 @@ public class AdminPage extends JPanel {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(0xEEF2FF));
+                g2.setColor(new Color(0xEFEAE1));
                 g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 14, 14));
                 g2.setFont(getFont());
-                g2.setColor(new Color(0x4F46E5));
+                g2.setColor(new Color(0x2A2420));
                 FontMetrics fm = g2.getFontMetrics();
                 g2.drawString(getText(), (getWidth() - fm.stringWidth(getText())) / 2,
                         (getHeight() - fm.getHeight()) / 2 + fm.getAscent());
@@ -321,7 +321,7 @@ public class AdminPage extends JPanel {
         String namaAdmin = (appSession != null && appSession.getNama() != null) ? appSession.getNama() : "Admin";
         JLabel adminName = new JLabel(namaAdmin);
         adminName.setFont(Fonts.sans(12.5f, Font.BOLD));
-        adminName.setForeground(new Color(0x1E293B));
+        adminName.setForeground(new Color(0x2A2420));
 
         right.add(btnExportTop);
         right.add(adminName);
@@ -334,9 +334,9 @@ public class AdminPage extends JPanel {
     private JPanel buildSidebar(AppSession appSession) {
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setPreferredSize(new Dimension(232, 0));
-        sidebar.setBackground(Color.WHITE);
+        sidebar.setBackground(new Color(0xFFFDF9));
         sidebar.setBorder(BorderFactory.createCompoundBorder(
-                new MatteBorder(0, 0, 0, 1, new Color(0xEAECEF)),
+                new MatteBorder(0, 0, 0, 1, new Color(0xE8E1D5)),
                 new EmptyBorder(18, 14, 18, 14)
         ));
 
@@ -347,10 +347,10 @@ public class AdminPage extends JPanel {
         JPanel brandRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
         brandRow.setOpaque(false);
         brandRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        brandRow.add(new JLabel(new VectorIcon(VectorIcon.Kind.BADGE_CHECK, 22, new Color(0x4F46E5))));
+        brandRow.add(new JLabel(new VectorIcon(VectorIcon.Kind.BADGE_CHECK, 22, new Color(0x2A2420))));
         JLabel brand = new JLabel("CampusFind");
         brand.setFont(Fonts.sans(17f, Font.BOLD));
-        brand.setForeground(new Color(0x1E293B));
+        brand.setForeground(new Color(0x2A2420));
         brandRow.add(brand);
         top.add(brandRow);
 
@@ -372,12 +372,12 @@ public class AdminPage extends JPanel {
         JPanel sep = new JPanel();
         sep.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
         sep.setPreferredSize(new Dimension(200, 1));
-        sep.setBackground(new Color(0xEAECEF));
+        sep.setBackground(new Color(0xE8E1D5));
         sep.setAlignmentX(Component.LEFT_ALIGNMENT);
         menuPanel.add(sep);
         menuPanel.add(Box.createVerticalStrut(12));
 
-        JButton btnGaleri = createSidebarActionButton("Galeri Publik", VectorIcon.Kind.SEARCH, new Color(0x475569));
+        JButton btnGaleri = createSidebarActionButton("Galeri Publik", VectorIcon.Kind.SEARCH, new Color(0x5C4B3C));
         btnGaleri.addActionListener(e -> {
             if (controller != null) controller.navigateToTemuan();
         });
@@ -393,7 +393,7 @@ public class AdminPage extends JPanel {
         bottom.setLayout(new BoxLayout(bottom, BoxLayout.Y_AXIS));
         bottom.setOpaque(false);
 
-        JButton btnLogout = createSidebarActionButton("Logout", VectorIcon.Kind.ALERT_TRIANGLE, new Color(0xEF4444));
+        JButton btnLogout = createSidebarActionButton("Logout", VectorIcon.Kind.ALERT_TRIANGLE, new Color(0xB3402F));
         btnLogout.addActionListener(e -> {
             if (controller != null) controller.logout();
         });
@@ -412,20 +412,20 @@ public class AdminPage extends JPanel {
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-                Color indigo = new Color(0x4F46E5);
+                Color espresso = new Color(0x2A2420);
                 if (active) {
-                    g2.setColor(indigo);
+                    g2.setColor(espresso);
                     g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 14, 14));
                 } else if (getModel().isRollover()) {
-                    g2.setColor(new Color(0xF1F5F9));
+                    g2.setColor(new Color(0xF4EFE6));
                     g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 14, 14));
                 }
 
-                VectorIcon icon = new VectorIcon(iconKind, 15, active ? Color.WHITE : new Color(0x64748B));
+                VectorIcon icon = new VectorIcon(iconKind, 15, active ? new Color(0xFBF8F2) : new Color(0x6B6158));
                 icon.paintIcon(this, g2, 12, (getHeight() - 15) / 2);
 
                 g2.setFont(getFont());
-                g2.setColor(active ? Color.WHITE : new Color(0x334155));
+                g2.setColor(active ? new Color(0xFBF8F2) : espresso);
                 FontMetrics fm = g2.getFontMetrics();
                 g2.drawString(getText(), 36, (getHeight() - fm.getHeight()) / 2 + fm.getAscent());
                 g2.dispose();
@@ -455,7 +455,7 @@ public class AdminPage extends JPanel {
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                 if (getModel().isRollover()) {
-                    g2.setColor(new Color(0xF1F5F9));
+                    g2.setColor(new Color(0xF4EFE6));
                     g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 14, 14));
                 }
                 VectorIcon icon = new VectorIcon(iconKind, 15, textColor);
@@ -493,7 +493,7 @@ public class AdminPage extends JPanel {
     private JScrollPane wrapSection(String title, String subtitle, Component... components) {
         JPanel body = new JPanel();
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
-        body.setBackground(new Color(0xF7F8FC));
+        body.setBackground(new Color(0xFBF8F2));
         body.setBorder(BorderFactory.createEmptyBorder(28, 34, 32, 34));
 
         JLabel lblTitle = new JLabel(title);

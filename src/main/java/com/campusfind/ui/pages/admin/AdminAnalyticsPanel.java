@@ -55,16 +55,16 @@ import java.util.Locale;
  */
 public class AdminAnalyticsPanel extends JPanel {
 
-    private static final Color CANVAS_BG   = new Color(0xF7F8FC);
-    private static final Color CARD_BG     = Color.WHITE;
-    private static final Color CARD_BORDER = new Color(0xEAECEF);
-    private static final Color TEXT_DARK   = new Color(0x1E293B);
-    private static final Color TEXT_MUTED  = new Color(0x64748B);
-    private static final Color INDIGO      = new Color(0x4F46E5);
-    private static final Color SKY         = new Color(0x0EA5E9);
-    private static final Color EMERALD     = new Color(0x10B981);
-    private static final Color CORAL       = new Color(0xF43F5E);
-    private static final Color BLUE        = new Color(0x3B82F6);
+    private static final Color CANVAS_BG   = new Color(0xFBF8F2);
+    private static final Color CARD_BG     = new Color(0xFFFDF9);
+    private static final Color CARD_BORDER = new Color(0xE8E1D5);
+    private static final Color TEXT_DARK   = new Color(0x2A2420);
+    private static final Color TEXT_MUTED  = new Color(0x6B6158);
+    private static final Color INDIGO      = new Color(0x2A2420);
+    private static final Color SKY         = new Color(0x7A5C44);
+    private static final Color EMERALD     = new Color(0x2F7D5B);
+    private static final Color CORAL       = new Color(0xC0392B);
+    private static final Color BLUE        = new Color(0x5C4B3C);
 
     public AdminAnalyticsPanel(
             List<Item> items,
@@ -143,11 +143,11 @@ public class AdminAnalyticsPanel extends JPanel {
         kpiGrid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 106));
 
         int totalItems = items != null ? items.size() : 0;
-        kpiGrid.add(createKpiCard("Total Laporan", String.valueOf(totalItems), "Semua laporan", INDIGO, new Color(0xEEF2FF), VectorIcon.Kind.FILE_TEXT));
-        kpiGrid.add(createKpiCard("Barang Hilang", String.valueOf(totalHilang), "Laporan hilang", CORAL, new Color(0xFFE4E6), VectorIcon.Kind.SEARCH));
-        kpiGrid.add(createKpiCard("Barang Temuan", String.valueOf(totalTemuan), "Barang ditemukan", EMERALD, new Color(0xD1FAE5), VectorIcon.Kind.PACKAGE_CHECK));
-        kpiGrid.add(createKpiCard("Pengembalian", persenKembali + "%", "Tingkat kembali", SKY, new Color(0xE0F2FE), VectorIcon.Kind.CHECK_CIRCLE));
-        kpiGrid.add(createKpiCard("Rata-rata Waktu", rataWaktu, "Waktu proses", BLUE, new Color(0xDBEAFE), VectorIcon.Kind.CLOCK));
+        kpiGrid.add(createKpiCard("Total Laporan", String.valueOf(totalItems), "Semua laporan", INDIGO, new Color(0xEFEAE1), VectorIcon.Kind.FILE_TEXT));
+        kpiGrid.add(createKpiCard("Barang Hilang", String.valueOf(totalHilang), "Laporan hilang", CORAL, new Color(0xFDE8E8), VectorIcon.Kind.SEARCH));
+        kpiGrid.add(createKpiCard("Barang Temuan", String.valueOf(totalTemuan), "Barang ditemukan", EMERALD, new Color(0xDDF2E3), VectorIcon.Kind.PACKAGE_CHECK));
+        kpiGrid.add(createKpiCard("Pengembalian", persenKembali + "%", "Tingkat kembali", SKY, new Color(0xF4EFE6), VectorIcon.Kind.CHECK_CIRCLE));
+        kpiGrid.add(createKpiCard("Rata-rata Waktu", rataWaktu, "Waktu proses", BLUE, new Color(0xEFEAE1), VectorIcon.Kind.CLOCK));
 
         content.add(kpiGrid);
         content.add(Box.createVerticalStrut(14));
@@ -345,10 +345,10 @@ public class AdminAnalyticsPanel extends JPanel {
         table.setRowHeight(36);
         table.setFont(Fonts.sans(12f, Font.PLAIN));
         table.setShowVerticalLines(false);
-        table.setGridColor(new Color(0xF1F5F9));
+        table.setGridColor(new Color(0xE8E1D5));
         table.getTableHeader().setFont(Fonts.sans(12f, Font.BOLD));
-        table.getTableHeader().setBackground(new Color(0xF8FAFC));
-        table.getTableHeader().setForeground(TEXT_MUTED);
+        table.getTableHeader().setBackground(new Color(0xF4EFE6));
+        table.getTableHeader().setForeground(TEXT_DARK);
         table.getTableHeader().setPreferredSize(new Dimension(0, 34));
         table.getColumnModel().getColumn(5).setCellRenderer(new StatusPillRenderer());
         table.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -603,7 +603,7 @@ public class AdminAnalyticsPanel extends JPanel {
             int step = Math.max(14, (w - 16) / values.length);
             for (int i = 0; i < values.length; i++) {
                 int x = 8 + i * step;
-                g2.setColor(new Color(0xEEF2FF));
+                g2.setColor(new Color(0xEFEAE1));
                 g2.fill(new RoundRectangle2D.Double(x, 6, bw, h - 12, bw, bw));
                 int bh = Math.max(8, (int) Math.round(((h - 12) * values[i]) / (double) max));
                 g2.setColor(INDIGO);
@@ -663,7 +663,7 @@ public class AdminAnalyticsPanel extends JPanel {
             int x = (getWidth() - size) / 2;
             int y = (getHeight() - size) / 2;
             g2.setStroke(new BasicStroke(10f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.setColor(new Color(0xE2E8F0));
+            g2.setColor(new Color(0xE8E1D5));
             g2.draw(new Arc2D.Double(x, y, size, size, 0, 360, Arc2D.OPEN));
             double angle = -(percent * 360.0) / 100.0;
             g2.setColor(INDIGO);
