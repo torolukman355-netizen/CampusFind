@@ -3,6 +3,7 @@ package com.campusfind.ui.pages.admin;
 import com.campusfind.model.Role;
 import com.campusfind.model.User;
 import com.campusfind.ui.components.RoundedPanel;
+import com.campusfind.ui.components.RowActionColumn;
 import com.campusfind.ui.pages.NavigationController;
 import com.campusfind.ui.theme.Fonts;
 import com.campusfind.ui.theme.Theme;
@@ -72,20 +73,24 @@ public class AdminUsersPanel extends RoundedPanel {
         headerPanel.add(Box.createVerticalStrut(2));
         headerPanel.add(lblKet);
 
-        topRow.add(headerPanel, BorderLayout.CENTER);
+        JButton btnTambahPetugas = buatTombolUtama("+ Beri Akses Petugas");
+        btnTambahPetugas.addActionListener(e -> bukaDialogTambahPetugas());
 
-        String[] kolom = {"Identitas (NIM/NIP)", "Nama", "Email", "Role", "Status"};
+        topRow.add(headerPanel, BorderLayout.CENTER);
+        topRow.add(btnTambahPetugas, BorderLayout.EAST);
+
+        String[] kolom = {"Identitas (NIM/NIP)", "Nama", "Email", "Role", "Status", "Aksi"};
         userTableModel = new DefaultTableModel(dataPengguna(), kolom) {
             @Override
             public boolean isCellEditable(int row, int col) {
-                return false;
+                return col == 5;
             }
         };
 
         tabelPengguna = new JTable(userTableModel);
         tabelPengguna.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabelPengguna.setFont(Fonts.sans(12f, Font.PLAIN));
-        tabelPengguna.setRowHeight(34);
+        tabelPengguna.setRowHeight(40);
         tabelPengguna.setForeground(Theme.TEXT_PRIMARY);
         tabelPengguna.setBackground(Theme.INPUT_BACKGROUND);
         tabelPengguna.setGridColor(Theme.CARD_DIVIDER);
@@ -99,106 +104,33 @@ public class AdminUsersPanel extends RoundedPanel {
         th.setForeground(Theme.TEXT_SECONDARY);
         th.setBackground(Theme.CARD_BACKGROUND);
 
-        JLabel lblSelectedInfo = new JLabel("Pilih baris pada tabel");
-        lblSelectedInfo.setFont(Fonts.sans(11.5f, Font.ITALIC));
-        lblSelectedInfo.setForeground(Theme.TEXT_MUTED);
-        lblSelectedInfo.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        tabelPengguna.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                int r = tabelPengguna.getSelectedRow();
-                if (r >= 0 && r < userTableModel.getRowCount()) {
-                    Object nama = userTableModel.getValueAt(r, 1);
-                    Object role = userTableModel.getValueAt(r, 3);
-                    lblSelectedInfo.setText(nama + " · " + role);
-                    lblSelectedInfo.setFont(Fonts.sans(11.5f, Font.BOLD));
-                    lblSelectedInfo.setForeground(Theme.TEXT_PRIMARY);
-                } else {
-                    lblSelectedInfo.setText("Pilih baris pada tabel");
-                    lblSelectedInfo.setFont(Fonts.sans(11.5f, Font.ITALIC));
-                    lblSelectedInfo.setForeground(Theme.TEXT_MUTED);
-                }
-            }
-        });
-
-        JButton btnEditData = buatTombolSekunder("Edit Data");
-        btnEditData.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-        btnEditData.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btnEditData.addActionListener(e -> aksiEditPengguna());
-
-        JButton btnUbahRole = buatTombolSekunder("Ubah Role");
-        btnUbahRole.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-        btnUbahRole.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btnUbahRole.addActionListener(e -> aksiUbahRolePengguna());
-
-        JButton btnToggleAktif = buatTombolSekunder("Aktifkan / Nonaktifkan");
-        btnToggleAktif.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-        btnToggleAktif.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btnToggleAktif.addActionListener(e -> aksiToggleAktifPengguna());
-
-        JButton btnHapusAkun = buatTombolSekunder("Hapus Akun");
-        btnHapusAkun.setForeground(new Color(0x99, 0x1B, 0x1B));
-        btnHapusAkun.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-        btnHapusAkun.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btnHapusAkun.addActionListener(e -> aksiHapusPengguna());
-
-        JButton btnTambahPetugas = buatTombolUtama("+ Beri Akses Petugas");
-        btnTambahPetugas.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
-        btnTambahPetugas.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btnTambahPetugas.addActionListener(e -> bukaDialogTambahPetugas());
-
-        JPanel rightCrudPanel = new JPanel();
-        rightCrudPanel.setLayout(new BoxLayout(rightCrudPanel, BoxLayout.Y_AXIS));
-        rightCrudPanel.setOpaque(false);
-        rightCrudPanel.setPreferredSize(new Dimension(210, 0));
-        rightCrudPanel.setBorder(BorderFactory.createCompoundBorder(
-                new MatteBorder(0, 1, 0, 0, new Color(0xE8E1D5)),
-                new EmptyBorder(4, 16, 4, 0)
-        ));
-
-        JLabel crudHeader = new JLabel("AKSI PENGGUNA");
-        crudHeader.setFont(Fonts.sans(11f, Font.BOLD));
-        crudHeader.setForeground(Theme.TEXT_SECONDARY);
-        crudHeader.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        rightCrudPanel.add(crudHeader);
-        rightCrudPanel.add(Box.createVerticalStrut(4));
-        rightCrudPanel.add(lblSelectedInfo);
-        rightCrudPanel.add(Box.createVerticalStrut(12));
-        rightCrudPanel.add(btnTambahPetugas);
-        rightCrudPanel.add(Box.createVerticalStrut(8));
-        rightCrudPanel.add(btnEditData);
-        rightCrudPanel.add(Box.createVerticalStrut(8));
-        rightCrudPanel.add(btnUbahRole);
-        rightCrudPanel.add(Box.createVerticalStrut(8));
-        rightCrudPanel.add(btnToggleAktif);
-        rightCrudPanel.add(Box.createVerticalStrut(8));
-        rightCrudPanel.add(btnHapusAkun);
-        rightCrudPanel.add(Box.createVerticalGlue());
+        configureAksiColumn();
 
         JScrollPane scroll = new JScrollPane(tabelPengguna);
-        scroll.setPreferredSize(new Dimension(100, Math.max(240, Math.min(360, 42 + (userTableModel.getRowCount() * 34)))));
+        scroll.setPreferredSize(new Dimension(100, Math.max(240, Math.min(380, 42 + (userTableModel.getRowCount() * 40)))));
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.getViewport().setBackground(Theme.INPUT_BACKGROUND);
 
-        JPanel bodySplit = new JPanel(new BorderLayout(16, 0));
-        bodySplit.setOpaque(false);
-        bodySplit.add(scroll, BorderLayout.CENTER);
-        bodySplit.add(rightCrudPanel, BorderLayout.EAST);
-
         add(topRow, BorderLayout.NORTH);
-        add(bodySplit, BorderLayout.CENTER);
+        add(scroll, BorderLayout.CENTER);
+    }
+
+    private void configureAksiColumn() {
+        RowActionColumn.install(tabelPengguna, 5, 245, List.of(
+                new RowActionColumn.ActionSpec("Edit", this::aksiEditPengguna),
+                new RowActionColumn.ActionSpec("Role", this::aksiUbahRolePengguna),
+                new RowActionColumn.ActionSpec("Aktif", this::aksiToggleAktifPengguna),
+                new RowActionColumn.ActionSpec("Hapus", new Color(0x99, 0x1B, 0x1B), this::aksiHapusPengguna)
+        ));
     }
 
     public void refreshTabelPengguna() {
-        userTableModel.setDataVector(dataPengguna(), new String[]{"Identitas (NIM/NIP)", "Nama", "Email", "Role", "Status"});
+        userTableModel.setDataVector(dataPengguna(), new String[]{"Identitas (NIM/NIP)", "Nama", "Email", "Role", "Status", "Aksi"});
+        configureAksiColumn();
     }
 
-    private void aksiToggleAktifPengguna() {
-        int row = tabelPengguna.getSelectedRow();
+    private void aksiToggleAktifPengguna(int row) {
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Pilih salah satu pengguna pada tabel terlebih dahulu.",
-                    "Pilih Pengguna", JOptionPane.WARNING_MESSAGE);
             return;
         }
         String id = String.valueOf(userTableModel.getValueAt(row, 0));
@@ -231,11 +163,8 @@ public class AdminUsersPanel extends RoundedPanel {
         }
     }
 
-    private void aksiUbahRolePengguna() {
-        int row = tabelPengguna.getSelectedRow();
+    private void aksiUbahRolePengguna(int row) {
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Pilih salah satu pengguna pada tabel terlebih dahulu.",
-                    "Pilih Pengguna", JOptionPane.WARNING_MESSAGE);
             return;
         }
         String id = String.valueOf(userTableModel.getValueAt(row, 0));
@@ -270,11 +199,8 @@ public class AdminUsersPanel extends RoundedPanel {
         }
     }
 
-    private void aksiEditPengguna() {
-        int row = tabelPengguna.getSelectedRow();
+    private void aksiEditPengguna(int row) {
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Pilih salah satu pengguna pada tabel terlebih dahulu.",
-                    "Pilih Pengguna", JOptionPane.WARNING_MESSAGE);
             return;
         }
         String id = String.valueOf(userTableModel.getValueAt(row, 0));
@@ -346,11 +272,8 @@ public class AdminUsersPanel extends RoundedPanel {
         dialog.setVisible(true);
     }
 
-    private void aksiHapusPengguna() {
-        int row = tabelPengguna.getSelectedRow();
+    private void aksiHapusPengguna(int row) {
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Pilih salah satu pengguna pada tabel terlebih dahulu.",
-                    "Pilih Pengguna", JOptionPane.WARNING_MESSAGE);
             return;
         }
         String id = String.valueOf(userTableModel.getValueAt(row, 0));
@@ -385,7 +308,7 @@ public class AdminUsersPanel extends RoundedPanel {
             return new Object[0][5];
         }
         List<User> users = controller.getUserRepository().findAll();
-        Object[][] data = new Object[users.size()][5];
+        Object[][] data = new Object[users.size()][6];
         for (int i = 0; i < users.size(); i++) {
             User u = users.get(i);
             data[i][0] = u.getNomorIdentitas();
@@ -393,6 +316,7 @@ public class AdminUsersPanel extends RoundedPanel {
             data[i][2] = u.getEmail();
             data[i][3] = u.getLabelRole();
             data[i][4] = u.isAktif() ? "Aktif" : "Nonaktif";
+            data[i][5] = "";
         }
         return data;
     }
