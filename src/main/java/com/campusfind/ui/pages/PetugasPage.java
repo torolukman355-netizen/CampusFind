@@ -314,7 +314,7 @@ public class PetugasPage extends JPanel {
 
         JLabel lblSub = new JLabel(subtitle);
         lblSub.setFont(Fonts.sans(11f, Font.PLAIN));
-        lblSub.setForeground(new Color(148, 163, 184));
+        lblSub.setForeground(new Color(0x6B6158));
 
         card.add(lblTitle, BorderLayout.NORTH);
         card.add(countLabel, BorderLayout.CENTER);
@@ -393,7 +393,7 @@ public class PetugasPage extends JPanel {
 
         JLabel lbl = new JLabel(title);
         lbl.setFont(Fonts.sans(18f, Font.BOLD));
-        lbl.setForeground(new Color(0x1E293B));
+        lbl.setForeground(COLOR_PRIMARY);
         outer.add(lbl, BorderLayout.NORTH);
         outer.add(wrapTableInScrollPane(table), BorderLayout.CENTER);
         return outer;
@@ -508,7 +508,7 @@ public class PetugasPage extends JPanel {
             String text = (value != null) ? value.toString() : "-";
             String upper = text.toUpperCase();
 
-            Color bg = new Color(241, 245, 249);
+            Color bg = new Color(0xEFEAE1);
             Color fg = new Color(71, 85, 105);
 
             if (upper.contains("DILAPORKAN") || upper.contains("DIAJUKAN")) {
@@ -625,7 +625,7 @@ public class PetugasPage extends JPanel {
         lblDetailHeader.setFont(Fonts.sans(14f, Font.BOLD));
         lblDetailHeader.setForeground(COLOR_HEADER_DARK);
 
-        JButton btnDetailLengkap = createModernButton("Detail Lengkap →", new Color(241, 245, 249), COLOR_ACCENT_BLUE);
+        JButton btnDetailLengkap = createModernButton("Detail Lengkap →", new Color(0xEFEAE1), COLOR_PRIMARY);
         btnDetailLengkap.setFont(Fonts.sans(11.5f, Font.BOLD));
         btnDetailLengkap.addActionListener(e -> {
             if (currentDetailItem != null) {
@@ -641,7 +641,7 @@ public class PetugasPage extends JPanel {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(241, 245, 249));
+                g2.setColor(new Color(0xF4EFE6));
                 g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
                 g2.setColor(COLOR_CARD_BORDER);
                 g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
@@ -650,7 +650,7 @@ public class PetugasPage extends JPanel {
             }
         };
         fotoPreview.setFont(Fonts.sans(12f, Font.PLAIN));
-        fotoPreview.setForeground(new Color(148, 163, 184));
+        fotoPreview.setForeground(new Color(0x6B6158));
         fotoPreview.setOpaque(false);
         fotoPreview.setPreferredSize(new Dimension(350, 175));
         fotoPreview.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -669,8 +669,8 @@ public class PetugasPage extends JPanel {
         txtDetailItem.setLineWrap(true);
         txtDetailItem.setWrapStyleWord(true);
         txtDetailItem.setFont(Fonts.sans(12f, Font.PLAIN));
-        txtDetailItem.setBackground(new Color(248, 250, 252));
-        txtDetailItem.setForeground(new Color(30, 41, 59));
+        txtDetailItem.setBackground(COLOR_PAGE_BG);
+        txtDetailItem.setForeground(COLOR_PRIMARY);
         txtDetailItem.setBorder(new EmptyBorder(12, 14, 12, 14));
 
         JPanel centerPanel = new JPanel(new BorderLayout(0, 8));

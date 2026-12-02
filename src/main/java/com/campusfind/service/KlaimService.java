@@ -120,17 +120,6 @@ public class KlaimService {
              matchingStrategy, clock);
     }
 
-    /**
-     * Mengajukan klaim atas suatu barang temuan.
-     * <p>
-     * Method ini disinkronisasi untuk memastikan atomisitas:
-     * hanya satu klaim aktif per item pada satu waktu.
-     *
-     * @return klaim yang berhasil diajukan
-     * @throws BarangTidakTersediaException jika barang tidak ada, bukan temuan, atau status bukan TERSEDIA
-     * @throws KlaimGandaException           jika sudah ada klaim aktif pada barang ini
-     * @throws IllegalStateException        jika pelapor mengklaim barang sendiri
-     */
     public synchronized Klaim ajukan(String itemId,
                                      String nomorIdentitas,
                                      String namaPengklaim,
