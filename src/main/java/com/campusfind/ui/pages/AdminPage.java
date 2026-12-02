@@ -653,10 +653,30 @@ public class AdminPage extends JPanel {
         header.setForeground(Theme.TEXT_SECONDARY);
         header.setBackground(Theme.CARD_BACKGROUND);
 
-        JPanel actionGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        actionGroup.setOpaque(false);
+        JLabel lblSelectedInfo = new JLabel("Pilih baris pada tabel");
+        lblSelectedInfo.setFont(Fonts.sans(11.5f, Font.ITALIC));
+        lblSelectedInfo.setForeground(Theme.TEXT_MUTED);
+        lblSelectedInfo.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        tabel.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int r = tabel.getSelectedRow();
+                if (r >= 0 && r < daftarBarang.size()) {
+                    Item sel = daftarBarang.get(r);
+                    lblSelectedInfo.setText(sel.kode() + " · " + sel.getNama());
+                    lblSelectedInfo.setFont(Fonts.sans(11.5f, Font.BOLD));
+                    lblSelectedInfo.setForeground(Theme.TEXT_PRIMARY);
+                } else {
+                    lblSelectedInfo.setText("Pilih baris pada tabel");
+                    lblSelectedInfo.setFont(Fonts.sans(11.5f, Font.ITALIC));
+                    lblSelectedInfo.setForeground(Theme.TEXT_MUTED);
+                }
+            }
+        });
 
         JButton btnDetail = buatTombolSekunder("Lihat Detail");
+        btnDetail.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        btnDetail.setAlignmentX(Component.LEFT_ALIGNMENT);
         btnDetail.addActionListener(e -> {
             int row = tabel.getSelectedRow();
             if (row < 0 || row >= daftarBarang.size()) {
@@ -668,6 +688,8 @@ public class AdminPage extends JPanel {
         });
 
         JButton btnEdit = buatTombolSekunder("Edit Barang");
+        btnEdit.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        btnEdit.setAlignmentX(Component.LEFT_ALIGNMENT);
         btnEdit.addActionListener(e -> {
             int row = tabel.getSelectedRow();
             if (row < 0 || row >= daftarBarang.size()) {
@@ -680,6 +702,8 @@ public class AdminPage extends JPanel {
 
         JButton btnHapus = buatTombolSekunder("Hapus");
         btnHapus.setForeground(new Color(0x99, 0x1B, 0x1B));
+        btnHapus.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        btnHapus.setAlignmentX(Component.LEFT_ALIGNMENT);
         btnHapus.addActionListener(e -> {
             int row = tabel.getSelectedRow();
             if (row < 0 || row >= daftarBarang.size()) {
@@ -691,23 +715,51 @@ public class AdminPage extends JPanel {
         });
 
         JButton btnTambah = buatTombolUtama("+ Tambah Barang");
+        btnTambah.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        btnTambah.setAlignmentX(Component.LEFT_ALIGNMENT);
         btnTambah.addActionListener(e -> bukaDialogTambahBarang());
 
-        actionGroup.add(btnDetail);
-        actionGroup.add(btnEdit);
-        actionGroup.add(btnHapus);
-        actionGroup.add(btnTambah);
+        JPanel rightCrudPanel = new JPanel();
+        rightCrudPanel.setLayout(new BoxLayout(rightCrudPanel, BoxLayout.Y_AXIS));
+        rightCrudPanel.setOpaque(false);
+        rightCrudPanel.setPreferredSize(new Dimension(190, 0));
+        rightCrudPanel.setBorder(BorderFactory.createCompoundBorder(
+                new MatteBorder(0, 1, 0, 0, new Color(0xE8E1D5)),
+                new EmptyBorder(4, 16, 4, 0)
+        ));
+
+        JLabel crudHeader = new JLabel("AKSI BARANG");
+        crudHeader.setFont(Fonts.sans(11f, Font.BOLD));
+        crudHeader.setForeground(Theme.TEXT_SECONDARY);
+        crudHeader.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        rightCrudPanel.add(crudHeader);
+        rightCrudPanel.add(Box.createVerticalStrut(4));
+        rightCrudPanel.add(lblSelectedInfo);
+        rightCrudPanel.add(Box.createVerticalStrut(12));
+        rightCrudPanel.add(btnTambah);
+        rightCrudPanel.add(Box.createVerticalStrut(8));
+        rightCrudPanel.add(btnDetail);
+        rightCrudPanel.add(Box.createVerticalStrut(8));
+        rightCrudPanel.add(btnEdit);
+        rightCrudPanel.add(Box.createVerticalStrut(8));
+        rightCrudPanel.add(btnHapus);
+        rightCrudPanel.add(Box.createVerticalGlue());
 
         topRow.add(headerPanel, BorderLayout.WEST);
-        topRow.add(actionGroup, BorderLayout.EAST);
 
         JScrollPane scroll = new JScrollPane(tabel);
-        scroll.setPreferredSize(new Dimension(100, Math.max(120, Math.min(320, 42 + (data.length * 34)))));
+        scroll.setPreferredSize(new Dimension(100, Math.max(220, Math.min(360, 42 + (data.length * 34)))));
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.getViewport().setBackground(Theme.INPUT_BACKGROUND);
 
+        JPanel bodySplit = new JPanel(new BorderLayout(16, 0));
+        bodySplit.setOpaque(false);
+        bodySplit.add(scroll, BorderLayout.CENTER);
+        bodySplit.add(rightCrudPanel, BorderLayout.EAST);
+
         card.add(topRow, BorderLayout.NORTH);
-        card.add(scroll, BorderLayout.CENTER);
+        card.add(bodySplit, BorderLayout.CENTER);
         return card;
     }
 
