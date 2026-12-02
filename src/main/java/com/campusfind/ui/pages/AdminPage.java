@@ -195,7 +195,7 @@ public class AdminPage extends JPanel {
                 "Daftar seluruh laporan — klik salah satu baris untuk melihat detail & foto",
                 sortedItems);
 
-        JPanel laporanSectionPanel = new JPanel(new BorderLayout(0, 16));
+        JPanel laporanSectionPanel = new JPanel(new BorderLayout(16, 0));
         laporanSectionPanel.setOpaque(false);
         laporanSectionPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -220,7 +220,7 @@ public class AdminPage extends JPanel {
         JPanel tabBar = buildLaporanTabBar(laporanTabLayout, laporanTabContent,
                 daftarDilaporkan.size(), daftarHilang.size(), daftarDitemukan.size(), daftarSelesai.size());
 
-        laporanSectionPanel.add(tabBar, BorderLayout.NORTH);
+        laporanSectionPanel.add(tabBar, BorderLayout.WEST);
         laporanSectionPanel.add(laporanTabContent, BorderLayout.CENTER);
 
         kartuHakAkses = buatKartuHakAkses(appSession);
@@ -533,9 +533,17 @@ public class AdminPage extends JPanel {
                                       int cHilang,
                                       int cDitemukan,
                                       int cSelesai) {
-        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        bar.setOpaque(false);
-        bar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        RoundedPanel bar = new RoundedPanel(null, Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
+        bar.setLayout(new BoxLayout(bar, BoxLayout.Y_AXIS));
+        bar.setPreferredSize(new Dimension(212, 0));
+        bar.setBorder(BorderFactory.createEmptyBorder(14, 12, 14, 12));
+
+        JLabel header = new JLabel("KATEGORI LAPORAN");
+        header.setFont(Fonts.sans(10.5f, Font.BOLD));
+        header.setForeground(Theme.TEXT_MUTED);
+        header.setBorder(BorderFactory.createEmptyBorder(0, 8, 8, 8));
+        header.setAlignmentX(Component.LEFT_ALIGNMENT);
+        bar.add(header);
 
         final String[] activeKey = {"DILAPORKAN"};
         Map<String, JButton> tabBtns = new LinkedHashMap<>();
@@ -560,24 +568,25 @@ public class AdminPage extends JPanel {
                     if (active) {
                         g2.setColor(Theme.BUTTON_DARK_BG);
                         g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
-                    } else {
-                        g2.setColor(getModel().isRollover() ? new Color(0xEB, 0xE5, 0xDA) : Theme.CARD_BACKGROUND);
+                    } else if (getModel().isRollover()) {
+                        g2.setColor(new Color(0xF4, 0xEF, 0xE6));
                         g2.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
-                        g2.setColor(Theme.CARD_BORDER);
-                        g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
                     }
                     g2.dispose();
                     setForeground(active ? Color.WHITE : Theme.TEXT_PRIMARY);
                     super.paintComponent(g);
                 }
             };
-            btn.setFont(Fonts.sans(13.5f, Font.BOLD));
+            btn.setHorizontalAlignment(SwingConstants.LEFT);
+            btn.setFont(Fonts.sans(12.5f, Font.BOLD));
             btn.setFocusPainted(false);
             btn.setBorderPainted(false);
             btn.setContentAreaFilled(false);
             btn.setOpaque(false);
             btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            btn.setBorder(BorderFactory.createEmptyBorder(11, 20, 11, 20));
+            btn.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+            btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+            btn.setAlignmentX(Component.LEFT_ALIGNMENT);
             btn.addActionListener(e -> {
                 activeKey[0] = key;
                 tabLayout.show(tabContent, key);
@@ -587,8 +596,10 @@ public class AdminPage extends JPanel {
             });
             tabBtns.put(key, btn);
             bar.add(btn);
+            bar.add(Box.createVerticalStrut(6));
         }
 
+        bar.add(Box.createVerticalGlue());
         return bar;
     }
 
