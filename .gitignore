@@ -12,3 +12,4 @@ data/
 database.properties
 .env
 **/.DS_Store
+.env.example

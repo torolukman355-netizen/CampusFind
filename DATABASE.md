@@ -5,7 +5,15 @@ install server PostgreSQL di laptop.
 
 ## 1. Jalankan database
 
-Dari folder project:
+Dari folder project, siapkan konfigurasi (sekali saja):
+
+```bash
+cp .env.example .env
+cp database.properties.example database.properties
+```
+
+Isi `POSTGRES_PASSWORD` di `.env`, lalu tulis password yang sama pada `db.password`
+di `database.properties`. Setelah itu:
 
 ```bash
 docker compose up -d
@@ -43,11 +51,21 @@ docker logs -f campusfind-postgres
 | Port     | `5432`                                   |
 | Database | `campusfind`                             |
 | User     | `campusfind`                             |
-| Password | `campusfind`                             |
+| Password | isi `POSTGRES_PASSWORD` di `.env`        |
 | JDBC URL | `jdbc:postgresql://localhost:5432/campusfind` |
 
-Nilai ini sudah ada di `database.properties` (diabaikan git). Ubah di
-`docker-compose.yml` bila ingin kredensial lain.
+Nilai di atas adalah default. Untuk mengubahnya, edit `.env` dan samakan
+`database.properties` (keduanya diabaikan git):
+
+| `.env`              | `database.properties`           |
+| :------------------ | :------------------------------ |
+| `POSTGRES_PORT`     | port di `db.url`                |
+| `POSTGRES_DB`       | nama database di akhir `db.url` |
+| `POSTGRES_USER`     | `db.user`                       |
+| `POSTGRES_PASSWORD` | `db.password`                   |
+
+User, password, dan nama database hanya diterapkan saat volume pertama kali dibuat.
+Mengubahnya setelah itu tidak berpengaruh pada database yang sudah ada.
 
 ## 3. Uji koneksi dari aplikasi
 
@@ -66,7 +84,7 @@ mvn -q compile exec:java -Dexec.mainClass=com.campusfind.tools.DatabaseConnectio
    - **Port**: `5432`
    - **Database**: `campusfind`
    - **Username**: `campusfind`
-   - **Password**: `campusfind`
+   - **Password**: isi `POSTGRES_PASSWORD` di `.env`
    - Centang **Save password** bila tidak ingin mengetik ulang.
 5. Klik **Test Connection**. Bila DBeaver menawarkan mengunduh driver PostgreSQL,
    klik **Download** lalu tunggu selesai. Harus muncul pesan *Connected*.

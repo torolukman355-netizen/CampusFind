@@ -1,5 +1,6 @@
 # Salin file ini menjadi database.properties lalu sesuaikan nilainya.
 # database.properties diabaikan oleh git agar kredensial tidak masuk repositori.
+# Untuk Docker: port, nama database, user, dan password harus sama dengan .env.
 db.url=jdbc:postgresql://localhost:5432/campusfind
 db.user=campusfind
 db.password=campusfind
