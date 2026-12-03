@@ -754,10 +754,16 @@ public class PetugasPage extends JPanel {
         return btn;
     }
 
+    /** Indeks baris terpilih pada model (bukan pada tampilan yang bisa tersaring); -1 bila tidak ada. */
+    private static int barisModelTerpilih(JTable table) {
+        int row = table.getSelectedRow();
+        return row == -1 ? -1 : table.convertRowIndexToModel(row);
+    }
+
     private void setupTableSelection(JTable table, String tipeTab) {
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && table.getSelectedRow() != -1) {
-                tampilkanDetailBaris(table.getSelectedRow(), tipeTab);
+                tampilkanDetailBaris(barisModelTerpilih(table), tipeTab);
             }
         });
     }
@@ -856,8 +862,7 @@ public class PetugasPage extends JPanel {
                 actionButtonPanel.add(btnKonfirmasiCocok);
             }
         } else if ("INVENTARIS".equals(tipeTab)) {
-            int modelRow = tblInventaris.convertRowIndexToModel(row);
-            String id = (String) modelInventaris.getValueAt(modelRow, 0);
+            String id = (String) modelInventaris.getValueAt(row, 0);
             itemService.findById(id).ifPresent(item -> {
                 currentDetailItem = item;
                 tampilkanFoto(item);
@@ -916,7 +921,7 @@ public class PetugasPage extends JPanel {
     // =========================================================================
 
     private void aksiTerimaLaporan() {
-        int row = tblVerifikasi.getSelectedRow();
+        int row = barisModelTerpilih(tblVerifikasi);
         if (row == -1) return;
 
         String id = (String) modelVerifikasi.getValueAt(row, 0);
@@ -937,7 +942,7 @@ public class PetugasPage extends JPanel {
     }
 
     private void aksiTolakLaporan() {
-        int row = tblVerifikasi.getSelectedRow();
+        int row = barisModelTerpilih(tblVerifikasi);
         if (row == -1) return;
 
         String alasan = JOptionPane.showInputDialog(this,
@@ -1088,7 +1093,7 @@ public class PetugasPage extends JPanel {
     }
 
     private void aksiSetujuiKlaim() {
-        int row = tblKlaim.getSelectedRow();
+        int row = barisModelTerpilih(tblKlaim);
         if (row == -1) return;
 
         String idKlaim = (String) modelKlaim.getValueAt(row, 0);
@@ -1111,7 +1116,7 @@ public class PetugasPage extends JPanel {
     }
 
     private void aksiTolakKlaim() {
-        int row = tblKlaim.getSelectedRow();
+        int row = barisModelTerpilih(tblKlaim);
         if (row == -1) return;
 
         String alasan = JOptionPane.showInputDialog(this,
@@ -1137,7 +1142,7 @@ public class PetugasPage extends JPanel {
     }
 
     private void aksiKonfirmasiCocok() {
-        int row = tblMatching.getSelectedRow();
+        int row = barisModelTerpilih(tblMatching);
         if (row == -1 || row >= daftarKandidatCocok.size()) return;
 
         MatchPair match = daftarKandidatCocok.get(row);
@@ -1167,10 +1172,9 @@ public class PetugasPage extends JPanel {
     }
 
     private void aksiUpdateLokasiSimpan() {
-        int selectedRow = tblInventaris.getSelectedRow();
-        if (selectedRow == -1) return;
+        int modelRow = barisModelTerpilih(tblInventaris);
+        if (modelRow == -1) return;
 
-        int modelRow = tblInventaris.convertRowIndexToModel(selectedRow);
         String itemId = (String) modelInventaris.getValueAt(modelRow, 0);
         Item item = itemService.findById(itemId).orElse(null);
         if (item == null) return;
@@ -1212,7 +1216,7 @@ public class PetugasPage extends JPanel {
     }
 
     private void aksiSerahTerimaBarang() {
-        int row = tblSerahTerima.getSelectedRow();
+        int row = barisModelTerpilih(tblSerahTerima);
         if (row == -1) return;
 
         String id = (String) modelSerahTerima.getValueAt(row, 0);
