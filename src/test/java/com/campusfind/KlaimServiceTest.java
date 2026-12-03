@@ -1,5 +1,7 @@
 package com.campusfind;
 
+import com.campusfind.exception.CampusFindException.BarangTidakTersediaException;
+import com.campusfind.exception.CampusFindException.KlaimGandaException;
 import com.campusfind.model.Item;
 import com.campusfind.model.ItemFactory;
 import com.campusfind.model.JenisLaporan;
@@ -11,19 +13,18 @@ import com.campusfind.model.Petugas;
 import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
-import com.campusfind.repository.InMemoryItemRepository;
-import com.campusfind.repository.InMemoryKlaimRepository;
-import com.campusfind.repository.InMemoryNotificationRepository;
-import com.campusfind.repository.InMemoryPosRepository;
-import com.campusfind.repository.ItemRepository;
-import com.campusfind.repository.KlaimRepository;
-import com.campusfind.repository.NotificationRepository;
-import com.campusfind.repository.PosRepository;
-import com.campusfind.service.BarangTidakTersediaException;
-import com.campusfind.service.KlaimGandaException;
+import com.campusfind.repository.InMemoryRepositories.InMemoryItemRepository;
+import com.campusfind.repository.InMemoryRepositories.InMemoryKlaimRepository;
+import com.campusfind.repository.InMemoryRepositories.InMemoryNotificationRepository;
+import com.campusfind.repository.InMemoryRepositories.InMemoryPosRepository;
+import com.campusfind.repository.Repositories.ItemRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
+import com.campusfind.repository.Repositories.NotificationRepository;
+import com.campusfind.repository.Repositories.PosRepository;
 import com.campusfind.service.KlaimService;
-import com.campusfind.service.MatchingStrategy;
-import com.campusfind.service.TokenOverlapStrategy;
+import com.campusfind.service.Matching.MatchingStrategy;
+import com.campusfind.service.Matching.TokenOverlapStrategy;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

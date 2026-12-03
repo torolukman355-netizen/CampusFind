@@ -1,8 +1,9 @@
 package com.campusfind;
 
 import com.campusfind.model.SesiLayanan;
-import com.campusfind.validation.KlaimValidator;
 import com.campusfind.validation.ValidationResult;
+import com.campusfind.validation.Validators.KlaimValidator;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

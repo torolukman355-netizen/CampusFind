@@ -1,20 +1,21 @@
 package com.campusfind.ui.pages;
 
-import com.campusfind.exception.AksesDitolakException;
+import com.campusfind.exception.CampusFindException.AksesDitolakException;
 import com.campusfind.model.Item;
 import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KandidatCocokItem;
 import com.campusfind.model.Klaim;
 import com.campusfind.model.NotificationType;
 import com.campusfind.model.Petugas;
+import com.campusfind.model.PosPenyimpanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
-import com.campusfind.repository.KlaimRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.ItemService;
 import com.campusfind.service.KandidatService;
-import com.campusfind.service.HybridMatchingConfig;
-import com.campusfind.service.TokenOverlapStrategy;
+import com.campusfind.service.Matching.HybridMatchingConfig;
+import com.campusfind.service.Matching.TokenOverlapStrategy;
 import com.campusfind.model.HasilKecocokanCiri;
 import com.campusfind.service.KlaimService;
 import com.campusfind.service.NotificationService;
@@ -22,6 +23,7 @@ import com.campusfind.service.PetugasService;
 import com.campusfind.service.ServicePolicy;
 import com.campusfind.ui.components.ItemDetailDialog;
 import com.campusfind.ui.components.ItemImages;
+import com.campusfind.ui.components.PosComboBox;
 import com.campusfind.ui.components.VectorIcon;
 import com.campusfind.ui.theme.Fonts;
 
@@ -54,6 +56,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableRowSorter;
+
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -63,8 +66,8 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Graphics;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
@@ -146,11 +149,13 @@ public class PetugasPage extends JPanel {
         final Item hilang;
         final Item temuan;
         final int skor;
+        final List<String> alasan;
 
-        public MatchPair(Item hilang, Item temuan, int skor) {
+        public MatchPair(Item hilang, KandidatCocokItem kandidat) {
             this.hilang = hilang;
-            this.temuan = temuan;
-            this.skor = skor;
+            this.temuan = kandidat.getItemTemuan();
+            this.skor = kandidat.getSkor();
+            this.alasan = kandidat.getMatchResult().getAlasan();
         }
 
         public Item getHilang() { return hilang; }
@@ -833,6 +838,7 @@ public class PetugasPage extends JPanel {
                         "  REKOMENDASI SMART MATCHING (US-015)\n" +
                         "========================================\n" +
                         "Skor Kemiripan : " + match.skor + "% (Ambang Batas >= " + ServicePolicy.MIN_SKOR_KANDIDAT + "%)\n\n" +
+                        "Alasan rekomendasi:\n- " + String.join("\n- ", match.alasan) + "\n\n" +
                         "--- LAPORAN HILANG ---\n" +
                         "ID Barang : " + match.hilang.getId() + "\n" +
                         "Nama      : " + match.hilang.getNama() + "\n" +
@@ -850,7 +856,8 @@ public class PetugasPage extends JPanel {
                 actionButtonPanel.add(btnKonfirmasiCocok);
             }
         } else if ("INVENTARIS".equals(tipeTab)) {
-            String id = (String) modelInventaris.getValueAt(row, 0);
+            int modelRow = tblInventaris.convertRowIndexToModel(row);
+            String id = (String) modelInventaris.getValueAt(modelRow, 0);
             itemService.findById(id).ifPresent(item -> {
                 currentDetailItem = item;
                 tampilkanFoto(item);
@@ -974,7 +981,7 @@ public class PetugasPage extends JPanel {
                                 itemBaru.getId(), itemBaru.getPelapor().getNomorIdentitas());
                         for (KandidatCocokItem k : kandidat) {
                             if (k.getSkor() >= ServicePolicy.MIN_SKOR_KANDIDAT) {
-                                temuanBaru.add(new MatchPair(itemBaru, k.getItemTemuan(), k.getSkor()));
+                                temuanBaru.add(new MatchPair(itemBaru, k));
                             }
                         }
                     } else if (itemBaru.getJenis() == JenisLaporan.TEMUAN) {
@@ -985,7 +992,7 @@ public class PetugasPage extends JPanel {
                                 for (KandidatCocokItem k : kandidat) {
                                     if (k.getItemTemuan().getId().equals(itemBaru.getId())
                                             && k.getSkor() >= ServicePolicy.MIN_SKOR_KANDIDAT) {
-                                        temuanBaru.add(new MatchPair(hilang, itemBaru, k.getSkor()));
+                                        temuanBaru.add(new MatchPair(hilang, k));
                                     }
                                 }
                             }
@@ -1047,7 +1054,7 @@ public class PetugasPage extends JPanel {
                                     hilang.getId(), hilang.getPelapor().getNomorIdentitas());
                             for (KandidatCocokItem k : kandidat) {
                                 if (k.getSkor() >= ServicePolicy.MIN_SKOR_KANDIDAT) {
-                                    list.add(new MatchPair(hilang, k.getItemTemuan(), k.getSkor()));
+                                    list.add(new MatchPair(hilang, k));
                                 }
                             }
                         } catch (Exception ex) {
@@ -1160,34 +1167,47 @@ public class PetugasPage extends JPanel {
     }
 
     private void aksiUpdateLokasiSimpan() {
-        int row = tblInventaris.getSelectedRow();
-        if (row == -1) return;
+        int selectedRow = tblInventaris.getSelectedRow();
+        if (selectedRow == -1) return;
 
-        String id = (String) modelInventaris.getValueAt(row, 0);
-        Item item = itemService.findById(id).orElse(null);
+        int modelRow = tblInventaris.convertRowIndexToModel(selectedRow);
+        String itemId = (String) modelInventaris.getValueAt(modelRow, 0);
+        Item item = itemService.findById(itemId).orElse(null);
         if (item == null) return;
 
         if (item.getJenis() != JenisLaporan.TEMUAN) {
-            JOptionPane.showMessageDialog(this,
-                    "Sistem Menolak: Lokasi penyimpanan fisik HANYA dapat diisi pada barang berjenis TEMUAN!\n" +
-                            "(Barang Hilang berada di luar kepemilikan fisik pos).",
-                    "Akses Ditolak (US-013)", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Pos penyimpanan hanya dapat diatur untuk barang temuan.",
+                    "Atur Pos Penyimpanan", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        String currentLoc = petugasService.getLokasiSimpan(item);
-        String lokasiBaru = JOptionPane.showInputDialog(this,
-                "Masukkan lokasi penyimpanan fisik di Pos Satpam (contoh: 'Loker B-2 Ruang Satpam'):",
-                "-".equals(currentLoc) ? "Loker B-2 Ruang Satpam" : currentLoc);
-        if (lokasiBaru == null || lokasiBaru.trim().isEmpty()) return;
-
         try {
-            petugasService.aturLokasiPenyimpanan(id, lokasiBaru.trim(), getCurrentPetugas());
-            JOptionPane.showMessageDialog(this, "Lokasi penyimpanan fisik berhasil diperbarui menjadi: " + lokasiBaru.trim(),
-                    "Lokasi Tersimpan (US-013)", JOptionPane.INFORMATION_MESSAGE);
+            List<PosPenyimpanan> daftarPos = petugasService.daftarPosPenyimpanan();
+            if (daftarPos.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Belum ada pos di Daftar Pos Jaga.",
+                        "Atur Pos Penyimpanan", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            PosComboBox posCombo = new PosComboBox(daftarPos);
+            posCombo.pilihPos(item.getPosId());
+            int jawaban = JOptionPane.showConfirmDialog(this, posCombo, "Pilih Pos Penyimpanan",
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            if (jawaban != JOptionPane.OK_OPTION) return;
+
+            PosPenyimpanan pos = posCombo.getPosTerpilih();
+            if (pos == null) {
+                JOptionPane.showMessageDialog(this, "Pilih salah satu pos dari daftar.",
+                        "Atur Pos Penyimpanan", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            petugasService.aturPosPenyimpanan(itemId, pos.getId(), getCurrentPetugas());
             refreshAllQueues();
+            JOptionPane.showMessageDialog(this, "Pos penyimpanan diperbarui ke " + pos.getNama() + ".",
+                    "Lokasi Tersimpan", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Ditolak", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Gagal Mengatur Pos", JOptionPane.ERROR_MESSAGE);
         }
     }
 

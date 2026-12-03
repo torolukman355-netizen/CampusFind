@@ -478,34 +478,6 @@ public class LoginPage extends JPanel {
         subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
         card.add(subtitle);
 
-        card.add(Box.createVerticalStrut(10));
-
-        // Notice Banner
-        JPanel banner = new JPanel(new BorderLayout(8, 0)) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(0xFE, 0xF3, 0xC7));
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
-                g2.setColor(new Color(0xFD, 0xE6, 0x8A));
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        banner.setOpaque(false);
-        banner.setBorder(new EmptyBorder(6, 10, 6, 10));
-        banner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        banner.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JLabel bannerIcon = new JLabel(new OfficerBadgeIcon(16, new Color(0xB4, 0x53, 0x09)));
-        JLabel bannerText = new JLabel("<html><body style='width: 320px; font-size: 10px; color: #92400E;'>"
-                + "<b>Pendaftaran mandiri khusus Mahasiswa.</b> Petugas & Admin mendapatkan akses langsung dari Administrator kampus.</body></html>");
-        banner.add(bannerIcon, BorderLayout.WEST);
-        banner.add(bannerText, BorderLayout.CENTER);
-        card.add(banner);
-
         card.add(Box.createVerticalStrut(12));
 
         // 1. Nama Lengkap
@@ -1012,6 +984,8 @@ public class LoginPage extends JPanel {
         private final String placeholder;
         private boolean error = false;
         private boolean focused = false;
+        private boolean passwordVisible = false;
+        private char defaultEchoChar;
 
         public CustomPasswordField(String text, Icon leadingIcon) {
             this(text, "", leadingIcon);
@@ -1025,10 +999,15 @@ public class LoginPage extends JPanel {
         }
 
         private void init() {
+            this.defaultEchoChar = getEchoChar();
+            if (this.defaultEchoChar == 0) {
+                this.defaultEchoChar = '•';
+                setEchoChar(this.defaultEchoChar);
+            }
             setFont(Fonts.sans(13.5f, Font.PLAIN));
             setForeground(TEXT_DARK);
             setOpaque(false);
-            setBorder(new EmptyBorder(8, 42, 8, 12));
+            setBorder(new EmptyBorder(8, 42, 8, 40));
             setCaretColor(PRIMARY_INDIGO);
             setPreferredSize(new Dimension(368, 44));
             setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
@@ -1044,6 +1023,26 @@ public class LoginPage extends JPanel {
                 public void focusLost(FocusEvent e) {
                     focused = false;
                     repaint();
+                }
+            });
+
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    if (e.getX() >= getWidth() - 38) {
+                        passwordVisible = !passwordVisible;
+                        setEchoChar(passwordVisible ? (char) 0 : defaultEchoChar);
+                        repaint();
+                    }
+                }
+            });
+
+            addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+                @Override
+                public void mouseMoved(MouseEvent e) {
+                    setCursor(e.getX() >= getWidth() - 38
+                            ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+                            : Cursor.getPredefinedCursor(Cursor.TEXT_CURSOR));
                 }
             });
         }
@@ -1100,7 +1099,30 @@ public class LoginPage extends JPanel {
             }
             g3.draw(new RoundRectangle2D.Float(1, 1, w - 2, h - 2, r, r));
 
+            // Eye Toggle Icon (kanan)
+            drawEyeIcon(g3, w - 29, (h - 16) / 2, passwordVisible);
+
             g3.dispose();
+        }
+
+        private static void drawEyeIcon(Graphics2D g2, int x, int y, boolean visible) {
+            Graphics2D g = (Graphics2D) g2.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.translate(x, y);
+            g.setColor(visible ? PRIMARY_INDIGO : new Color(0x64, 0x74, 0x8B));
+            g.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+
+            java.awt.geom.Path2D eye = new java.awt.geom.Path2D.Double();
+            eye.moveTo(1, 8);
+            eye.curveTo(4, 3, 14, 3, 17, 8);
+            eye.curveTo(14, 13, 4, 13, 1, 8);
+            g.draw(eye);
+            g.draw(new java.awt.geom.Ellipse2D.Double(6.5, 5.5, 5, 5));
+
+            if (!visible) {
+                g.drawLine(3, 14, 15, 2);
+            }
+            g.dispose();
         }
 
         @Override

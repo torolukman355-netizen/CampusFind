@@ -5,8 +5,9 @@ import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.MatchResult;
 import com.campusfind.model.NotificationType;
 import com.campusfind.model.StatusItem;
-import com.campusfind.repository.ItemRepository;
-import com.campusfind.repository.NotificationRepository;
+import com.campusfind.repository.Repositories.ItemRepository;
+import com.campusfind.repository.Repositories.NotificationRepository;
+import com.campusfind.service.Matching.CandidateMatchingStrategy;
 
 import java.util.List;
 import java.util.Objects;

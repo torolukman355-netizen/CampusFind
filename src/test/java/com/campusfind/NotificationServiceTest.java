@@ -3,9 +3,10 @@ package com.campusfind;
 import com.campusfind.model.Notification;
 import com.campusfind.model.NotificationType;
 import com.campusfind.repository.FileDataStore;
-import com.campusfind.repository.FileNotificationRepository;
-import com.campusfind.repository.NotificationRepository;
+import com.campusfind.repository.FileRepositories.FileNotificationRepository;
+import com.campusfind.repository.Repositories.NotificationRepository;
 import com.campusfind.service.NotificationService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

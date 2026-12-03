@@ -1,13 +1,14 @@
 package com.campusfind;
 
 import com.campusfind.model.Admin;
-import com.campusfind.repository.InMemoryItemRepository;
-import com.campusfind.repository.InMemoryKlaimRepository;
-import com.campusfind.repository.InMemoryPosRepository;
-import com.campusfind.repository.KlaimRepository;
+import com.campusfind.repository.InMemoryRepositories.InMemoryItemRepository;
+import com.campusfind.repository.InMemoryRepositories.InMemoryKlaimRepository;
+import com.campusfind.repository.InMemoryRepositories.InMemoryPosRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.ItemService;
 import com.campusfind.ui.pages.AdminPage;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

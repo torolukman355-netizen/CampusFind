@@ -19,7 +19,7 @@ Modul petugas menggunakan representasi `String` bebas untuk status laporan dan k
 | `DIKLAIM` | `TEMUAN` | `StatusItem.DALAM_PROSES_KLAIM` | Klaim telah diajukan/disetujui, barang dikunci dari pengajuan lain. |
 | `DIKEMBALIKAN` | `TEMUAN` | `StatusItem.DISERAHKAN` | Barang telah diserahterimakan kepada pemilik sah secara fisik di pos. |
 
-Gunakan kelas adapter: `com.campusfind.integration.StatusMapper.toStatusItem(statusString, jenis)` dan `StatusMapper.toStatusTeman(statusItem)`.
+Gunakan kelas adapter: `com.campusfind.integration.Integration.StatusMapper.toStatusItem(statusString, jenis)` dan `StatusMapper.toStatusTeman(statusItem)`.
 
 ### 1.2 Format Status Klaim Terpadu (`KlaimStatusFormatter`)
 
@@ -28,6 +28,8 @@ Modul CampusFind memisahkannya menjadi field `StatusKlaim status` dan `String al
 
 Gunakan kelas adapter:
 ```java
+import com.campusfind.integration.Integration.KlaimStatusFormatter;
+
 // Modul CampusFind -> Modul Petugas:
 String formatted = KlaimStatusFormatter.format(klaim.getStatus(), klaim.getAlasanPenolakan());
 // Hasil: "DITOLAK (Ciri fisik remote tidak cocok)" atau "DISETUJUI"
@@ -176,13 +178,13 @@ Berikut adalah titik-titik pada file teman yang direkomendasikan untuk mendelega
 
 1. **Stub Skor Pencocokan Tetap (85 vs Evaluasi Pembobotan):**
    - *Kondisi saat ini*: `PetugasDashboardPanel` menetapkan skor tetap 85 jika kategori cocok.
-   - *Rekomendasi*: Integrasikan dengan `WeightedAttributeStrategy` yang menghitung nama barang (30%), deskripsi (20%), lokasi (20%), kronologi waktu (20%), dan atribut spesifik (10%), serta override 100% untuk nomor seri identik.
+   - *Rekomendasi*: Integrasikan dengan `Matching.WeightedAttributeStrategy` yang menghitung nama barang (30%), deskripsi (20%), lokasi (20%), kronologi waktu (20%), dan atribut spesifik (10%), serta override 100% untuk nomor seri identik.
 2. **Penggabungan Status dan Alasan (`String` gabungan):**
    - *Kondisi saat ini*: String `"DITOLAK (alasan)"` rawan korupsi jika alasan memuat karakter kurung `)` atau tanda kutip.
    - *Rekomendasi*: Gunakan `KlaimStatusFormatter` sebagai adapter sementara, dan buat field terpisah `alasanPenolakan` di masa mendatang.
 3. **Pembangkitan ID Laporan Berisiko Tabrakan:**
    - *Kondisi saat ini*: ID dibuat dari `System.currentTimeMillis() % 10000`, yang menghasilkan domain angka sempit 0–9999.
-   - *Rekomendasi*: Gunakan generator terurut `ARC-%04d` atau UUID seperti pada `FileItemRepository.nextId()`.
+   - *Rekomendasi*: Gunakan generator terurut `ARC-%04d` atau UUID seperti pada `FileRepositories.FileItemRepository.nextId()`.
 4. **Identitas Pengguna pada Model Laporan Teman:**
    - *Kondisi saat ini*: `LaporanMahasiswaItem` hanya mencatat nama mahasiswa tanpa NIM.
    - *Rekomendasi*: Tambahkan field `nomorIdentitas` (NIM) agar pengiriman notifikasi in-app dapat ditargetkan tepat sasaran kepada pelapor barang.

@@ -2,6 +2,7 @@ package com.campusfind.repository;
 
 import com.campusfind.model.Notification;
 import com.campusfind.model.NotificationType;
+import com.campusfind.repository.Repositories.NotificationRepository;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

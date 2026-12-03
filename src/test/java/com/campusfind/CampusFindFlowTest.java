@@ -1,7 +1,7 @@
 package com.campusfind;
 
-import com.campusfind.exception.AksesDitolakException;
-import com.campusfind.exception.ValidationException;
+import com.campusfind.exception.CampusFindException.AksesDitolakException;
+import com.campusfind.exception.CampusFindException.ValidationException;
 import com.campusfind.model.Admin;
 import com.campusfind.model.Item;
 import com.campusfind.model.JenisLaporan;
@@ -12,31 +12,33 @@ import com.campusfind.model.Mahasiswa;
 import com.campusfind.model.Notification;
 import com.campusfind.model.NotificationType;
 import com.campusfind.model.Petugas;
+import com.campusfind.model.PosPenyimpanan;
 import com.campusfind.model.Role;
 import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
-import com.campusfind.repository.InMemoryItemRepository;
-import com.campusfind.repository.InMemoryKlaimRepository;
-import com.campusfind.repository.InMemoryNotificationRepository;
-import com.campusfind.repository.InMemoryPetugasAuditRepository;
-import com.campusfind.repository.InMemoryPosRepository;
-import com.campusfind.repository.ItemRepository;
-import com.campusfind.repository.KlaimRepository;
-import com.campusfind.repository.NotificationRepository;
-import com.campusfind.repository.PosRepository;
-import com.campusfind.repository.UserRepository;
+import com.campusfind.repository.InMemoryRepositories.InMemoryItemRepository;
+import com.campusfind.repository.InMemoryRepositories.InMemoryKlaimRepository;
+import com.campusfind.repository.InMemoryRepositories.InMemoryNotificationRepository;
+import com.campusfind.repository.InMemoryRepositories.InMemoryPetugasAuditRepository;
+import com.campusfind.repository.InMemoryRepositories.InMemoryPosRepository;
+import com.campusfind.repository.Repositories.ItemRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
+import com.campusfind.repository.Repositories.NotificationRepository;
+import com.campusfind.repository.Repositories.PosRepository;
+import com.campusfind.repository.Repositories.UserRepository;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.AuthService;
 import com.campusfind.service.ItemService;
 import com.campusfind.service.KandidatNotifier;
 import com.campusfind.service.KandidatService;
 import com.campusfind.service.KlaimService;
+import com.campusfind.service.Matching.TokenOverlapStrategy;
+import com.campusfind.service.Matching.WeightedAttributeStrategy;
 import com.campusfind.service.NotificationService;
 import com.campusfind.service.PetugasService;
 import com.campusfind.service.StatistikService;
-import com.campusfind.service.TokenOverlapStrategy;
-import com.campusfind.service.WeightedAttributeStrategy;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -94,6 +96,8 @@ class CampusFindFlowTest {
         itemRepository = new InMemoryItemRepository();
         klaimRepository = new InMemoryKlaimRepository();
         posRepository = new InMemoryPosRepository();
+        posRepository.save(new PosPenyimpanan("POS-0001", "Pos Satpam Perpustakaan",
+                "Perpustakaan Lt. 1", "POS PERPUS"));
         notificationRepository = new InMemoryNotificationRepository();
         userRepository = new InMemoryUserRepository();
 

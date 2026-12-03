@@ -1,5 +1,7 @@
 package com.campusfind.repository;
 
+import com.campusfind.repository.Repositories.PetugasAuditRepository;
+
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;

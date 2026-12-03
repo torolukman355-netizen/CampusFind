@@ -1,5 +1,7 @@
 package com.campusfind.repository;
 
+import com.campusfind.repository.Repositories.AuditLogRepository;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;

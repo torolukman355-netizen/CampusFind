@@ -1,6 +1,6 @@
 package com.campusfind.tools;
 
-import com.campusfind.exception.StorageException;
+import com.campusfind.exception.CampusFindException.StorageException;
 import com.campusfind.model.DataSnapshot;
 import com.campusfind.model.Item;
 import com.campusfind.model.Klaim;

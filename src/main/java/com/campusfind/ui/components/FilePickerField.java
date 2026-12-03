@@ -1,6 +1,6 @@
 package com.campusfind.ui.components;
 
-import com.campusfind.ui.icons.CloudUploadIcon;
+import com.campusfind.ui.icons.Icons.CloudUploadIcon;
 import com.campusfind.ui.theme.Fonts;
 import com.campusfind.ui.theme.Theme;
 
@@ -8,6 +8,7 @@ import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.filechooser.FileNameExtensionFilter;
+
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -15,8 +16,8 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Graphics;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;

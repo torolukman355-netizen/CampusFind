@@ -1,6 +1,6 @@
 package com.campusfind.service;
 
-import com.campusfind.exception.AksesDitolakException;
+import com.campusfind.exception.CampusFindException.AksesDitolakException;
 import com.campusfind.model.HakAkses;
 import com.campusfind.model.Role;
 

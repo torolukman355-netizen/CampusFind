@@ -2,7 +2,7 @@ package com.campusfind.service;
 
 import com.campusfind.model.Klaim;
 import com.campusfind.model.StatusKlaim;
-import com.campusfind.repository.KlaimRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
 
 import java.io.IOException;
 import java.nio.file.Files;

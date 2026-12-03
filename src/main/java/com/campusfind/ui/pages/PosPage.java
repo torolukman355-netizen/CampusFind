@@ -6,8 +6,8 @@ import com.campusfind.ui.components.FooterBar;
 import com.campusfind.ui.components.PageHeader;
 import com.campusfind.ui.components.ResponsivePage;
 import com.campusfind.ui.components.RoundedPanel;
-import com.campusfind.ui.icons.PinIcon;
-import com.campusfind.ui.icons.ShieldIcon;
+import com.campusfind.ui.icons.Icons.PinIcon;
+import com.campusfind.ui.icons.Icons.ShieldIcon;
 import com.campusfind.ui.theme.Fonts;
 import com.campusfind.ui.theme.Theme;
 
@@ -16,6 +16,7 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
