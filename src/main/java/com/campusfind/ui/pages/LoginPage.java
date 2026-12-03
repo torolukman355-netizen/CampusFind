@@ -478,34 +478,6 @@ public class LoginPage extends JPanel {
         subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
         card.add(subtitle);
 
-        card.add(Box.createVerticalStrut(10));
-
-        // Notice Banner
-        JPanel banner = new JPanel(new BorderLayout(8, 0)) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(0xFE, 0xF3, 0xC7));
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
-                g2.setColor(new Color(0xFD, 0xE6, 0x8A));
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        banner.setOpaque(false);
-        banner.setBorder(new EmptyBorder(6, 10, 6, 10));
-        banner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        banner.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JLabel bannerIcon = new JLabel(new OfficerBadgeIcon(16, new Color(0xB4, 0x53, 0x09)));
-        JLabel bannerText = new JLabel("<html><body style='width: 320px; font-size: 10px; color: #92400E;'>"
-                + "<b>Pendaftaran mandiri khusus Mahasiswa.</b> Petugas & Admin mendapatkan akses langsung dari Administrator kampus.</body></html>");
-        banner.add(bannerIcon, BorderLayout.WEST);
-        banner.add(bannerText, BorderLayout.CENTER);
-        card.add(banner);
-
         card.add(Box.createVerticalStrut(12));
 
         // 1. Nama Lengkap
