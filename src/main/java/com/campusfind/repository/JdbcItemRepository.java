@@ -7,6 +7,7 @@ import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KategoriBarang;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.User;
+import com.campusfind.repository.Repositories.ItemRepository;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

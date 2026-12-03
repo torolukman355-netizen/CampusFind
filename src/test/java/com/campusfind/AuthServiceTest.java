@@ -1,10 +1,11 @@
 package com.campusfind;
 
-import com.campusfind.exception.AksesDitolakException;
+import com.campusfind.exception.CampusFindException.AksesDitolakException;
 import com.campusfind.model.Role;
 import com.campusfind.model.User;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.AuthService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -91,7 +92,7 @@ class AuthServiceTest {
     @Test
     @DisplayName("Pendaftaran akun Mahasiswa berhasil dengan data valid")
     void daftarMahasiswaBerhasil() {
-        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
+        com.campusfind.repository.FileRepositories.FileUserRepository userRepo = new com.campusfind.repository.FileRepositories.FileUserRepository();
         AuthService serviceWithRepo = new AuthService(session, userRepo);
 
         com.campusfind.model.Mahasiswa mhs = serviceWithRepo.daftarMahasiswa(
@@ -115,7 +116,7 @@ class AuthServiceTest {
     @Test
     @DisplayName("Pendaftaran Mahasiswa gagal jika NIM bukan 9 digit angka")
     void daftarMahasiswaNimTidakValid() {
-        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
+        com.campusfind.repository.FileRepositories.FileUserRepository userRepo = new com.campusfind.repository.FileRepositories.FileUserRepository();
         AuthService serviceWithRepo = new AuthService(session, userRepo);
 
         // Kurang dari 9 digit
@@ -132,7 +133,7 @@ class AuthServiceTest {
     @Test
     @DisplayName("Pendaftaran Mahasiswa gagal jika NIM atau Email sudah terdaftar")
     void daftarMahasiswaDuplikatDitolak() {
-        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
+        com.campusfind.repository.FileRepositories.FileUserRepository userRepo = new com.campusfind.repository.FileRepositories.FileUserRepository();
         AuthService serviceWithRepo = new AuthService(session, userRepo);
 
         serviceWithRepo.daftarMahasiswa("Mahasiswa 1", "111222333", "user1@student.kampus.ac", "rahasia1234");
@@ -197,7 +198,7 @@ class AuthServiceTest {
     @Test
     @DisplayName("Login email berhasil dengan kata sandi benar dan hash tidak disimpan sebagai teks biasa")
     void loginWithEmailBerhasil() {
-        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
+        com.campusfind.repository.FileRepositories.FileUserRepository userRepo = new com.campusfind.repository.FileRepositories.FileUserRepository();
         com.campusfind.model.Mahasiswa budi =
                 new com.campusfind.model.Mahasiswa("Budi Santoso", "123456789",
                         "budi@student.kampus.ac", "password123", true);
@@ -217,7 +218,7 @@ class AuthServiceTest {
     @Test
     @DisplayName("Login email dengan kata sandi salah ditolak tanpa membocorkan penyebabnya")
     void loginWithEmailSalahPasswordDitolak() {
-        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
+        com.campusfind.repository.FileRepositories.FileUserRepository userRepo = new com.campusfind.repository.FileRepositories.FileUserRepository();
         userRepo.save(new com.campusfind.model.Mahasiswa("Budi Santoso", "123456789",
                 "budi@student.kampus.ac", "password123", true));
         AuthService serviceWithRepo = new AuthService(session, userRepo);
@@ -232,7 +233,7 @@ class AuthServiceTest {
     @Test
     @DisplayName("Login email tidak dikenal ditolak dan tidak membuat akun otomatis")
     void loginWithEmailTidakDikenalDitolak() {
-        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
+        com.campusfind.repository.FileRepositories.FileUserRepository userRepo = new com.campusfind.repository.FileRepositories.FileUserRepository();
         AuthService serviceWithRepo = new AuthService(session, userRepo);
 
         assertThrows(AksesDitolakException.class, () ->
@@ -245,7 +246,7 @@ class AuthServiceTest {
     @Test
     @DisplayName("Akun nonaktif tidak dapat login meski kata sandi benar")
     void loginWithEmailAkunNonaktifDitolak() {
-        com.campusfind.repository.FileUserRepository userRepo = new com.campusfind.repository.FileUserRepository();
+        com.campusfind.repository.FileRepositories.FileUserRepository userRepo = new com.campusfind.repository.FileRepositories.FileUserRepository();
         userRepo.save(new com.campusfind.model.Petugas("Andi Pratama", "198703152012111002",
                 "andi@kampus.ac", "password123", false));
         AuthService serviceWithRepo = new AuthService(session, userRepo);

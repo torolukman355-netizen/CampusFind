@@ -3,24 +3,26 @@ package com.campusfind.ui.pages;
 import com.campusfind.model.Item;
 import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KategoriBarang;
+import com.campusfind.model.PosPenyimpanan;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.ItemService;
 import com.campusfind.service.PosService;
 import com.campusfind.ui.components.DateField;
-import com.campusfind.ui.components.ErrorLabel;
 import com.campusfind.ui.components.FilePickerField;
 import com.campusfind.ui.components.FlatButton;
 import com.campusfind.ui.components.FooterBar;
+import com.campusfind.ui.components.FormLabels.ErrorLabel;
 import com.campusfind.ui.components.PageHeader;
 import com.campusfind.ui.components.PlaceholderTextArea;
 import com.campusfind.ui.components.PlaceholderTextField;
+import com.campusfind.ui.components.PosComboBox;
 import com.campusfind.ui.components.ResponsivePage;
 import com.campusfind.ui.components.RoundedPanel;
-import com.campusfind.ui.components.StyledComboBox;
+import com.campusfind.ui.components.StyledInputs.StyledComboBox;
 import com.campusfind.ui.theme.Fonts;
 import com.campusfind.ui.theme.Theme;
-import com.campusfind.validation.LaporanValidator;
 import com.campusfind.validation.ValidationResult;
+import com.campusfind.validation.Validators.LaporanValidator;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -31,6 +33,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
+
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -39,8 +42,8 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Graphics;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
@@ -80,7 +83,7 @@ public class LaporPage extends ResponsivePage {
     private DateField tanggalField;
 
     private JPanel temuanExtraPanel;
-    private PlaceholderTextField tempatPenitipanField;
+    private PosComboBox posComboBox;
     private PlaceholderTextField ciriRahasiaField;
 
     private FilePickerField fotoPicker;
@@ -281,11 +284,11 @@ public class LaporPage extends ResponsivePage {
         temuanExtraPanel.setOpaque(false);
         temuanExtraPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        tempatPenitipanField = new PlaceholderTextField("mis. Pos Satpam Gerbang Utama");
+        posComboBox = new PosComboBox(posService.findAll());
         ciriRahasiaField = new PlaceholderTextField("Opsional · untuk verifikasi klaim");
 
         temuanExtraPanel.add(createTwoColRow(
-                createFieldCol("Tempat penitipan barang", null, tempatPenitipanField, null),
+                createFieldCol("Pos penyimpanan", null, posComboBox, null),
                 createFieldCol("Ciri rahasia", "(opsional)", ciriRahasiaField, null, Theme.TEXT_MUTED)
         ));
         temuanExtraPanel.add(Box.createVerticalStrut(16));
@@ -549,7 +552,7 @@ public class LaporPage extends ResponsivePage {
         nomorSeriField.setText("");
         lokasiField.setText("");
         tanggalField.setDate(LocalDate.now(clock));
-        tempatPenitipanField.setText("");
+        posComboBox.setSelectedIndex(-1);
         ciriRahasiaField.setText("");
         deskripsiArea.setText("");
         fotoPicker.clearFile();
@@ -589,11 +592,13 @@ public class LaporPage extends ResponsivePage {
             return;
         }
 
-        String tempatPenitipan = (jenis == JenisLaporan.TEMUAN && tempatPenitipanField != null)
-                ? tempatPenitipanField.getText().trim()
-                : null;
-        if (tempatPenitipan != null && tempatPenitipan.isEmpty()) tempatPenitipan = null;
-        String posId = tempatPenitipan;
+        if (jenis == JenisLaporan.TEMUAN && posComboBox.getItemCount() == 0) {
+            formError.setError("Belum ada pos di Daftar Pos Jaga.");
+            return;
+        }
+
+        PosPenyimpanan pos = jenis == JenisLaporan.TEMUAN ? posComboBox.getPosTerpilih() : null;
+        String posId = pos == null ? null : pos.getId();
 
         String ciriRahasia = (jenis == JenisLaporan.TEMUAN && ciriRahasiaField != null)
                 ? ciriRahasiaField.getText().trim()

@@ -6,10 +6,10 @@ import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KategoriBarang;
 import com.campusfind.model.PosPenyimpanan;
 import com.campusfind.model.StatusItem;
-import com.campusfind.repository.ItemRepository;
-import com.campusfind.repository.PosRepository;
-import com.campusfind.validation.LaporanValidator;
+import com.campusfind.repository.Repositories.ItemRepository;
+import com.campusfind.repository.Repositories.PosRepository;
 import com.campusfind.validation.ValidationResult;
+import com.campusfind.validation.Validators.LaporanValidator;
 
 import java.io.File;
 import java.io.IOException;
@@ -63,29 +63,8 @@ public class ItemService {
             throw new IllegalArgumentException(String.join("\n", result.getErrors()));
         }
 
-        // Resolusi pos penyimpanan / tempat penitipan (bisa berupa ID pos atau teks bebas yang diketik pengguna)
-        String resolvedPosId = null;
-        if (jenis == JenisLaporan.TEMUAN && posId != null && !posId.isBlank()) {
-            Optional<PosPenyimpanan> existing = posRepository.findById(posId.trim());
-            if (existing.isPresent()) {
-                resolvedPosId = existing.get().getId();
-            } else {
-                PosPenyimpanan matched = null;
-                for (PosPenyimpanan p : posRepository.findAll()) {
-                    if (p.getNama().equalsIgnoreCase(posId.trim())) {
-                        matched = p;
-                        break;
-                    }
-                }
-                if (matched == null) {
-                    String nextPosId = posRepository.nextId();
-                    String label = posId.trim().length() > 20 ? posId.trim().substring(0, 20).toUpperCase() : posId.trim().toUpperCase();
-                    matched = new PosPenyimpanan(nextPosId, posId.trim(), posId.trim(), label);
-                    posRepository.save(matched);
-                }
-                resolvedPosId = matched.getId();
-            }
-        }
+        PosPenyimpanan pos = jenis == JenisLaporan.TEMUAN ? cariPosTerdaftar(posId.trim()) : null;
+        String resolvedPosId = pos == null ? null : pos.getId();
 
         String id = itemRepository.nextId();
         // US-009/US-011: setiap laporan baru wajib masuk antrean verifikasi Petugas
@@ -114,11 +93,22 @@ public class ItemService {
         if (fotoBytes != null) {
             item.setFotoBytes(fotoBytes);
         }
+        if (pos != null) {
+            item.setTempatPenitipan(pos.getNama());
+        }
 
         itemRepository.save(item);
         LOG.info(() -> "Barang dilaporkan: " + item.kode() + " (" + jenis + ")");
         notifyItemCreated(item);
         return item;
+    }
+
+    private PosPenyimpanan cariPosTerdaftar(String pos) {
+        return posRepository.findById(pos)
+                .or(() -> posRepository.findAll().stream()
+                        .filter(terdaftar -> terdaftar.getNama().equalsIgnoreCase(pos))
+                        .findFirst())
+                .orElseThrow(() -> new IllegalArgumentException("Pilih pos penyimpanan yang terdaftar."));
     }
 
     public void addItemCreatedListener(ItemCreatedListener listener) {

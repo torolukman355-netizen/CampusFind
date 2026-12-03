@@ -1,6 +1,7 @@
 package com.campusfind.repository;
 
 import com.campusfind.model.PosPenyimpanan;
+import com.campusfind.repository.Repositories.PosRepository;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

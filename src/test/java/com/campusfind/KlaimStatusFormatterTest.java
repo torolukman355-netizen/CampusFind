@@ -1,7 +1,8 @@
 package com.campusfind;
 
-import com.campusfind.integration.KlaimStatusFormatter;
+import com.campusfind.integration.Integration.KlaimStatusFormatter;
 import com.campusfind.model.StatusKlaim;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

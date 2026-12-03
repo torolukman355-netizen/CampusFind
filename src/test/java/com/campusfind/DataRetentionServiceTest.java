@@ -5,9 +5,10 @@ import com.campusfind.model.Mahasiswa;
 import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusKlaim;
 import com.campusfind.repository.FileDataStore;
-import com.campusfind.repository.FileKlaimRepository;
-import com.campusfind.repository.KlaimRepository;
+import com.campusfind.repository.FileRepositories.FileKlaimRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
 import com.campusfind.service.DataRetentionService;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

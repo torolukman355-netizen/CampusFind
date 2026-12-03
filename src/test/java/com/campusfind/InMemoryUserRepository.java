@@ -2,7 +2,7 @@ package com.campusfind;
 
 import com.campusfind.model.Role;
 import com.campusfind.model.User;
-import com.campusfind.repository.UserRepository;
+import com.campusfind.repository.Repositories.UserRepository;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

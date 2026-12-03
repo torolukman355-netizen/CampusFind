@@ -1,6 +1,6 @@
 package com.campusfind.repository;
 
-import com.campusfind.exception.StorageException;
+import com.campusfind.exception.CampusFindException.StorageException;
 
 import java.sql.Connection;
 import java.sql.SQLException;

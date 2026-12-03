@@ -32,9 +32,10 @@ Aplikasi desktop Java Swing untuk manajemen laporan barang hilang dan temuan (*L
 ## Struktur Paket
 
 - `src/main/java/com/campusfind/model`: entitas domain (`User`, `Mahasiswa`, `Petugas`, `Admin`, `Item`, `Klaim`, `Notification`, `PosPenyimpanan`)
-- `src/main/java/com/campusfind/repository`: kontrak & implementasi persistensi (`Jdbc*Repository`, `DatabaseManager`, `DatabaseSchema`)
-- `src/main/java/com/campusfind/service`: logika bisnis (`AuthService`, `ItemService`, `KlaimService`, `PetugasService`, `KandidatService`, `StatistikService`)
-- `src/main/java/com/campusfind/validation`: validator input & kebijakan kata sandi (`PasswordPolicy`, `IdentitasValidator`, `LaporanValidator`, `KlaimValidator`)
+- `src/main/java/com/campusfind/repository`: kontrak `Repositories`, implementasi `Jdbc*Repository`, fallback `FileRepositories`, helper `JdbcSupport`, serta `DatabaseManager`/`DatabaseSchema`
+- `src/main/java/com/campusfind/service`: logika bisnis (`AuthService`, `ItemService`, `KlaimService`, `PetugasService`, `KandidatService`, `StatistikService`) dan modul matching (`Matching`)
+- `src/main/java/com/campusfind/validation`: seluruh aturan validasi di `Validators` serta hasilnya di `ValidationResult`
+- `src/main/java/com/campusfind/integration`: adapter modul Petugas di `Integration`
 - `src/main/java/com/campusfind/ui`: antarmuka Swing (`AppFrame`, `pages/`, `components/`, `theme/`)
 - `src/test/java/com/campusfind`: unit & integration tests (JUnit 5)
 

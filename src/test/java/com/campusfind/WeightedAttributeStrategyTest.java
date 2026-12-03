@@ -6,8 +6,9 @@ import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KategoriBarang;
 import com.campusfind.model.MatchResult;
 import com.campusfind.model.StatusItem;
-import com.campusfind.service.CandidateMatchingStrategy;
-import com.campusfind.service.WeightedAttributeStrategy;
+import com.campusfind.service.Matching.CandidateMatchingStrategy;
+import com.campusfind.service.Matching.WeightedAttributeStrategy;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

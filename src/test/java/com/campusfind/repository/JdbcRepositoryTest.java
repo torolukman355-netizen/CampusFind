@@ -1,6 +1,6 @@
 package com.campusfind.repository;
 
-import com.campusfind.exception.StorageException;
+import com.campusfind.exception.CampusFindException.StorageException;
 import com.campusfind.model.BarangElektronik;
 import com.campusfind.model.BarangNonElektronik;
 import com.campusfind.model.Item;
@@ -8,15 +8,16 @@ import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KategoriBarang;
 import com.campusfind.model.Klaim;
 import com.campusfind.model.Mahasiswa;
-import com.campusfind.model.Petugas;
-import com.campusfind.model.User;
 import com.campusfind.model.Notification;
 import com.campusfind.model.NotificationType;
+import com.campusfind.model.Petugas;
 import com.campusfind.model.PosPenyimpanan;
 import com.campusfind.model.Role;
 import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
+import com.campusfind.model.User;
+
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;

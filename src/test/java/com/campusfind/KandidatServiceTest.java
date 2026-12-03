@@ -8,10 +8,11 @@ import com.campusfind.model.KategoriBarang;
 import com.campusfind.model.MatchResult;
 import com.campusfind.model.StatusItem;
 import com.campusfind.repository.FileDataStore;
-import com.campusfind.repository.FileItemRepository;
-import com.campusfind.repository.ItemRepository;
-import com.campusfind.service.CandidateMatchingStrategy;
+import com.campusfind.repository.FileRepositories.FileItemRepository;
+import com.campusfind.repository.Repositories.ItemRepository;
 import com.campusfind.service.KandidatService;
+import com.campusfind.service.Matching.CandidateMatchingStrategy;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

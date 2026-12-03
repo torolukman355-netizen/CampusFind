@@ -1,19 +1,19 @@
 package com.campusfind.service;
 
-import com.campusfind.exception.AksesDitolakException;
-import com.campusfind.exception.NotFoundException;
-import com.campusfind.exception.ValidationException;
+import com.campusfind.exception.CampusFindException.AksesDitolakException;
+import com.campusfind.exception.CampusFindException.NotFoundException;
+import com.campusfind.exception.CampusFindException.ValidationException;
 import com.campusfind.model.Admin;
 import com.campusfind.model.HakAkses;
 import com.campusfind.model.Mahasiswa;
 import com.campusfind.model.Petugas;
 import com.campusfind.model.Role;
 import com.campusfind.model.User;
-import com.campusfind.repository.AuditLogRepository;
-import com.campusfind.repository.UserRepository;
-import com.campusfind.validation.IdentitasValidator;
-import com.campusfind.validation.PasswordPolicy;
+import com.campusfind.repository.Repositories.AuditLogRepository;
+import com.campusfind.repository.Repositories.UserRepository;
 import com.campusfind.validation.ValidationResult;
+import com.campusfind.validation.Validators.IdentitasValidator;
+import com.campusfind.validation.Validators.PasswordPolicy;
 
 import java.util.Objects;
 import java.util.Optional;

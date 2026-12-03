@@ -2,7 +2,7 @@ package com.campusfind.service;
 
 import com.campusfind.model.Notification;
 import com.campusfind.model.NotificationType;
-import com.campusfind.repository.NotificationRepository;
+import com.campusfind.repository.Repositories.NotificationRepository;
 
 import java.time.Clock;
 import java.time.LocalDateTime;

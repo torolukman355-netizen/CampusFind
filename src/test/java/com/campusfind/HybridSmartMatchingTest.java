@@ -7,12 +7,13 @@ import com.campusfind.model.KandidatCocokItem;
 import com.campusfind.model.KategoriBarang;
 import com.campusfind.model.MatchResult;
 import com.campusfind.model.StatusItem;
-import com.campusfind.repository.InMemoryItemRepository;
-import com.campusfind.service.FuzzyMatcher;
-import com.campusfind.service.HybridMatchingConfig;
+import com.campusfind.repository.InMemoryRepositories.InMemoryItemRepository;
 import com.campusfind.service.KandidatService;
-import com.campusfind.service.TextNormalizer;
-import com.campusfind.service.WeightedAttributeStrategy;
+import com.campusfind.service.Matching.FuzzyMatcher;
+import com.campusfind.service.Matching.HybridMatchingConfig;
+import com.campusfind.service.Matching.TextNormalizer;
+import com.campusfind.service.Matching.WeightedAttributeStrategy;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

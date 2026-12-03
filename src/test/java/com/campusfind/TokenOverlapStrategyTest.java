@@ -1,7 +1,8 @@
 package com.campusfind;
 
-import com.campusfind.service.MatchingStrategy;
-import com.campusfind.service.TokenOverlapStrategy;
+import com.campusfind.service.Matching.MatchingStrategy;
+import com.campusfind.service.Matching.TokenOverlapStrategy;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -88,7 +89,7 @@ class TokenOverlapStrategyTest {
     @Test
     @DisplayName("analisis merinci kata cocok dan tidak cocok beserta persentasenya")
     void analisisMerinciKata() {
-        var hasil = strategy.analisis("goresan di casing, stiker kucing", "ada baret pada case");
+        var hasil = new TokenOverlapStrategy().analisis("goresan di casing, stiker kucing", "ada baret pada case");
 
         assertEquals(50, hasil.skor());
         assertEquals(java.util.List.of("goresan", "casing"), hasil.kataCocok());
@@ -99,6 +100,6 @@ class TokenOverlapStrategyTest {
     @DisplayName("analisis tanpa ciri dari penemu ditandai tidak dapat dinilai")
     void analisisTanpaCiriPenemu() {
         org.junit.jupiter.api.Assertions.assertFalse(
-                strategy.analisis(null, "casing hitam").dapatDinilai());
+                new TokenOverlapStrategy().analisis(null, "casing hitam").dapatDinilai());
     }
 }
