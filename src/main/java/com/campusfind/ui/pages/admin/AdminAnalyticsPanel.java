@@ -31,7 +31,6 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
@@ -41,14 +40,15 @@ import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
-import java.time.LocalDate;
-import java.time.Month;
+import java.time.YearMonth;
 import java.time.format.TextStyle;
+import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.IntStream;
 
 /**
  * Panel Analytics modern untuk AdminPage (murni Java Swing + Graphics2D).
@@ -156,7 +156,7 @@ public class AdminAnalyticsPanel extends JPanel {
         JPanel midRow = new JPanel(new GridBagLayout());
         midRow.setOpaque(false);
         midRow.setAlignmentX(LEFT_ALIGNMENT);
-        midRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 286));
+        midRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 440));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.BOTH;
@@ -165,7 +165,8 @@ public class AdminAnalyticsPanel extends JPanel {
 
         int[] monthlyTotal = new int[6];
         int[] monthlyDone = new int[6];
-        int currentMonth = LocalDate.now().getMonthValue();
+        YearMonth bulanIni = YearMonth.now();
+        long diluarRentang = 0;
         long elektronikCount = 0;
         long nonElektronikCount = 0;
         long doneCount = 0;
@@ -178,8 +179,13 @@ public class AdminAnalyticsPanel extends JPanel {
                 boolean isDone = it.getStatus() == StatusItem.DIKEMBALIKAN || it.getStatus() == StatusItem.DISERAHKAN;
                 if (isDone) doneCount++;
 
-                int m = it.getDibuatPada() != null ? it.getDibuatPada().getMonthValue() : currentMonth;
-                int bucket = Math.floorMod(5 - Math.floorMod(currentMonth - m, 12), 6);
+                YearMonth bulan = it.getDibuatPada() != null ? YearMonth.from(it.getDibuatPada()) : bulanIni;
+                long selisih = ChronoUnit.MONTHS.between(bulan, bulanIni);
+                if (selisih < 0 || selisih > 5) {
+                    diluarRentang++;
+                    continue;
+                }
+                int bucket = 5 - (int) selisih;
                 monthlyTotal[bucket]++;
                 if (isDone) monthlyDone[bucket]++;
             }
@@ -195,7 +201,7 @@ public class AdminAnalyticsPanel extends JPanel {
         highlightCard.setBorder(new EmptyBorder(14, 16, 14, 16));
         JPanel hlHeader = new JPanel(new BorderLayout());
         hlHeader.setOpaque(false);
-        JLabel hlTitle = new JLabel("Highlight");
+        JLabel hlTitle = new JLabel("Highlight 6 Bulan Terakhir");
         hlTitle.setFont(Fonts.sans(14f, Font.BOLD));
         hlTitle.setForeground(TEXT_DARK);
         JPanel hlLegend = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
@@ -205,7 +211,19 @@ public class AdminAnalyticsPanel extends JPanel {
         hlHeader.add(hlTitle, BorderLayout.WEST);
         hlHeader.add(hlLegend, BorderLayout.EAST);
         highlightCard.add(hlHeader, BorderLayout.NORTH);
-        highlightCard.add(new HighlightChartPanel(monthlyTotal, monthlyDone), BorderLayout.CENTER);
+        Locale indonesia = Locale.forLanguageTag("id-ID");
+        List<String> labelBulan = IntStream.rangeClosed(0, 5)
+                .mapToObj(i -> bulanIni.minusMonths(5 - i).getMonth().getDisplayName(TextStyle.SHORT, indonesia))
+                .toList();
+        highlightCard.add(new ClickableChart(ClickableChart.Jenis.GARIS, labelBulan, List.of(
+                new ClickableChart.Deret("Laporan Masuk", monthlyTotal, INDIGO),
+                new ClickableChart.Deret("Dikembalikan", monthlyDone, EMERALD))), BorderLayout.CENTER);
+        if (diluarRentang > 0) {
+            JLabel catatan = new JLabel(diluarRentang + " laporan lebih lama dari 6 bulan tidak ditampilkan di grafik ini.");
+            catatan.setFont(Fonts.sans(10.5f, Font.PLAIN));
+            catatan.setForeground(TEXT_MUTED);
+            highlightCard.add(catatan, BorderLayout.SOUTH);
+        }
 
         gbc.gridx = 0;
         gbc.weightx = 0.62;
@@ -216,9 +234,9 @@ public class AdminAnalyticsPanel extends JPanel {
         JPanel rightCol = new JPanel(new BorderLayout(0, 12));
         rightCol.setOpaque(false);
 
-        JPanel topMini = new JPanel(new GridLayout(1, 2, 12, 0));
+        JPanel topMini = new JPanel(new GridLayout(2, 1, 0, 12));
         topMini.setOpaque(false);
-        topMini.setPreferredSize(new Dimension(0, 130));
+        topMini.setPreferredSize(new Dimension(0, 300));
 
         RoundedCardPanel katCard = new RoundedCardPanel(new BorderLayout(0, 4));
         katCard.setBorder(new EmptyBorder(12, 14, 10, 14));
@@ -234,13 +252,9 @@ public class AdminAnalyticsPanel extends JPanel {
         kHead.add(lblKat);
         kHead.add(valKat);
         katCard.add(kHead, BorderLayout.NORTH);
-        katCard.add(new MiniBarChartPanel(new int[]{
-                Math.max(1, (int) elektronikCount),
-                Math.max(1, (int) nonElektronikCount),
-                Math.max(1, (int) totalHilang),
-                Math.max(1, (int) totalTemuan),
-                Math.max(1, (int) doneCount)
-        }), BorderLayout.CENTER);
+        katCard.add(new ClickableChart(ClickableChart.Jenis.BATANG, List.of("Elektronik", "Non-Elektronik"), List.of(
+                new ClickableChart.Deret("Laporan",
+                        new int[]{(int) elektronikCount, (int) nonElektronikCount}, INDIGO))), BorderLayout.CENTER);
 
         RoundedCardPanel klaimCard = new RoundedCardPanel(new BorderLayout(0, 4));
         klaimCard.setBorder(new EmptyBorder(12, 14, 10, 14));
@@ -256,13 +270,14 @@ public class AdminAnalyticsPanel extends JPanel {
         klHead.add(lblK);
         klHead.add(valK);
         klaimCard.add(klHead, BorderLayout.NORTH);
-        klaimCard.add(new MiniLineChartPanel(new int[]{
-                Math.max(1, totalKlaim / 2),
-                Math.max(1, (int) klaimApproved + 1),
-                Math.max(2, totalKlaim + 1),
-                Math.max(1, (int) doneCount + 1),
-                Math.max(2, totalItems)
-        }), BorderLayout.CENTER);
+        StatusKlaim[] statusKlaim = StatusKlaim.values();
+        int[] perStatus = new int[statusKlaim.length];
+        if (klaims != null) {
+            klaims.forEach(k -> perStatus[k.getStatus().ordinal()]++);
+        }
+        klaimCard.add(new ClickableChart(ClickableChart.Jenis.GARIS,
+                Arrays.stream(statusKlaim).map(StatusKlaim::getLabel).toList(),
+                List.of(new ClickableChart.Deret("Klaim", perStatus, INDIGO))), BorderLayout.CENTER);
 
         topMini.add(katCard);
         topMini.add(klaimCard);
@@ -500,149 +515,6 @@ public class AdminAnalyticsPanel extends JPanel {
             g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 14, 14));
             g2.setColor(CARD_BORDER);
             g2.draw(new RoundRectangle2D.Double(0.5, 0.5, getWidth() - 1.0, getHeight() - 1.0, 14, 14));
-            g2.dispose();
-        }
-    }
-
-    private static final class HighlightChartPanel extends JComponent {
-        private final int[] primary;
-        private final int[] secondary;
-
-        HighlightChartPanel(int[] primary, int[] secondary) {
-            this.primary = primary;
-            this.secondary = secondary;
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            int w = getWidth();
-            int h = getHeight();
-            int padL = 16, padR = 16, padT = 14, padB = 24;
-            int cw = Math.max(40, w - padL - padR);
-            int ch = Math.max(40, h - padT - padB);
-
-            g2.setColor(new Color(0xF1F5F9));
-            for (int i = 0; i <= 3; i++) {
-                int gy = padT + (ch * i) / 3;
-                g2.drawLine(padL, gy, padL + cw, gy);
-            }
-
-            int maxVal = 1;
-            for (int v : primary) maxVal = Math.max(maxVal, v);
-            for (int v : secondary) maxVal = Math.max(maxVal, v);
-
-            drawSeries(g2, primary, maxVal, padL, padT, cw, ch, INDIGO);
-            drawSeries(g2, secondary, maxVal, padL, padT, cw, ch, EMERALD);
-
-            g2.setFont(Fonts.sans(10.5f, Font.PLAIN));
-            g2.setColor(TEXT_MUTED);
-            Month cur = LocalDate.now().getMonth();
-            Locale id = Locale.forLanguageTag("id-ID");
-            for (int i = 0; i < 6; i++) {
-                Month m = cur.minus(5 - i);
-                String lbl = m.getDisplayName(TextStyle.SHORT, id);
-                int x = padL + (cw * i) / 5;
-                g2.drawString(lbl, Math.max(padL, x - 10), h - 6);
-            }
-            g2.dispose();
-        }
-
-        private static void drawSeries(Graphics2D g2, int[] vals, int maxVal, int x0, int y0, int cw, int ch, Color line) {
-            int n = vals.length;
-            double[] xs = new double[n];
-            double[] ys = new double[n];
-            for (int i = 0; i < n; i++) {
-                xs[i] = x0 + (cw * i) / (double) Math.max(1, n - 1);
-                double ratio = vals[i] / (double) Math.max(1, maxVal);
-                ys[i] = y0 + ch - (ratio * (ch - 8));
-            }
-            Path2D area = new Path2D.Double();
-            area.moveTo(xs[0], y0 + ch);
-            for (int i = 0; i < n; i++) area.lineTo(xs[i], ys[i]);
-            area.lineTo(xs[n - 1], y0 + ch);
-            area.closePath();
-
-            g2.setPaint(new GradientPaint(0, y0, new Color(line.getRed(), line.getGreen(), line.getBlue(), 45),
-                    0, y0 + ch, new Color(line.getRed(), line.getGreen(), line.getBlue(), 0)));
-            g2.fill(area);
-
-            Path2D stroke = new Path2D.Double();
-            stroke.moveTo(xs[0], ys[0]);
-            for (int i = 1; i < n; i++) stroke.lineTo(xs[i], ys[i]);
-            g2.setColor(line);
-            g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.draw(stroke);
-
-            for (int i = 0; i < n; i++) {
-                g2.setColor(Color.WHITE);
-                g2.fill(new Ellipse2D.Double(xs[i] - 3.5, ys[i] - 3.5, 7, 7));
-                g2.setColor(line);
-                g2.fill(new Ellipse2D.Double(xs[i] - 2.2, ys[i] - 2.2, 4.4, 4.4));
-            }
-        }
-    }
-
-    private static final class MiniBarChartPanel extends JComponent {
-        private final int[] values;
-
-        MiniBarChartPanel(int[] values) {
-            this.values = values;
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            int w = getWidth();
-            int h = getHeight();
-            int max = 1;
-            for (int v : values) max = Math.max(max, v);
-            int bw = 8;
-            int step = Math.max(14, (w - 16) / values.length);
-            for (int i = 0; i < values.length; i++) {
-                int x = 8 + i * step;
-                g2.setColor(new Color(0xEFEAE1));
-                g2.fill(new RoundRectangle2D.Double(x, 6, bw, h - 12, bw, bw));
-                int bh = Math.max(8, (int) Math.round(((h - 12) * values[i]) / (double) max));
-                g2.setColor(INDIGO);
-                g2.fill(new RoundRectangle2D.Double(x, h - 6 - bh, bw, bh, bw, bw));
-            }
-            g2.dispose();
-        }
-    }
-
-    private static final class MiniLineChartPanel extends JComponent {
-        private final int[] values;
-
-        MiniLineChartPanel(int[] values) {
-            this.values = values;
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            int w = getWidth();
-            int h = getHeight();
-            int max = 1;
-            for (int v : values) max = Math.max(max, v);
-            Path2D p = new Path2D.Double();
-            double[] xs = new double[values.length];
-            double[] ys = new double[values.length];
-            for (int i = 0; i < values.length; i++) {
-                xs[i] = 8 + ((w - 16) * i) / (double) Math.max(1, values.length - 1);
-                ys[i] = (h - 10) - ((values[i] / (double) max) * (h - 20));
-                if (i == 0) p.moveTo(xs[i], ys[i]);
-                else p.lineTo(xs[i], ys[i]);
-            }
-            g2.setColor(INDIGO);
-            g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.draw(p);
-            for (int i = 0; i < values.length; i++) {
-                g2.fill(new Ellipse2D.Double(xs[i] - 2.5, ys[i] - 2.5, 5, 5));
-            }
             g2.dispose();
         }
     }
