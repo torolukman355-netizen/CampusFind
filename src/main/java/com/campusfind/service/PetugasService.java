@@ -13,6 +13,7 @@ import com.campusfind.model.Klaim;
 import com.campusfind.model.Mahasiswa;
 import com.campusfind.model.NotificationType;
 import com.campusfind.model.Petugas;
+import com.campusfind.model.PosPenyimpanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
 import com.campusfind.model.User;
@@ -144,6 +145,36 @@ public class PetugasService {
      * US-013: Atur atau perbarui Lokasi Penyimpanan Fisik Barang (tersimpan permanen di item).
      */
     public void aturLokasiPenyimpanan(String itemId, String lokasiFisik, User aktor) {
+        Item item = ambilBarangUntukLokasiSimpan(itemId, aktor);
+        if (lokasiFisik == null || lokasiFisik.isBlank()) {
+            throw new ValidationException("lokasiFisik", "Lokasi penyimpanan fisik tidak boleh kosong.");
+        }
+
+        String lokasiBersih = lokasiFisik.trim();
+        item.setTempatPenitipan(lokasiBersih);
+        itemRepository.save(item);
+        catatLog(itemId, "Lokasi simpan fisik diatur ke: " + lokasiBersih, aktor.getNama());
+    }
+
+    public List<PosPenyimpanan> daftarPosPenyimpanan() {
+        return posRepository.findAll();
+    }
+
+    public void aturPosPenyimpanan(String itemId, String posId, User aktor) {
+        Item item = ambilBarangUntukLokasiSimpan(itemId, aktor);
+        if (posId == null || posId.isBlank()) {
+            throw new ValidationException("posId", "Pilih salah satu pos dari daftar.");
+        }
+
+        PosPenyimpanan pos = posRepository.findById(posId)
+                .orElseThrow(() -> new ValidationException("posId", "Pos penyimpanan tidak terdaftar."));
+        item.setPosId(pos.getId());
+        item.setTempatPenitipan(pos.getNama());
+        itemRepository.save(item);
+        catatLog(itemId, "Pos penyimpanan diatur ke: " + pos.getNama(), aktor.getNama());
+    }
+
+    private Item ambilBarangUntukLokasiSimpan(String itemId, User aktor) {
         validasiHakAkses(aktor, HakAkses.KELOLA_LOKASI_SIMPAN);
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Barang tidak ditemukan."));
@@ -153,6 +184,7 @@ public class PetugasService {
         }
         if (item.getJenis() != JenisLaporan.TEMUAN) {
             throw new ValidationException("Lokasi penyimpanan fisik HANYA dapat diatur untuk barang berjenis TEMUAN!");
+            throw new ValidationException("Pos penyimpanan hanya dapat diatur untuk barang berjenis TEMUAN.");
         }
         if (lokasiFisik == null || lokasiFisik.trim().isEmpty()) {
             throw new ValidationException("lokasiFisik", "Lokasi penyimpanan fisik tidak boleh kosong.");
@@ -162,6 +194,7 @@ public class PetugasService {
         item.setTempatPenitipan(lokasiBersih);
         itemRepository.save(item);
         catatLog(itemId, "Lokasi simpan fisik diatur ke: " + lokasiBersih, aktor.getNama());
+        return item;
     }
 
     /**

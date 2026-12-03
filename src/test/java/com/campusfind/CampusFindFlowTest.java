@@ -12,6 +12,7 @@ import com.campusfind.model.Mahasiswa;
 import com.campusfind.model.Notification;
 import com.campusfind.model.NotificationType;
 import com.campusfind.model.Petugas;
+import com.campusfind.model.PosPenyimpanan;
 import com.campusfind.model.Role;
 import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusItem;
@@ -95,6 +96,8 @@ class CampusFindFlowTest {
         itemRepository = new InMemoryItemRepository();
         klaimRepository = new InMemoryKlaimRepository();
         posRepository = new InMemoryPosRepository();
+        posRepository.save(new PosPenyimpanan("POS-0001", "Pos Satpam Perpustakaan",
+                "Perpustakaan Lt. 1", "POS PERPUS"));
         notificationRepository = new InMemoryNotificationRepository();
         userRepository = new InMemoryUserRepository();
 
