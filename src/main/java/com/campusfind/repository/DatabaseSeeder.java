@@ -16,6 +16,11 @@ import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
 import com.campusfind.model.User;
+import com.campusfind.repository.Repositories.ItemRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
+import com.campusfind.repository.Repositories.NotificationRepository;
+import com.campusfind.repository.Repositories.PosRepository;
+import com.campusfind.repository.Repositories.UserRepository;
 
 import java.io.File;
 import java.io.IOException;

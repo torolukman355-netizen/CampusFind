@@ -1,8 +1,9 @@
 package com.campusfind;
 
-import com.campusfind.integration.StatusMapper;
+import com.campusfind.integration.Integration.StatusMapper;
 import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.StatusItem;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

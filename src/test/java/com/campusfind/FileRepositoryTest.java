@@ -6,7 +6,8 @@ import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KategoriBarang;
 import com.campusfind.model.StatusItem;
 import com.campusfind.repository.FileDataStore;
-import com.campusfind.repository.FileItemRepository;
+import com.campusfind.repository.FileRepositories.FileItemRepository;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

@@ -1,8 +1,8 @@
 package com.campusfind.ui.components;
 
 import com.campusfind.model.HakAkses;
-import com.campusfind.ui.icons.HamburgerIcon;
-import com.campusfind.ui.icons.UserIcon;
+import com.campusfind.ui.icons.Icons.HamburgerIcon;
+import com.campusfind.ui.icons.Icons.UserIcon;
 import com.campusfind.ui.pages.NavigationController;
 import com.campusfind.ui.theme.Fonts;
 import com.campusfind.ui.theme.Theme;
@@ -14,14 +14,15 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Graphics;
 import java.awt.Point;
 import java.awt.RenderingHints;
 import java.awt.Window;

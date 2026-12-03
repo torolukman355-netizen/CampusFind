@@ -1,6 +1,6 @@
 package com.campusfind.ui.pages;
 
-import com.campusfind.exception.AksesDitolakException;
+import com.campusfind.exception.CampusFindException.AksesDitolakException;
 import com.campusfind.model.Item;
 import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KandidatCocokItem;
@@ -9,7 +9,7 @@ import com.campusfind.model.NotificationType;
 import com.campusfind.model.Petugas;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
-import com.campusfind.repository.KlaimRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.ItemService;
 import com.campusfind.service.KandidatService;
@@ -51,6 +51,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableRowSorter;
+
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -60,8 +61,8 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Graphics;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;

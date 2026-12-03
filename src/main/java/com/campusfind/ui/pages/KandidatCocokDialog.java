@@ -5,6 +5,7 @@ import com.campusfind.model.KandidatCocokItem;
 import com.campusfind.model.MatchResult;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.KandidatService;
+import com.campusfind.service.Matching.HybridMatchingConfig;
 import com.campusfind.ui.components.FlatButton;
 import com.campusfind.ui.components.RoundedPanel;
 import com.campusfind.ui.theme.Fonts;
@@ -19,6 +20,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingWorker;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -203,7 +205,7 @@ public class KandidatCocokDialog extends JDialog {
             // Badge Skor (angka % hanya ditampilkan untuk Petugas; klasifikasi tetap jelas)
             boolean bolehLihatSkor = appSession != null
                     && appSession.punyaHak(com.campusfind.model.HakAkses.VERIFIKASI_LAPORAN);
-            String klasifikasi = com.campusfind.service.HybridMatchingConfig.defaultConfig()
+            String klasifikasi = com.campusfind.service.Matching.HybridMatchingConfig.defaultConfig()
                     .klasifikasi(match.getSkor());
             String teksBadge = bolehLihatSkor
                     ? "  " + match.getSkor() + "% • " + klasifikasi + "  "

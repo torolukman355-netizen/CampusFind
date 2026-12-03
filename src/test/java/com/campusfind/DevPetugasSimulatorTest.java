@@ -1,6 +1,6 @@
 package com.campusfind;
 
-import com.campusfind.integration.DevPetugasSimulator;
+import com.campusfind.integration.Integration.DevPetugasSimulator;
 import com.campusfind.model.Item;
 import com.campusfind.model.ItemFactory;
 import com.campusfind.model.JenisLaporan;
@@ -11,16 +11,17 @@ import com.campusfind.model.SesiLayanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
 import com.campusfind.repository.FileDataStore;
-import com.campusfind.repository.FileItemRepository;
-import com.campusfind.repository.FileKlaimRepository;
-import com.campusfind.repository.FileNotificationRepository;
-import com.campusfind.repository.FilePosRepository;
-import com.campusfind.repository.ItemRepository;
-import com.campusfind.repository.KlaimRepository;
-import com.campusfind.repository.NotificationRepository;
-import com.campusfind.repository.PosRepository;
+import com.campusfind.repository.FileRepositories.FileItemRepository;
+import com.campusfind.repository.FileRepositories.FileKlaimRepository;
+import com.campusfind.repository.FileRepositories.FileNotificationRepository;
+import com.campusfind.repository.FileRepositories.FilePosRepository;
+import com.campusfind.repository.Repositories.ItemRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
+import com.campusfind.repository.Repositories.NotificationRepository;
+import com.campusfind.repository.Repositories.PosRepository;
 import com.campusfind.service.KlaimService;
-import com.campusfind.service.TokenOverlapStrategy;
+import com.campusfind.service.Matching.TokenOverlapStrategy;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -6,10 +6,10 @@ import com.campusfind.model.JenisLaporan;
 import com.campusfind.model.KategoriBarang;
 import com.campusfind.model.PosPenyimpanan;
 import com.campusfind.model.StatusItem;
-import com.campusfind.repository.ItemRepository;
-import com.campusfind.repository.PosRepository;
-import com.campusfind.validation.LaporanValidator;
+import com.campusfind.repository.Repositories.ItemRepository;
+import com.campusfind.repository.Repositories.PosRepository;
 import com.campusfind.validation.ValidationResult;
+import com.campusfind.validation.Validators.LaporanValidator;
 
 import java.io.File;
 import java.io.IOException;

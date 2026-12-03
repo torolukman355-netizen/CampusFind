@@ -1,13 +1,22 @@
 package com.campusfind.tools;
 
-import com.campusfind.exception.StorageException;
+import com.campusfind.exception.CampusFindException.StorageException;
 import com.campusfind.model.Admin;
 import com.campusfind.model.Mahasiswa;
 import com.campusfind.model.Petugas;
 import com.campusfind.repository.DatabaseManager;
 import com.campusfind.repository.DatabaseSchema;
+import com.campusfind.repository.DatabaseSeeder;
+import com.campusfind.repository.JdbcItemRepository;
+import com.campusfind.repository.JdbcKlaimRepository;
+import com.campusfind.repository.JdbcNotificationRepository;
+import com.campusfind.repository.JdbcPosRepository;
 import com.campusfind.repository.JdbcUserRepository;
-import com.campusfind.repository.UserRepository;
+import com.campusfind.repository.Repositories.ItemRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
+import com.campusfind.repository.Repositories.NotificationRepository;
+import com.campusfind.repository.Repositories.PosRepository;
+import com.campusfind.repository.Repositories.UserRepository;
 
 /**
  * Program kecil untuk menguji koneksi ke database PostgreSQL tanpa
@@ -30,13 +39,13 @@ public final class DatabaseConnectionCheck {
         try {
             manager.testConnection();
             DatabaseSchema.ensureSchema(manager);
-            com.campusfind.repository.PosRepository posRepo = new com.campusfind.repository.JdbcPosRepository(manager);
-            com.campusfind.repository.ItemRepository itemRepo = new com.campusfind.repository.JdbcItemRepository(manager);
-            com.campusfind.repository.KlaimRepository klaimRepo = new com.campusfind.repository.JdbcKlaimRepository(manager);
-            com.campusfind.repository.NotificationRepository notifRepo = new com.campusfind.repository.JdbcNotificationRepository(manager);
+            PosRepository posRepo = new JdbcPosRepository(manager);
+            ItemRepository itemRepo = new JdbcItemRepository(manager);
+            KlaimRepository klaimRepo = new JdbcKlaimRepository(manager);
+            NotificationRepository notifRepo = new JdbcNotificationRepository(manager);
             UserRepository userRepo = new JdbcUserRepository(manager);
 
-            com.campusfind.repository.DatabaseSeeder.seedIfEmpty(posRepo, itemRepo, klaimRepo, notifRepo, userRepo);
+            DatabaseSeeder.seedIfEmpty(posRepo, itemRepo, klaimRepo, notifRepo, userRepo);
             System.out.println("Selesai. Skema dan data awal database siap dipakai.");
         } catch (StorageException e) {
             System.err.println();

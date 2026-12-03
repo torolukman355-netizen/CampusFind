@@ -1,6 +1,6 @@
 package com.campusfind;
 
-import com.campusfind.exception.AksesDitolakException;
+import com.campusfind.exception.CampusFindException.AksesDitolakException;
 import com.campusfind.model.Admin;
 import com.campusfind.model.HakAkses;
 import com.campusfind.model.Mahasiswa;
@@ -8,6 +8,7 @@ import com.campusfind.model.Petugas;
 import com.campusfind.model.Role;
 import com.campusfind.service.AksesService;
 import com.campusfind.service.AppSession;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

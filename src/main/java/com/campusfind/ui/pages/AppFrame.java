@@ -1,7 +1,8 @@
 package com.campusfind.ui.pages;
 
-import com.campusfind.repository.AuditLogRepository;
-import com.campusfind.repository.KlaimRepository;
+import com.campusfind.repository.Repositories.AuditLogRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
+import com.campusfind.repository.Repositories.UserRepository;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.ItemService;
 import com.campusfind.service.KandidatService;
@@ -16,6 +17,7 @@ import com.campusfind.ui.theme.Theme;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+
 import java.awt.BorderLayout;
 
 public class AppFrame extends JFrame {
@@ -32,7 +34,7 @@ public class AppFrame extends JFrame {
                     NotificationService notificationService,
                     KandidatService kandidatService,
                     PetugasService petugasService,
-                    com.campusfind.repository.UserRepository userRepository,
+                    UserRepository userRepository,
                     AuditLogRepository auditLogRepository,
                     AppSession appSession) {
         super("CampusFind — Layanan Rekonsiliasi & Kehilangan Kampus");

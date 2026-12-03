@@ -2,7 +2,7 @@ package com.campusfind.ui.pages;
 
 import com.campusfind.ui.components.FlatButton;
 import com.campusfind.ui.components.RoundedPanel;
-import com.campusfind.ui.icons.CheckIcon;
+import com.campusfind.ui.icons.Icons.CheckIcon;
 import com.campusfind.ui.theme.Fonts;
 import com.campusfind.ui.theme.Theme;
 
@@ -13,6 +13,7 @@ import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;

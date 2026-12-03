@@ -1,9 +1,9 @@
 package com.campusfind.service;
 
 import com.campusfind.model.PosPenyimpanan;
-import com.campusfind.repository.PosRepository;
-import com.campusfind.validation.PosValidator;
+import com.campusfind.repository.Repositories.PosRepository;
 import com.campusfind.validation.ValidationResult;
+import com.campusfind.validation.Validators.PosValidator;
 
 import java.util.List;
 import java.util.Optional;

@@ -7,12 +7,13 @@ import com.campusfind.model.PosPenyimpanan;
 import com.campusfind.model.StatusItem;
 import com.campusfind.service.ItemService;
 import com.campusfind.service.PosService;
+import com.campusfind.ui.components.CardGridLayout;
 import com.campusfind.ui.components.FlatButton;
 import com.campusfind.ui.components.FooterBar;
-import com.campusfind.ui.components.CardGridLayout;
 import com.campusfind.ui.components.ItemCard;
 import com.campusfind.ui.components.PlaceholderTextField;
 import com.campusfind.ui.components.ResponsivePage;
+import com.campusfind.ui.components.RoundedPanel;
 import com.campusfind.ui.theme.Fonts;
 import com.campusfind.ui.theme.Theme;
 
@@ -26,6 +27,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingWorker;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -33,8 +35,8 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Graphics;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.event.KeyAdapter;
@@ -149,7 +151,7 @@ public class TemuanPage extends ResponsivePage {
         searchField.setPreferredSize(new Dimension(340, 42));
         searchField.setFont(Fonts.sans(13.5f, Font.PLAIN));
         searchField.setBorder(BorderFactory.createCompoundBorder(
-                new com.campusfind.ui.components.RoundedBorder(Theme.INPUT_BORDER, 20, 1.0f),
+                new RoundedPanel.RoundedBorder(Theme.INPUT_BORDER, 20, 1.0f),
                 BorderFactory.createEmptyBorder(0, 16, 0, 16)
         ));
         searchField.setBackground(Theme.INPUT_BACKGROUND);

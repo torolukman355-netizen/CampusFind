@@ -1,7 +1,8 @@
 package com.campusfind;
 
-import com.campusfind.validation.IdentitasValidator;
 import com.campusfind.validation.ValidationResult;
+import com.campusfind.validation.Validators.IdentitasValidator;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

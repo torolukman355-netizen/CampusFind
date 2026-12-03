@@ -1,8 +1,8 @@
 package com.campusfind.service;
 
-import com.campusfind.exception.AksesDitolakException;
-import com.campusfind.exception.NotFoundException;
-import com.campusfind.exception.ValidationException;
+import com.campusfind.exception.CampusFindException.AksesDitolakException;
+import com.campusfind.exception.CampusFindException.NotFoundException;
+import com.campusfind.exception.CampusFindException.ValidationException;
 import com.campusfind.model.BarangElektronik;
 import com.campusfind.model.BarangNonElektronik;
 import com.campusfind.model.HakAkses;
@@ -16,11 +16,11 @@ import com.campusfind.model.Petugas;
 import com.campusfind.model.StatusItem;
 import com.campusfind.model.StatusKlaim;
 import com.campusfind.model.User;
-import com.campusfind.repository.AuditLogRepository;
-import com.campusfind.repository.ItemRepository;
-import com.campusfind.repository.KlaimRepository;
-import com.campusfind.repository.PetugasAuditRepository;
-import com.campusfind.repository.PosRepository;
+import com.campusfind.repository.Repositories.AuditLogRepository;
+import com.campusfind.repository.Repositories.ItemRepository;
+import com.campusfind.repository.Repositories.KlaimRepository;
+import com.campusfind.repository.Repositories.PetugasAuditRepository;
+import com.campusfind.repository.Repositories.PosRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

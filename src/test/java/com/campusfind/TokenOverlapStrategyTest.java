@@ -1,7 +1,8 @@
 package com.campusfind;
 
-import com.campusfind.service.MatchingStrategy;
-import com.campusfind.service.TokenOverlapStrategy;
+import com.campusfind.service.Matching.MatchingStrategy;
+import com.campusfind.service.Matching.TokenOverlapStrategy;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
