@@ -63,6 +63,17 @@ public final class TextNormalizer {
             Map.entry("plastic", "plastik"),
             Map.entry("metal", "logam"),
             Map.entry("stainless", "logam"),
+            // Ciri fisik barang
+            Map.entry("goresan", "gores"),
+            Map.entry("tergores", "gores"),
+            Map.entry("baret", "gores"),
+            Map.entry("lecet", "gores"),
+            Map.entry("scratch", "gores"),
+            Map.entry("sticker", "stiker"),
+            Map.entry("case", "casing"),
+            Map.entry("retakan", "retak"),
+            Map.entry("crack", "retak"),
+            Map.entry("keychain", "gantungan"),
             // Lokasi kampus umum
             Map.entry("lt", "lantai"),
             Map.entry("gd", "gedung"),

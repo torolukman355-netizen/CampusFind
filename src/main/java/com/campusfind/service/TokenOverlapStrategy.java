@@ -1,72 +1,57 @@
 package com.campusfind.service;
 
-import java.util.Arrays;
-import java.util.LinkedHashSet;
-import java.util.Locale;
+import com.campusfind.model.HasilKecocokanCiri;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Implementasi {@link MatchingStrategy} berbasis token-overlap dengan
- * penghapusan stopword, normalisasi sinonim, dan toleransi salah ketik (Levenshtein <= 1).
+ * normalisasi dan sinonim dari {@link TextNormalizer}, serta toleransi salah ketik (Levenshtein <= 1).
  */
 public class TokenOverlapStrategy implements MatchingStrategy {
 
-    private static final Set<String> STOPWORDS = Set.of(
-            "dan", "yang", "merk", "warna", "ada", "di", "ke", "dari", "itu", "ini", "dengan", "pada"
-    );
-
-    private static final Map<String, String> SYNONYMS = Map.ofEntries(
-            Map.entry("black", "hitam"),
-            Map.entry("blue", "biru"),
-            Map.entry("red", "merah"),
-            Map.entry("white", "putih"),
-            Map.entry("green", "hijau"),
-            Map.entry("yellow", "kuning"),
-            Map.entry("silver", "perak"),
-            Map.entry("gray", "abu"),
-            Map.entry("grey", "abu"),
-            Map.entry("wallet", "dompet"),
-            Map.entry("key", "kunci"),
-            Map.entry("bag", "tas"),
-            Map.entry("phone", "hp"),
-            Map.entry("handphone", "hp"),
-            Map.entry("bottle", "botol"),
-            Map.entry("tumbler", "botol"),
-            Map.entry("card", "kartu"),
-            Map.entry("glasses", "kacamata")
-    );
+    /** Kata tambahan yang tidak membedakan barang, di luar stopword {@link TextNormalizer}. */
+    private static final Set<String> KATA_UMUM = Set.of("merk", "merek", "warna", "berwarna");
 
     @Override
     public int skor(String ciriRahasia, String ciriKhusus) {
-        if (ciriRahasia == null || ciriRahasia.isBlank()) {
-            return 0;
-        }
-
-        Set<String> rahasiaTokens = tokenize(ciriRahasia);
-        if (rahasiaTokens.isEmpty()) {
-            return 0;
-        }
-
-        Set<String> khususTokens = tokenize(ciriKhusus);
-
-        long intersectionCount = rahasiaTokens.stream()
-                .filter(target -> matchesAny(target, khususTokens))
-                .count();
-
-        return (int) Math.round((double) intersectionCount / rahasiaTokens.size() * 100);
+        return analisis(ciriRahasia, ciriKhusus).skor();
     }
 
-    private Set<String> tokenize(String text) {
-        if (text == null || text.isBlank()) {
-            return Set.of();
+    /**
+     * Membandingkan kedua teks dan merinci kata mana yang cocok.
+     * Skor = jumlah kata ciri penemu yang disebut pemilik / seluruh kata ciri penemu.
+     */
+    public HasilKecocokanCiri analisis(String ciriRahasia, String ciriKhusus) {
+        Map<String, String> penemu = tokenize(ciriRahasia);
+        Set<String> pemilik = tokenize(ciriKhusus).keySet();
+
+        List<String> cocok = new ArrayList<>();
+        List<String> tidakCocok = new ArrayList<>();
+        penemu.forEach((token, kataAsli) ->
+                (matchesAny(token, pemilik) ? cocok : tidakCocok).add(kataAsli));
+
+        int skor = penemu.isEmpty() ? 0
+                : (int) Math.round((double) cocok.size() / penemu.size() * 100);
+        return new HasilKecocokanCiri(skor, cocok, tidakCocok);
+    }
+
+    /** Memetakan token ternormalisasi ke kata asli (untuk ditampilkan ke petugas). */
+    private Map<String, String> tokenize(String text) {
+        Map<String, String> hasil = new LinkedHashMap<>();
+        for (String kata : TextNormalizer.normalize(text).split(" ")) {
+            if (KATA_UMUM.contains(kata)) {
+                continue;
+            }
+            for (String token : TextNormalizer.tokenize(kata)) {
+                hasil.putIfAbsent(token, kata);
+            }
         }
-        String lower = text.toLowerCase(Locale.ROOT);
-        return Arrays.stream(lower.split("[^a-z0-9]+"))
-                .filter(t -> t.length() >= 2 && !STOPWORDS.contains(t))
-                .map(t -> SYNONYMS.getOrDefault(t, t))
-                .collect(Collectors.toCollection(LinkedHashSet::new));
+        return hasil;
     }
 
     private boolean matchesAny(String target, Set<String> candidates) {

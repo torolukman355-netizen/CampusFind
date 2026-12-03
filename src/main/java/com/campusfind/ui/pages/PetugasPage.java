@@ -13,6 +13,9 @@ import com.campusfind.repository.KlaimRepository;
 import com.campusfind.service.AppSession;
 import com.campusfind.service.ItemService;
 import com.campusfind.service.KandidatService;
+import com.campusfind.service.HybridMatchingConfig;
+import com.campusfind.service.TokenOverlapStrategy;
+import com.campusfind.model.HasilKecocokanCiri;
 import com.campusfind.service.KlaimService;
 import com.campusfind.service.NotificationService;
 import com.campusfind.service.PetugasService;
@@ -101,6 +104,7 @@ public class PetugasPage extends JPanel {
     private final KlaimService klaimService;
     private final KlaimRepository klaimRepository;
     private final KandidatService kandidatService;
+    private final TokenOverlapStrategy analisisCiri = new TokenOverlapStrategy();
     private final PetugasService petugasService;
     private final AppSession appSession;
 
@@ -756,6 +760,35 @@ public class PetugasPage extends JPanel {
     // =========================================================================
     // 4. Integrasi Polimorfisme & Rincian Baris
     // =========================================================================
+    private String formatSkorKlaim(Klaim klaim) {
+        boolean tanpaCiri = itemService.findById(klaim.getItemId())
+                .map(item -> !analisisCiri.analisis(item.getCiriRahasia(), klaim.getCiriKhusus()).dapatDinilai())
+                .orElse(false);
+        return tanpaCiri ? "-" : klaim.getSkorKecocokan() + "%";
+    }
+
+    private String formatPerbandinganCiri(Item item, Klaim klaim) {
+        String ciriPenemu = item != null ? item.getCiriRahasia() : null;
+        HasilKecocokanCiri hasil = analisisCiri.analisis(ciriPenemu, klaim.getCiriKhusus());
+
+        StringBuilder sb = new StringBuilder("--- PERBANDINGAN CIRI BARANG ---\n")
+                .append("Menurut Penemu  : ")
+                .append(ciriPenemu == null || ciriPenemu.isBlank() ? "(tidak diisi)" : ciriPenemu).append('\n')
+                .append("Menurut Pemilik : ").append(klaim.getCiriKhusus()).append('\n');
+        if (!hasil.dapatDinilai()) {
+            return sb.append("Tingkat Cocok   : tidak dapat dinilai, periksa lampiran bukti secara manual.\n").toString();
+        }
+        return sb.append("Tingkat Cocok   : ").append(hasil.skor()).append("% (")
+                .append(HybridMatchingConfig.defaultConfig().klasifikasi(hasil.skor())).append(")\n")
+                .append("Kata Cocok      : ").append(gabungKata(hasil.kataCocok())).append('\n')
+                .append("Tidak Disebut   : ").append(gabungKata(hasil.kataTidakCocok())).append('\n')
+                .toString();
+    }
+
+    private static String gabungKata(List<String> kata) {
+        return kata.isEmpty() ? "-" : String.join(", ", kata);
+    }
+
     private void tampilkanDetailBaris(int row, String tipeTab) {
         actionButtonPanel.removeAll();
         currentDetailItem = null;
@@ -782,10 +815,9 @@ public class PetugasPage extends JPanel {
                         "========================================\n" +
                         "ID Klaim       : " + klaim.getId() + "\n" +
                         "Status Klaim   : " + klaim.getStatus().name() + "\n" +
-                        "Skor Algoritma : " + klaim.getSkorKecocokan() + "% Kecocokan\n" +
                         "Pengaju Klaim  : " + klaim.getPengklaim().getNama() + " (" + klaim.getPengklaim().getNomorIdentitas() + ")\n" +
-                        "Bukti Diajukan : " + klaim.getCiriKhusus() + "\n" +
                         "Lampiran File  : " + (klaim.getBuktiPath() != null ? klaim.getBuktiPath() : "(Tidak ada lampiran)") + "\n\n" +
+                        formatPerbandinganCiri(item, klaim) + "\n" +
                         (item != null ? formatDetailLengkap(item) : "Barang tidak ditemukan.");
                 txtDetailItem.setText(detailKlaim);
                 actionButtonPanel.setLayout(new GridLayout(2, 1, 8, 8));
@@ -1295,7 +1327,7 @@ public class PetugasPage extends JPanel {
                             k.getItemId(),
                             k.getPengklaim().getNama(),
                             k.getCiriKhusus(),
-                            k.getSkorKecocokan() + "%",
+                            formatSkorKlaim(k),
                             k.getStatus().name()
                     });
                     countKlaim++;

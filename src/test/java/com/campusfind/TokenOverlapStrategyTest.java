@@ -84,4 +84,21 @@ class TokenOverlapStrategyTest {
         int skor = strategy.skor("gantungan kunci stiker bintang", "ada merk dan warna yang di itu");
         assertEquals(0, skor);
     }
+
+    @Test
+    @DisplayName("analisis merinci kata cocok dan tidak cocok beserta persentasenya")
+    void analisisMerinciKata() {
+        var hasil = strategy.analisis("goresan di casing, stiker kucing", "ada baret pada case");
+
+        assertEquals(50, hasil.skor());
+        assertEquals(java.util.List.of("goresan", "casing"), hasil.kataCocok());
+        assertEquals(java.util.List.of("stiker", "kucing"), hasil.kataTidakCocok());
+    }
+
+    @Test
+    @DisplayName("analisis tanpa ciri dari penemu ditandai tidak dapat dinilai")
+    void analisisTanpaCiriPenemu() {
+        org.junit.jupiter.api.Assertions.assertFalse(
+                strategy.analisis(null, "casing hitam").dapatDinilai());
+    }
 }
