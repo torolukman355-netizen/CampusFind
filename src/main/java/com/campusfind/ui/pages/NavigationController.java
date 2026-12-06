@@ -57,6 +57,7 @@ public class NavigationController {
     private Runnable sessionChangeListener;
     private Runnable pendingLoginAction;
 
+    /** Membuat instance NavigationController. */
     public NavigationController(JFrame mainFrame,
                                 ItemService itemService,
                                 KlaimService klaimService,
@@ -83,6 +84,7 @@ public class NavigationController {
         this.aksesService = new AksesService(appSession);
     }
 
+    /** Membuat instance NavigationController. */
     public NavigationController(JFrame mainFrame,
                                 ItemService itemService,
                                 KlaimService klaimService,
@@ -97,6 +99,7 @@ public class NavigationController {
                 kandidatService, petugasService, userRepository, null, appSession);
     }
 
+    /** Membuat instance NavigationController. */
     public NavigationController(JFrame mainFrame,
                                 ItemService itemService,
                                 KlaimService klaimService,
@@ -110,6 +113,7 @@ public class NavigationController {
                 kandidatService, petugasService, null, appSession);
     }
 
+    /** Membuat instance NavigationController. */
     public NavigationController(JFrame mainFrame,
                                 ItemService itemService,
                                 KlaimService klaimService,
@@ -120,6 +124,7 @@ public class NavigationController {
         this(mainFrame, itemService, klaimService, null, posService, notificationService, kandidatService, null, null, appSession);
     }
 
+    /** Membuat instance NavigationController. */
     public NavigationController(JFrame mainFrame,
                                 ItemService itemService,
                                 KlaimService klaimService,
@@ -129,32 +134,39 @@ public class NavigationController {
         this(mainFrame, itemService, klaimService, null, posService, notificationService, null, null, null, appSession);
     }
 
+    /** Mengambil auth service. */
     public AuthService getAuthService() {
         return authService;
     }
 
+    /** Mengambil user repository. */
     public UserRepository getUserRepository() {
         return userRepository;
     }
 
+    /** Mengatur view setter. */
     public void setViewSetter(java.util.function.Consumer<JComponent> viewSetter) {
         this.viewSetter = viewSetter;
     }
 
+    /** Mengatur notification count updater. */
     public void setNotificationCountUpdater(java.util.function.Consumer<Integer> updater) {
         this.notificationCountUpdater = updater;
     }
 
+    /** Mengatur nav bar visibility handler. */
     public void setNavBarVisibilityHandler(java.util.function.Consumer<Boolean> handler) {
         this.navBarVisibilityHandler = handler;
     }
 
+    /** Mengatur nav bar visible. */
     public void setNavBarVisible(boolean visible) {
         if (navBarVisibilityHandler != null) {
             navBarVisibilityHandler.accept(visible);
         }
     }
 
+    /** Menjalankan fungsi consume pending login action. */
     public Runnable consumePendingLoginAction() {
         Runnable action = this.pendingLoginAction;
         this.pendingLoginAction = null;
@@ -169,12 +181,14 @@ public class NavigationController {
         this.sessionChangeListener = listener;
     }
 
+    /** Mengirim notifikasi atau pesan (notify session changed). */
     private void notifySessionChanged() {
         if (sessionChangeListener != null) {
             sessionChangeListener.run();
         }
     }
 
+    /** Memperbarui data atau tampilan (update notification count). */
     public void updateNotificationCount() {
         if (notificationCountUpdater != null) {
             if (appSession.isLoggedIn()) {
@@ -190,18 +204,22 @@ public class NavigationController {
     // Status sesi & hak akses (dipakai juga oleh NavBar)
     // ---------------------------------------------------------------
 
+    /** Memeriksa apakah logged in. */
     public boolean isLoggedIn() {
         return appSession.isLoggedIn();
     }
 
+    /** Memeriksa boleh. */
     public boolean boleh(HakAkses hakAkses) {
         return aksesService.boleh(hakAkses);
     }
 
+    /** Mengambil role sesi. */
     public Role getRoleSesi() {
         return appSession.getRole();
     }
 
+    /** Mengambil nama sesi. */
     public String getNamaSesi() {
         return appSession.getNama();
     }
@@ -210,12 +228,14 @@ public class NavigationController {
     // Navigasi halaman
     // ---------------------------------------------------------------
 
+    /** Menangani aksi navigate to login. */
     public void navigateToLogin() {
         pushHistory("LOGIN");
         setNavBarVisible(false);
         viewSetter.accept(new LoginPage(this, authService, appSession));
     }
 
+    /** Menangani aksi navigate to temuan. */
     public void navigateToTemuan() {
         setNavBarVisible(true);
         pushHistory("TEMUAN");
@@ -223,6 +243,7 @@ public class NavigationController {
         updateNotificationCount();
     }
 
+    /** Menangani aksi navigate to lapor. */
     public void navigateToLapor() {
         denganHak(HakAkses.BUAT_LAPORAN,
                 "Pelaporan barang hanya dapat dilakukan oleh Mahasiswa.",
@@ -234,6 +255,7 @@ public class NavigationController {
                 });
     }
 
+    /** Menangani aksi navigate to lapor temuan. */
     public void navigateToLaporTemuan(Item laporanHilang) {
         denganHak(HakAkses.BUAT_LAPORAN,
                 "Pelaporan barang temuan hanya dapat dilakukan oleh Mahasiswa.",
@@ -247,6 +269,7 @@ public class NavigationController {
                 });
     }
 
+    /** Memeriksa apakah current user pelapor. */
     public boolean isCurrentUserPelapor(Item item) {
         if (appSession == null || !appSession.isLoggedIn() || item == null || item.getPelapor() == null) {
             return false;
@@ -255,6 +278,7 @@ public class NavigationController {
                 && appSession.getNomorIdentitas().equals(item.getPelapor().getNomorIdentitas());
     }
 
+    /** Menangani aksi navigate to klaim. */
     public void navigateToKlaim(String itemId) {
         denganHak(HakAkses.AJUKAN_KLAIM,
                 "Pengajuan klaim hanya dapat dilakukan oleh Mahasiswa.",
@@ -266,6 +290,7 @@ public class NavigationController {
                 });
     }
 
+    /** Menangani aksi navigate to pos. */
     public void navigateToPos() {
         setNavBarVisible(true);
         pushHistory("POS");
@@ -273,6 +298,7 @@ public class NavigationController {
         updateNotificationCount();
     }
 
+    /** Menangani aksi navigate to bantuan. */
     public void navigateToBantuan() {
         setNavBarVisible(true);
         pushHistory("BANTUAN");
@@ -280,6 +306,7 @@ public class NavigationController {
         updateNotificationCount();
     }
 
+    /** Menangani aksi navigate to petugas. */
     public void navigateToPetugas() {
         ensureLoggedIn(() -> {
             if (appSession.getRole() != com.campusfind.model.Role.PETUGAS) {
@@ -309,10 +336,12 @@ public class NavigationController {
         });
     }
 
+    /** Menangani aksi navigate to admin. */
     public void navigateToAdmin() {
         navigateToAdmin("STATISTIK");
     }
 
+    /** Menangani aksi navigate to admin. */
     public void navigateToAdmin(String initialSection) {
         denganHak(HakAkses.LIHAT_STATISTIK,
                 "Dashboard Admin hanya dapat diakses oleh Admin.",
@@ -324,6 +353,7 @@ public class NavigationController {
                 });
     }
 
+    /** Menangani aksi navigate to profil. */
     public void navigateToProfil() {
         ensureLoggedIn(() -> {
             setNavBarVisible(true);
@@ -333,6 +363,7 @@ public class NavigationController {
         });
     }
 
+    /** Menjalankan fungsi logout. */
     public void logout() {
         if (!appSession.isLoggedIn()) {
             navigateToLogin();
@@ -344,6 +375,7 @@ public class NavigationController {
         navigateToLogin();
     }
 
+    /** Menangani aksi navigate back. */
     public void navigateBack() {
         if (historyStack.size() > 1) {
             historyStack.pop();
@@ -354,12 +386,14 @@ public class NavigationController {
         }
     }
 
+    /** Menjalankan fungsi push history. */
     private void pushHistory(String token) {
         if (historyStack.isEmpty() || !historyStack.peek().equals(token)) {
             historyStack.push(token);
         }
     }
 
+    /** Menjalankan fungsi restore page. */
     private void restorePage(String token) {
         if (token.startsWith("KLAIM:")) {
             String id = token.substring(6);
@@ -403,6 +437,7 @@ public class NavigationController {
         });
     }
 
+    /** Menangani aksi tampilkan akses ditolak. */
     private void tampilkanAksesDitolak(String pesan) {
         JOptionPane.showMessageDialog(mainFrame, pesan, "Akses Ditolak", JOptionPane.WARNING_MESSAGE);
     }
@@ -414,6 +449,7 @@ public class NavigationController {
         navigateToLogin();
     }
 
+    /** Menjalankan fungsi ensure logged in. */
     public void ensureLoggedIn(Runnable onSuccess) {
         if (appSession.isLoggedIn()) {
             onSuccess.run();
@@ -424,6 +460,7 @@ public class NavigationController {
         navigateToLogin();
     }
 
+    /** Menangani aksi show klaim saya. */
     public void showKlaimSaya() {
         denganHak(HakAkses.LIHAT_KLAIM_SENDIRI,
                 "Klaim Saya hanya tersedia untuk Mahasiswa.",
@@ -433,6 +470,7 @@ public class NavigationController {
                 });
     }
 
+    /** Menangani aksi show notifikasi. */
     public void showNotifikasi() {
         denganHak(HakAkses.LIHAT_NOTIFIKASI,
                 "Notifikasi hanya dapat dilihat setelah login.",
@@ -443,6 +481,7 @@ public class NavigationController {
                 });
     }
 
+    /** Menangani aksi show kandidat cocok. */
     public void showKandidatCocok(Item laporanHilang) {
         ensureLoggedIn(() -> {
             KandidatCocokDialog dialog = new KandidatCocokDialog(mainFrame, laporanHilang, kandidatService, this, appSession);
@@ -450,6 +489,7 @@ public class NavigationController {
         });
     }
 
+    /** Menangani aksi show kandidat cocok by id. */
     public void showKandidatCocokById(String laporanHilangId) {
         if (laporanHilangId == null || laporanHilangId.isBlank()) return;
         Item item = itemService.findById(laporanHilangId).orElse(null);
@@ -460,6 +500,7 @@ public class NavigationController {
         }
     }
 
+    /** Menangani aksi show privasi dialog. */
     public void showPrivasiDialog() {
         String msg = "Kebijakan Privasi CampusFind:\n\n" +
                 "1. Data yang disimpan adalah informasi laporan barang hilang/temuan,\n" +
@@ -470,6 +511,7 @@ public class NavigationController {
         JOptionPane.showMessageDialog(mainFrame, msg, "Privasi", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    /** Menangani aksi show kontak darurat dialog. */
     public void showKontakDaruratDialog() {
         List<PosPenyimpanan> posList = posService.findAll();
         StringBuilder sb = new StringBuilder("Daftar Pos Jaga Resmi CampusFind:\n\n");
@@ -481,11 +523,13 @@ public class NavigationController {
         JOptionPane.showMessageDialog(mainFrame, sb.toString(), "Kontak Darurat", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    /** Menangani aksi show success dialog. */
     public void showSuccessDialog(String message, String kode) {
         SuccessDialog dialog = new SuccessDialog(mainFrame, message, kode);
         dialog.setVisible(true);
     }
 
+    /** Mengambil main frame. */
     public JFrame getMainFrame() {
         return mainFrame;
     }

@@ -15,6 +15,7 @@ import java.io.File;
  */
 public final class ItemImages {
 
+    /** Membuat instance ItemImages. */
     private ItemImages() {
     }
 

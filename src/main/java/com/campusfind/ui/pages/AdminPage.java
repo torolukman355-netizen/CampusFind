@@ -95,6 +95,7 @@ public class AdminPage extends JPanel {
     private String activeSection = "STATISTIK";
     private final Map<String, JButton> sidebarButtons = new LinkedHashMap<>();
 
+    /** Membuat instance AdminPage. */
     public AdminPage(NavigationController controller,
                      ItemService itemService,
                      KlaimRepository klaimRepository,
@@ -102,6 +103,7 @@ public class AdminPage extends JPanel {
         this(controller, itemService, klaimRepository, appSession, "STATISTIK");
     }
 
+    /** Membuat instance AdminPage. */
     public AdminPage(NavigationController controller,
                      ItemService itemService,
                      KlaimRepository klaimRepository,
@@ -225,6 +227,7 @@ public class AdminPage extends JPanel {
                 ? initialSection : "STATISTIK");
     }
 
+    /** Membangun atau menyiapkan build top bar. */
     private JPanel buildTopBar(AppSession appSession, List<Item> items, List<Klaim> daftarKlaim) {
         JPanel topBar = new JPanel(new BorderLayout(16, 0));
         topBar.setBackground(new Color(0xFFFDF9));
@@ -299,6 +302,7 @@ public class AdminPage extends JPanel {
         return topBar;
     }
 
+    /** Membangun atau menyiapkan build sidebar. */
     private JPanel buildSidebar(AppSession appSession) {
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setPreferredSize(new Dimension(232, 0));
@@ -371,6 +375,7 @@ public class AdminPage extends JPanel {
         return sidebar;
     }
 
+    /** Membangun atau menyiapkan add sidebar nav. */
     private void addSidebarNav(JPanel container, String key, String label, VectorIcon.Kind iconKind) {
         JButton btn = new JButton(label) {
             @Override
@@ -415,6 +420,7 @@ public class AdminPage extends JPanel {
         container.add(btn);
     }
 
+    /** Membangun atau menyiapkan create sidebar action button. */
     private JButton createSidebarActionButton(String label, VectorIcon.Kind iconKind, Color textColor) {
         JButton btn = new JButton(label) {
             @Override
@@ -448,6 +454,7 @@ public class AdminPage extends JPanel {
         return btn;
     }
 
+    /** Menangani aksi switch section. */
     private void switchSection(String key) {
         activeSection = key;
         if (contentCardLayout != null && contentCardContainer != null) {
@@ -458,6 +465,7 @@ public class AdminPage extends JPanel {
         }
     }
 
+    /** Membangun atau menyiapkan wrap section. */
     private JScrollPane wrapSection(String title, String subtitle, Component... components) {
         JPanel body = new JPanel();
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
@@ -494,6 +502,7 @@ public class AdminPage extends JPanel {
         return scroll;
     }
 
+    /** Membangun atau menyiapkan build laporan tab bar. */
     private JPanel buildLaporanTabBar(CardLayout tabLayout,
                                       JPanel tabContent,
                                       int cDilaporkan,
@@ -570,6 +579,7 @@ public class AdminPage extends JPanel {
         return bar;
     }
 
+    /** Membangun atau menyiapkan buat tabel barang. */
     private RoundedPanel buatTabelBarang(String judul, String keterangan, List<Item> daftarBarang) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 12),
                 Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
@@ -654,6 +664,7 @@ public class AdminPage extends JPanel {
         return card;
     }
 
+    /** Membangun atau menyiapkan buat tombol utama. */
     private JButton buatTombolUtama(String teks) {
         JButton btn = new JButton(teks) {
             @Override
@@ -677,12 +688,14 @@ public class AdminPage extends JPanel {
         return btn;
     }
 
+    /** Mencari atau memuat data (muat ulang laporan admin). */
     private void muatUlangLaporanAdmin() {
         if (controller != null) {
             controller.navigateToAdmin("LAPORAN");
         }
     }
 
+    /** Menangani aksi buka dialog tambah barang. */
     private void bukaDialogTambahBarang() {
         if (itemService == null) {
             return;
@@ -799,6 +812,7 @@ public class AdminPage extends JPanel {
         dialog.setVisible(true);
     }
 
+    /** Menangani aksi buka dialog edit barang. */
     private void bukaDialogEditBarang(Item item) {
         if (itemService == null || item == null) {
             return;
@@ -881,6 +895,7 @@ public class AdminPage extends JPanel {
         dialog.setVisible(true);
     }
 
+    /** Menangani aksi aksi hapus barang. */
     private void aksiHapusBarang(Item item) {
         if (itemService == null || item == null) {
             return;
@@ -906,6 +921,7 @@ public class AdminPage extends JPanel {
         }
     }
 
+    /** Membangun atau menyiapkan tambah field dialog. */
     private void tambahFieldDialog(JPanel container, String label, Component field) {
         JLabel lbl = new JLabel(label);
         lbl.setFont(Fonts.sans(11.5f, Font.BOLD));
@@ -917,6 +933,7 @@ public class AdminPage extends JPanel {
         container.add(Box.createVerticalStrut(10));
     }
 
+    /** Menangani aksi aksi ekspor csv. */
     private void aksiEksporCsv(List<Item> items, List<Klaim> daftarKlaim) {
         javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
         chooser.setDialogTitle("Simpan Laporan Statistik CSV");
@@ -939,6 +956,7 @@ public class AdminPage extends JPanel {
         }
     }
 
+    /** Memproses dan mengolah konversi data kategori. */
     private Map<String, Long> konversiDataKategori(Map<KategoriBarang, Long> perKategori) {
         Map<String, Long> hasil = new LinkedHashMap<>();
         for (Map.Entry<KategoriBarang, Long> entry : perKategori.entrySet()) {
@@ -947,6 +965,7 @@ public class AdminPage extends JPanel {
         return hasil;
     }
 
+    /** Menjalankan fungsi data status. */
     private Object[][] dataStatus(List<Item> items) {
         Map<StatusItem, Integer> jumlah = new EnumMap<>(StatusItem.class);
         for (StatusItem status : StatusItem.values()) {
@@ -966,6 +985,7 @@ public class AdminPage extends JPanel {
         return data;
     }
 
+    /** Menjalankan fungsi data klaim. */
     private Object[][] dataKlaim(List<Klaim> daftarKlaim) {
         Map<StatusKlaim, Integer> jumlah = new EnumMap<>(StatusKlaim.class);
         for (StatusKlaim status : StatusKlaim.values()) {
@@ -985,6 +1005,7 @@ public class AdminPage extends JPanel {
         return data;
     }
 
+    /** Menjalankan fungsi data laporan terbaru. */
     private Object[][] dataLaporanTerbaru(List<Item> terbaru) {
         Object[][] data = new Object[terbaru.size()][7];
         for (int i = 0; i < terbaru.size(); i++) {
@@ -1000,6 +1021,7 @@ public class AdminPage extends JPanel {
         return data;
     }
 
+    /** Menjalankan fungsi stat card. */
     private RoundedPanel statCard(String judul, String nilai, String keterangan) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 4),
                 Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
@@ -1023,10 +1045,12 @@ public class AdminPage extends JPanel {
         return card;
     }
 
+    /** Membangun atau menyiapkan buat tabel. */
     private RoundedPanel buatTabel(String judul, String keterangan, String[] kolom, Object[][] data) {
         return buatTabel(judul, keterangan, kolom, data, null);
     }
 
+    /** Membangun atau menyiapkan buat tabel. */
     private RoundedPanel buatTabel(String judul, String keterangan, String[] kolom, Object[][] data,
                                    IntConsumer onRowActivated) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 10),
@@ -1095,6 +1119,7 @@ public class AdminPage extends JPanel {
         return card;
     }
 
+    /** Membangun atau menyiapkan buat kartu hak akses. */
     private RoundedPanel buatKartuHakAkses(AppSession appSession) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 10),
                 Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
@@ -1124,10 +1149,12 @@ public class AdminPage extends JPanel {
         return card;
     }
 
+    /** Menjalankan fungsi escape html. */
     private String escapeHtml(String teks) {
         return teks.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
+    /** Membangun atau menyiapkan buat tombol sekunder. */
     private JButton buatTombolSekunder(String teks) {
         JButton btn = new JButton(teks);
         btn.setFont(Fonts.sans(11.5f, Font.BOLD));

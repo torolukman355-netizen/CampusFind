@@ -9,6 +9,7 @@ package com.campusfind.model;
 public enum HakAkses {
 
     // ---- Hak akses umum (semua role) ----
+    /** Membuat instance LIHAT_TEMUAN. */
     LIHAT_TEMUAN("Melihat katalog barang temuan"),
     LIHAT_NOTIFIKASI("Melihat notifikasi pribadi"),
 
@@ -40,18 +41,22 @@ public enum HakAkses {
 
     private final String label;
 
+    /** Membuat instance HakAkses. */
     HakAkses(String label) {
         this.label = label;
     }
 
+    /** Mengambil label. */
     public String getLabel() {
         return label;
     }
 
+    /** Mengambil deskripsi. */
     public String getDeskripsi() {
         return label;
     }
 
+    /** Mengembalikan representasi teks dari objek ini. */
     @Override
     public String toString() {
         return label;

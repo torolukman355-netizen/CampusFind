@@ -57,6 +57,7 @@ public class KlaimSayaDialog extends JDialog {
     private JLabel lblEmpty;
     private List<KlaimDataRow> currentRows = new ArrayList<>();
 
+    /** Membuat instance KlaimSayaDialog. */
     public KlaimSayaDialog(JFrame parent,
                            KlaimService klaimService,
                            ItemService itemService,
@@ -77,6 +78,7 @@ public class KlaimSayaDialog extends JDialog {
         loadDataAsync();
     }
 
+    /** Membuat instance KlaimSayaDialog. */
     public KlaimSayaDialog(JFrame parent,
                            KlaimService klaimService,
                            ItemService itemService,
@@ -85,6 +87,7 @@ public class KlaimSayaDialog extends JDialog {
         this(parent, klaimService, itemService, posService, appSession, null);
     }
 
+    /** Membuat instance KlaimSayaDialog. */
     public KlaimSayaDialog(JFrame parent,
                            KlaimService klaimService,
                            ItemService itemService,
@@ -92,6 +95,7 @@ public class KlaimSayaDialog extends JDialog {
         this(parent, klaimService, itemService, null, appSession, null);
     }
 
+    /** Membangun atau menyiapkan init view. */
     private void initView() {
         JPanel content = new JPanel(new BorderLayout(16, 16));
         content.setBackground(Theme.PAGE_BACKGROUND);
@@ -212,6 +216,7 @@ public class KlaimSayaDialog extends JDialog {
         setContentPane(content);
     }
 
+    /** Mencari atau memuat data (load data async). */
     public void loadDataAsync() {
         segarkanBtn.setEnabled(false);
         batalkanBtn.setEnabled(false);
@@ -294,6 +299,7 @@ public class KlaimSayaDialog extends JDialog {
         worker.execute();
     }
 
+    /** Membuat instance SuppressWarnings. */
     @SuppressWarnings("deprecation")
     private void updateBatalkanButtonState() {
         int selectedRow = table.getSelectedRow();
@@ -307,6 +313,7 @@ public class KlaimSayaDialog extends JDialog {
         batalkanBtn.setEnabled(row.status == StatusKlaim.DIAJUKAN);
     }
 
+    /** Menjalankan fungsi batalkan terpilih. */
     private void batalkanTerpilih() {
         int row = table.getSelectedRow();
         if (row < 0 || row >= currentRows.size()) {
@@ -354,6 +361,7 @@ public class KlaimSayaDialog extends JDialog {
         final StatusKlaim status;
         final String alasan;
 
+        /** Membuat instance KlaimDataRow. */
         KlaimDataRow(Klaim klaim, String klaimId, String itemKode, String namaBarang,
                      String tglDiajukan, String jadwal, StatusKlaim status, String alasan) {
             this.klaim = klaim;
@@ -375,6 +383,7 @@ public class KlaimSayaDialog extends JDialog {
      * - Dibatalkan: Abu-abu
      */
     private static class StatusBadgeRenderer extends DefaultTableCellRenderer {
+        /** Menjalankan fungsi suppress warnings. */
         @Override
         @SuppressWarnings("deprecation")
         public Component getTableCellRendererComponent(JTable table, Object value,

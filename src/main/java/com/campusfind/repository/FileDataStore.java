@@ -141,6 +141,7 @@ public class FileDataStore {
 
     // ── Private helpers ──────────────────────────────────────────────────
 
+    /** Membangun atau menyiapkan init directories. */
     private void initDirectories() {
         try {
             Files.createDirectories(dataDir);
@@ -152,6 +153,7 @@ public class FileDataStore {
         }
     }
 
+    /** Membuat instance SuppressWarnings. */
     @SuppressWarnings("deprecation")
     private void load() {
         lock.lock();
@@ -216,6 +218,7 @@ public class FileDataStore {
         }
     }
 
+    /** Menjalankan fungsi move corrupt and start fresh. */
     private void moveCorruptAndStartFresh(String reason) {
         try {
             String timestamp = LocalDateTime.now()
@@ -231,6 +234,7 @@ public class FileDataStore {
         showCorruptWarning(reason);
     }
 
+    /** Menjalankan fungsi start fresh. */
     private void startFresh() {
         this.snapshot = new DataSnapshot();
         this.snapshot.setSchemaVersion(CURRENT_SCHEMA_VERSION);
@@ -238,6 +242,7 @@ public class FileDataStore {
         seedDefaultPos();
     }
 
+    /** Menjalankan fungsi seed default pos. */
     private void seedDefaultPos() {
         if (snapshot.getPos().isEmpty()) {
             PosPenyimpanan defaultPos = new PosPenyimpanan(
@@ -251,6 +256,7 @@ public class FileDataStore {
         }
     }
 
+    /** Menangani aksi show corrupt warning. */
     private void showCorruptWarning(String reason) {
         if (java.awt.GraphicsEnvironment.isHeadless()
                 || System.getProperty("surefire.test.class.path") != null

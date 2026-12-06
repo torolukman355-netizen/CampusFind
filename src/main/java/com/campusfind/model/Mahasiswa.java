@@ -9,6 +9,7 @@ public class Mahasiswa extends User {
 
     private static final long serialVersionUID = 1L;
 
+    /** Membuat instance Mahasiswa. */
     public Mahasiswa(String nama, String nim) {
         super(nama, nim);
         daftarHakAkses.add(HakAkses.BUAT_LAPORAN);
@@ -16,11 +17,13 @@ public class Mahasiswa extends User {
         daftarHakAkses.add(HakAkses.LIHAT_LAPORAN_SENDIRI);
     }
 
+    /** Menangani aksi tampil dashboard. */
     @Override
     public String tampilDashboard() {
         return "Dashboard Mahasiswa: Laporan Saya, Pelacakan Status, Kandidat Cocok, & Notifikasi.";
     }
 
+    /** Membuat instance Mahasiswa. */
     public Mahasiswa(String nama, String nim, String email, String passwordHash, boolean aktif) {
         super(nama, nim, email, passwordHash, aktif);
         daftarHakAkses.add(HakAkses.BUAT_LAPORAN);
@@ -28,6 +31,7 @@ public class Mahasiswa extends User {
         daftarHakAkses.add(HakAkses.LIHAT_LAPORAN_SENDIRI);
     }
 
+    /** Mengambil role. */
     @Override
     public Role getRole() {
         return Role.MAHASISWA;

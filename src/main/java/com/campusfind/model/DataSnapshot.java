@@ -23,6 +23,7 @@ public class DataSnapshot implements Serializable {
 
     private transient Map<String, String> klaimAktifIndex;
 
+    /** Membuat instance DataSnapshot. */
     public DataSnapshot() {
         this.nextItemSeq = 0;
         this.nextKlaimSeqPerTahun = new HashMap<>();
@@ -35,6 +36,7 @@ public class DataSnapshot implements Serializable {
         this.klaimAktifIndex = new HashMap<>();
     }
 
+    /** Membuat instance SuppressWarnings. */
     @SuppressWarnings("deprecation")
     public void buildIndex() {
         klaimAktifIndex = new HashMap<>();
@@ -47,42 +49,52 @@ public class DataSnapshot implements Serializable {
         }
     }
 
+    /** Mengambil schema version. */
     public int getSchemaVersion() {
         return schemaVersion;
     }
 
+    /** Mengatur schema version. */
     public void setSchemaVersion(int schemaVersion) {
         this.schemaVersion = schemaVersion;
     }
 
+    /** Mengambil next item seq. */
     public int getNextItemSeq() {
         return nextItemSeq;
     }
 
+    /** Mengatur next item seq. */
     public void setNextItemSeq(int nextItemSeq) {
         this.nextItemSeq = nextItemSeq;
     }
 
+    /** Mengambil next klaim seq per tahun. */
     public Map<Integer, Integer> getNextKlaimSeqPerTahun() {
         return nextKlaimSeqPerTahun;
     }
 
+    /** Mengambil items. */
     public LinkedHashMap<String, Item> getItems() {
         return items;
     }
 
+    /** Mengambil klaim. */
     public LinkedHashMap<String, Klaim> getKlaim() {
         return klaim;
     }
 
+    /** Mengambil pos. */
     public LinkedHashMap<String, PosPenyimpanan> getPos() {
         return pos;
     }
 
+    /** Mengambil notifikasi. */
     public ArrayList<Notification> getNotifikasi() {
         return notifikasi;
     }
 
+    /** Mengambil status logs. */
     public LinkedHashMap<String, List<String>> getStatusLogs() {
         if (statusLogs == null) {
             statusLogs = new LinkedHashMap<>();
@@ -90,6 +102,7 @@ public class DataSnapshot implements Serializable {
         return statusLogs;
     }
 
+    /** Mengambil serah terima. */
     public LinkedHashMap<String, String> getSerahTerima() {
         if (serahTerima == null) {
             serahTerima = new LinkedHashMap<>();
@@ -97,6 +110,7 @@ public class DataSnapshot implements Serializable {
         return serahTerima;
     }
 
+    /** Mengambil klaim aktif index. */
     public Map<String, String> getKlaimAktifIndex() {
         return klaimAktifIndex;
     }

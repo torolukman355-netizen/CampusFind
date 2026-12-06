@@ -58,10 +58,12 @@ public class KlaimService {
     private AuditLogRepository auditLogRepository;
     private UserRepository userRepository;
 
+    /** Memeriksa apakah status diajukan. */
     private static boolean isStatusDiajukan(StatusKlaim status) {
         return status == StatusKlaim.DIAJUKAN;
     }
 
+    /** Membuat instance KlaimService. */
     public KlaimService(KlaimRepository klaimRepository,
                         ItemRepository itemRepository,
                         PosRepository posRepository,
@@ -72,6 +74,7 @@ public class KlaimService {
                 Path.of(System.getProperty("campusfind.data.dir", "data"), "bukti"));
     }
 
+    /** Membuat instance KlaimService. */
     public KlaimService(KlaimRepository klaimRepository,
                         ItemRepository itemRepository,
                         PosRepository posRepository,
@@ -89,10 +92,12 @@ public class KlaimService {
                 : Path.of(System.getProperty("campusfind.data.dir", "data"), "bukti");
     }
 
+    /** Mengatur audit log repository. */
     public void setAuditLogRepository(AuditLogRepository auditLogRepository) {
         this.auditLogRepository = auditLogRepository;
     }
 
+    /** Mengatur user repository. */
     public void setUserRepository(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
@@ -112,6 +117,7 @@ public class KlaimService {
                 ciriKhusus, buktiFile, tanggal, sesi, pernyataanIdentitas, pernyataanKepemilikan);
     }
 
+    /** Membuat instance KlaimService. */
     public KlaimService(KlaimRepository klaimRepository,
                         ItemRepository itemRepository,
                         PosRepository posRepository,
@@ -400,6 +406,7 @@ public class KlaimService {
         return klaimRepository.findByPengklaim(nomorIdentitas);
     }
 
+    /** Menjalankan fungsi pastikan hak putuskan klaim. */
     private void pastikanHakPutuskanKlaim(User aktor) {
         if (aktor == null || !aktor.punyaHak(HakAkses.PUTUSKAN_KLAIM)) {
             throw new SecurityException("Aksi persetujuan/penolakan klaim hanya dapat dilakukan oleh Petugas berwenang.");

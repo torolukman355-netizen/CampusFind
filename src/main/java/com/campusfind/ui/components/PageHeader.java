@@ -25,6 +25,7 @@ public class PageHeader extends JPanel {
     private final int maxWrapWidth;
     private int lastWidth = -1;
 
+    /** Membuat instance PageHeader. */
     public PageHeader(String eyebrow, String title, String subtitleHtmlOrText, int maxWrapWidth) {
         this.rawSubtitle = subtitleHtmlOrText;
         this.maxWrapWidth = maxWrapWidth;
@@ -66,10 +67,12 @@ public class PageHeader extends JPanel {
         updateWidth(Theme.MAX_CONTENT_WIDTH);
     }
 
+    /** Membuat instance PageHeader. */
     public PageHeader(String eyebrow, String title, String subtitleHtmlOrText) {
         this(eyebrow, title, subtitleHtmlOrText, 660);
     }
 
+    /** Memperbarui data atau tampilan (update width). */
     public void updateWidth(int contentWidth) {
         if (contentWidth <= 0 || contentWidth == lastWidth) return;
         lastWidth = contentWidth;

@@ -28,6 +28,7 @@ public abstract class ResponsivePage extends JPanel {
     protected final int maxContentWidth;
     private int lastComputedContentWidth = -1;
 
+    /** Membuat instance ResponsivePage. */
     public ResponsivePage(int maxContentWidth) {
         super(new BorderLayout());
         this.maxContentWidth = maxContentWidth;
@@ -66,6 +67,7 @@ public abstract class ResponsivePage extends JPanel {
         });
     }
 
+    /** Membuat instance ResponsivePage. */
     public ResponsivePage() {
         this(Theme.MAX_CONTENT_WIDTH);
     }
@@ -75,6 +77,7 @@ public abstract class ResponsivePage extends JPanel {
      */
     protected abstract void onContentWidthChanged(int contentWidth);
 
+    /** Mengambil current content width. */
     public int getCurrentContentWidth() {
         if (lastComputedContentWidth > 0) {
             return lastComputedContentWidth;
@@ -84,10 +87,12 @@ public abstract class ResponsivePage extends JPanel {
         return Math.min(maxContentWidth, Math.max(300, (w > 0 ? w : Theme.WINDOW_DEFAULT.width) - (2 * pad)));
     }
 
+    /** Membangun atau menyiapkan add content. */
     protected void addContent(Component c) {
         contentPanel.add(c);
     }
 
+    /** Membangun atau menyiapkan add content strut. */
     protected void addContentStrut(int height) {
         Component strut = Box.createVerticalStrut(height);
         if (strut instanceof javax.swing.JComponent jc) {
@@ -96,6 +101,7 @@ public abstract class ResponsivePage extends JPanel {
         contentPanel.add(strut);
     }
 
+    /** Menghapus data (clear content). */
     protected void clearContent() {
         contentPanel.removeAll();
     }
@@ -107,6 +113,7 @@ public abstract class ResponsivePage extends JPanel {
         private final JPanel content;
         private final int maxContentWidth;
 
+        /** Membuat instance ScrollableContainer. */
         public ScrollableContainer(JPanel content, int maxContentWidth) {
             super(null); // Explicit layout in doLayout
             this.content = content;
@@ -114,6 +121,7 @@ public abstract class ResponsivePage extends JPanel {
             add(content);
         }
 
+        /** Mengatur posisi dan ukuran komponen anak. */
         @Override
         public void doLayout() {
             int w = getWidth();
@@ -126,6 +134,7 @@ public abstract class ResponsivePage extends JPanel {
             content.setBounds(x, 0, contentWidth, prefH);
         }
 
+        /** Mengembalikan ukuran ideal komponen untuk layout. */
         @Override
         public Dimension getPreferredSize() {
             int w = getWidth();
@@ -133,26 +142,31 @@ public abstract class ResponsivePage extends JPanel {
             return new Dimension(w > 0 ? w : maxContentWidth, h);
         }
 
+        /** Mengambil preferred scrollable viewport size. */
         @Override
         public Dimension getPreferredScrollableViewportSize() {
             return getPreferredSize();
         }
 
+        /** Mengambil scrollable unit increment. */
         @Override
         public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
             return 16;
         }
 
+        /** Mengambil scrollable block increment. */
         @Override
         public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
             return 64;
         }
 
+        /** Mengambil scrollable tracks viewport width. */
         @Override
         public boolean getScrollableTracksViewportWidth() {
             return true; // Width always tracks viewport, preventing horizontal scrollbar
         }
 
+        /** Mengambil scrollable tracks viewport height. */
         @Override
         public boolean getScrollableTracksViewportHeight() {
             return false; // Natural height allows vertical scroll when needed

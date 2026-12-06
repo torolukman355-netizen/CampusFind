@@ -15,24 +15,29 @@ public final class MatchResult implements Serializable {
     private final int skor;
     private final List<String> alasan;
 
+    /** Membuat instance MatchResult. */
     public MatchResult(String itemTemuanId, int skor, List<String> alasan) {
         this.itemTemuanId = Objects.requireNonNull(itemTemuanId, "itemTemuanId tidak boleh null");
         this.skor = Math.max(0, Math.min(100, skor));
         this.alasan = (alasan != null) ? List.copyOf(alasan) : List.of();
     }
 
+    /** Mengambil item temuan id. */
     public String getItemTemuanId() {
         return itemTemuanId;
     }
 
+    /** Mengambil skor. */
     public int getSkor() {
         return skor;
     }
 
+    /** Mengambil alasan. */
     public List<String> getAlasan() {
         return alasan;
     }
 
+    /** Membandingkan kesetaraan objek ini dengan objek lain. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -43,11 +48,13 @@ public final class MatchResult implements Serializable {
                 Objects.equals(alasan, that.alasan);
     }
 
+    /** Menghasilkan nilai hash untuk objek ini. */
     @Override
     public int hashCode() {
         return Objects.hash(itemTemuanId, skor, alasan);
     }
 
+    /** Mengembalikan representasi teks dari objek ini. */
     @Override
     public String toString() {
         return "MatchResult{" +

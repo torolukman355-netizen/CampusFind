@@ -12,6 +12,7 @@ public final class ValidationResult {
     private final boolean valid;
     private final List<String> errors;
 
+    /** Membuat instance ValidationResult. */
     private ValidationResult(boolean valid, List<String> errors) {
         this.valid = valid;
         this.errors = Collections.unmodifiableList(new ArrayList<>(errors));
@@ -34,10 +35,12 @@ public final class ValidationResult {
         return new ValidationResult(false, errors);
     }
 
+    /** Memeriksa apakah valid. */
     public boolean isValid() {
         return valid;
     }
 
+    /** Mengambil errors. */
     public List<String> getErrors() {
         return errors;
     }

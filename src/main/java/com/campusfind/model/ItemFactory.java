@@ -8,10 +8,12 @@ public class ItemFactory implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    /** Membuat instance ItemFactory. */
     private ItemFactory() {
         // utility class
     }
 
+    /** Membangun atau menyiapkan create. */
     public static Item create(String id, JenisLaporan jenis, String namaBarang,
                               KategoriBarang kategori, String deskripsi,
                               String lokasiKejadian, LocalDate tanggalKejadian,

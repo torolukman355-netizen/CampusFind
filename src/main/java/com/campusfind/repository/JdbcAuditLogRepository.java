@@ -20,6 +20,7 @@ public class JdbcAuditLogRepository implements AuditLogRepository {
 
     private final DatabaseManager databaseManager;
 
+    /** Membuat instance JdbcAuditLogRepository. */
     public JdbcAuditLogRepository(DatabaseManager databaseManager) {
         this.databaseManager = Objects.requireNonNull(databaseManager, "databaseManager");
     }

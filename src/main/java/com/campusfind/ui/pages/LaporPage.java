@@ -95,6 +95,7 @@ public class LaporPage extends ResponsivePage {
     private JButton simpanButton;
     private JButton bersihkanButton;
 
+    /** Membuat instance LaporPage. */
     public LaporPage(NavigationController controller,
                      ItemService itemService,
                      PosService posService,
@@ -175,6 +176,7 @@ public class LaporPage extends ResponsivePage {
         repaint();
     }
 
+    /** Memperbarui data atau tampilan (update notice banner width). */
     private void updateNoticeBannerWidth(int contentWidth) {
         int textWrap = Math.min(800, Math.max(240, contentWidth - 64));
         noticeText.setText(String.format(
@@ -187,6 +189,7 @@ public class LaporPage extends ResponsivePage {
         noticeBanner.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
     }
 
+    /** Menjalankan fungsi on content width changed. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);
@@ -194,6 +197,7 @@ public class LaporPage extends ResponsivePage {
         formCard.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
     }
 
+    /** Membangun atau menyiapkan create form panel. */
     private RoundedPanel createFormPanel() {
         RoundedPanel card = new RoundedPanel(new BorderLayout(), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         card.setBorder(BorderFactory.createEmptyBorder(28, 32, 28, 32));
@@ -355,6 +359,7 @@ public class LaporPage extends ResponsivePage {
         return card;
     }
 
+    /** Membangun atau menyiapkan create jenis segmented control. */
     private JPanel createJenisSegmentedControl() {
         JPanel segContainer = new JPanel(new GridLayout(1, 2, 4, 0)) {
             @Override
@@ -394,6 +399,7 @@ public class LaporPage extends ResponsivePage {
         return segContainer;
     }
 
+    /** Membangun atau menyiapkan create segment button. */
     private JButton createSegmentButton(String text, boolean isHilangBtn) {
         JButton btn = new JButton(text) {
             @Override
@@ -420,6 +426,7 @@ public class LaporPage extends ResponsivePage {
         return btn;
     }
 
+    /** Memperbarui data atau tampilan (update segment styles). */
     private void updateSegmentStyles() {
         if (btnJenisHilang != null && btnJenisTemuan != null) {
             if (!isTemuanSelected) {
@@ -434,6 +441,7 @@ public class LaporPage extends ResponsivePage {
         }
     }
 
+    /** Membangun atau menyiapkan create two col row. */
     private JPanel createTwoColRow(JPanel left, JPanel right) {
         JPanel row = new JPanel(new GridLayout(1, 2, 18, 0));
         row.setOpaque(false);
@@ -444,10 +452,12 @@ public class LaporPage extends ResponsivePage {
         return row;
     }
 
+    /** Membangun atau menyiapkan create field col. */
     private JPanel createFieldCol(String labelText, String badgeText, JComponent field, JComponent errorBelow) {
         return createFieldCol(labelText, badgeText, field, errorBelow, Theme.TEXT_MUTED);
     }
 
+    /** Membangun atau menyiapkan create field col. */
     private JPanel createFieldCol(String labelText, String badgeText, JComponent field, JComponent errorBelow, Color badgeColor) {
         JPanel col = new JPanel();
         col.setLayout(new BoxLayout(col, BoxLayout.Y_AXIS));
@@ -486,6 +496,7 @@ public class LaporPage extends ResponsivePage {
         return col;
     }
 
+    /** Membangun atau menyiapkan create primary button. */
     private JButton createPrimaryButton(String text) {
         JButton btn = new JButton("✈  " + text) {
             @Override
@@ -517,6 +528,7 @@ public class LaporPage extends ResponsivePage {
         return btn;
     }
 
+    /** Membangun atau menyiapkan create secondary button. */
     private JButton createSecondaryButton(String text) {
         JButton btn = new JButton(text) {
             @Override
@@ -543,6 +555,7 @@ public class LaporPage extends ResponsivePage {
         return btn;
     }
 
+    /** Menjalankan fungsi reset form. */
     private void resetForm() {
         namaBarangField.setText("");
         namaBarangField.setHasError(false);
@@ -559,18 +572,21 @@ public class LaporPage extends ResponsivePage {
         formError.clearError();
     }
 
+    /** Memperbarui data atau tampilan (update category fields). */
     private void updateCategoryFields() {
         boolean isElektronik = (kategoriComboBox.getSelectedIndex() == 0); // ELEKTRONIK
         merekField.setEnabled(isElektronik);
         nomorSeriField.setEnabled(isElektronik);
     }
 
+    /** Memperbarui data atau tampilan (update form visibility). */
     private void updateFormVisibility() {
         temuanExtraPanel.setVisible(isTemuanSelected);
         revalidate();
         repaint();
     }
 
+    /** Menyimpan data (simpan laporan). */
     private void simpanLaporan() {
         formError.clearError();
         namaErrorLabel.clearError();

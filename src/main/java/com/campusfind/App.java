@@ -45,6 +45,7 @@ public class App {
 
     private static final Logger LOG = Logger.getLogger(App.class.getName());
 
+    /** Titik masuk utama aplikasi CampusFind. */
     public static void main(String[] args) {
         Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
             LOG.log(Level.SEVERE, "Terjadi kesalahan tidak terduga pada thread " + thread.getName(), throwable);
@@ -170,6 +171,7 @@ public class App {
         });
     }
 
+    /** Memeriksa ketersediaan flag. */
     private static boolean hasFlag(String[] args, String flag) {
         if (args == null) {
             return false;

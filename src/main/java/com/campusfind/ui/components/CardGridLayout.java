@@ -16,26 +16,31 @@ public class CardGridLayout implements LayoutManager {
     private final int cardH;
     private final int gap;
 
+    /** Membuat instance CardGridLayout. */
     public CardGridLayout() {
         this(CardTokens.CARD_W, CardTokens.CARD_H, CardTokens.GAP);
     }
 
+    /** Membuat instance CardGridLayout. */
     public CardGridLayout(int cardW, int cardH, int gap) {
         this.cardW = cardW;
         this.cardH = cardH;
         this.gap = gap;
     }
 
+    /** Menambahkan komponen ke dalam layout. */
     @Override
     public void addLayoutComponent(String name, Component comp) {
         // tidak diperlukan
     }
 
+    /** Menghapus komponen dari layout. */
     @Override
     public void removeLayoutComponent(Component comp) {
         // tidak diperlukan
     }
 
+    /** Menghitung ukuran preferensi container. */
     @Override
     public Dimension preferredLayoutSize(Container parent) {
         Insets ins = parent.getInsets();
@@ -53,12 +58,14 @@ public class CardGridLayout implements LayoutManager {
         return new Dimension(prefW, prefH);
     }
 
+    /** Menghitung ukuran minimum container. */
     @Override
     public Dimension minimumLayoutSize(Container parent) {
         Insets ins = parent.getInsets();
         return new Dimension(cardW + ins.left + ins.right, cardH + ins.top + ins.bottom);
     }
 
+    /** Menata posisi komponen anak di dalam container. */
     @Override
     public void layoutContainer(Container parent) {
         Insets ins = parent.getInsets();
@@ -85,6 +92,7 @@ public class CardGridLayout implements LayoutManager {
         }
     }
 
+    /** Menjalankan fungsi visible count. */
     private static int visibleCount(Container parent) {
         int n = 0;
         for (int i = 0; i < parent.getComponentCount(); i++) {

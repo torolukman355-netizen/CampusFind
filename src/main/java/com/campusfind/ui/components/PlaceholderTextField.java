@@ -21,20 +21,24 @@ public class PlaceholderTextField extends JTextField {
     private Icon trailingIcon;
     private boolean hasError = false;
 
+    /** Membuat instance PlaceholderTextField. */
     public PlaceholderTextField(String placeholder, Icon trailingIcon) {
         this.placeholder = placeholder;
         this.trailingIcon = trailingIcon;
         init();
     }
 
+    /** Membuat instance PlaceholderTextField. */
     public PlaceholderTextField(String placeholder) {
         this(placeholder, null);
     }
 
+    /** Membuat instance PlaceholderTextField. */
     public PlaceholderTextField() {
         this("", null);
     }
 
+    /** Membangun atau menyiapkan init. */
     private void init() {
         setFont(Fonts.sans(13f, Font.PLAIN));
         setForeground(Theme.TEXT_PRIMARY);
@@ -60,11 +64,13 @@ public class PlaceholderTextField extends JTextField {
         });
     }
 
+    /** Mengatur placeholder. */
     public void setPlaceholder(String placeholder) {
         this.placeholder = placeholder;
         repaint();
     }
 
+    /** Mengatur trailing icon. */
     public void setTrailingIcon(Icon trailingIcon) {
         this.trailingIcon = trailingIcon;
         int rightPad = (trailingIcon != null) ? trailingIcon.getIconWidth() + 18 : 12;
@@ -72,15 +78,18 @@ public class PlaceholderTextField extends JTextField {
         repaint();
     }
 
+    /** Mengatur has error. */
     public void setHasError(boolean hasError) {
         this.hasError = hasError;
         repaint();
     }
 
+    /** Memeriksa apakah has error. */
     public boolean isHasError() {
         return hasError;
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();

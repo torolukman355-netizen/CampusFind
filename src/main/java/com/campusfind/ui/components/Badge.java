@@ -27,6 +27,7 @@ public class Badge extends JComponent {
     private Color fg;
     private VectorIcon icon;
 
+    /** Membuat instance Badge. */
     public Badge(String text, Color bg, Color fg, VectorIcon.Kind iconKind) {
         this.text = text == null ? "" : text;
         this.bg = bg;
@@ -36,6 +37,7 @@ public class Badge extends JComponent {
         setFont(CardTokens.BADGE);
     }
 
+    /** Menjalankan fungsi of type. */
     public static Badge ofType(JenisLaporan jenis) {
         if (jenis == JenisLaporan.TEMUAN) {
             return new Badge("Temuan", CardTokens.FOUND_BG, Color.WHITE, VectorIcon.Kind.PACKAGE_CHECK);
@@ -43,6 +45,7 @@ public class Badge extends JComponent {
         return new Badge("Hilang", CardTokens.LOST_BG, Color.WHITE, VectorIcon.Kind.SEARCH);
     }
 
+    /** Menjalankan fungsi of status. */
     public static Badge ofStatus(StatusItem status) {
         if (status == null) {
             return new Badge("Dilaporkan", CardTokens.REPORTED_BG, CardTokens.REPORTED_FG, VectorIcon.Kind.FILE_TEXT);
@@ -61,6 +64,7 @@ public class Badge extends JComponent {
         };
     }
 
+    /** Memperbarui data atau tampilan (update). */
     public void update(String text, Color bg, Color fg, VectorIcon.Kind iconKind) {
         this.text = text == null ? "" : text;
         this.bg = bg;
@@ -70,6 +74,7 @@ public class Badge extends JComponent {
         repaint();
     }
 
+    /** Mengembalikan ukuran ideal komponen untuk layout. */
     @Override
     public Dimension getPreferredSize() {
         FontMetrics fm = getFontMetrics(getFont());
@@ -78,6 +83,7 @@ public class Badge extends JComponent {
         return new Dimension(w, h);
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();

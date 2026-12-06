@@ -49,22 +49,26 @@ public final class VectorIcon implements Icon {
     private final int size;
     private final Color color;
 
+    /** Membuat instance VectorIcon. */
     public VectorIcon(Kind kind, int size, Color color) {
         this.kind = kind;
         this.size = size;
         this.color = color;
     }
 
+    /** Mengembalikan lebar ikon dalam piksel. */
     @Override
     public int getIconWidth() {
         return size;
     }
 
+    /** Mengembalikan tinggi ikon dalam piksel. */
     @Override
     public int getIconHeight() {
         return size;
     }
 
+    /** Menjalankan fungsi kind for. */
     public static Kind kindFor(Item item) {
         if (item == null) {
             return Kind.PACKAGE;
@@ -72,6 +76,7 @@ public final class VectorIcon implements Icon {
         return kindFor(item.getNama(), item.getKategori());
     }
 
+    /** Menjalankan fungsi kind for. */
     public static Kind kindFor(String namaBarang, KategoriBarang kategori) {
         String text = namaBarang == null ? "" : namaBarang.toLowerCase(Locale.ROOT);
         if (text.contains("tumbler") || text.contains("botol") || text.contains("minum") || text.contains("gelas") || text.contains("cangkir")) {
@@ -98,6 +103,7 @@ public final class VectorIcon implements Icon {
         return Kind.PACKAGE;
     }
 
+    /** Menggambar ikon vektor pada komponen. */
     @Override
     public void paintIcon(Component c, Graphics g, int x, int y) {
         Graphics2D g2 = (Graphics2D) g.create();
@@ -244,6 +250,7 @@ public final class VectorIcon implements Icon {
         g2.dispose();
     }
 
+    /** Menjalankan fungsi draw check. */
     private static void drawCheck(Graphics2D g2, double x1, double y1, double x2, double y2, double x3, double y3) {
         Path2D check = new Path2D.Double();
         check.moveTo(x1, y1);
@@ -252,6 +259,7 @@ public final class VectorIcon implements Icon {
         g2.draw(check);
     }
 
+    /** Membangun atau menyiapkan build bookmark path. */
     private static Path2D buildBookmarkPath() {
         Path2D bm = new Path2D.Double();
         bm.moveTo(6, 3.5);

@@ -1,6 +1,7 @@
 package com.campusfind.model;
 
 public enum StatusItem {
+    /** Membuat instance DILAPORKAN. */
     DILAPORKAN("Dilaporkan"),
     DIVERIFIKASI("Diverifikasi"),
     DITOLAK("Ditolak"),
@@ -14,14 +15,17 @@ public enum StatusItem {
 
     private final String label;
 
+    /** Membuat instance StatusItem. */
     StatusItem(String label) {
         this.label = label;
     }
 
+    /** Mengambil label. */
     public String getLabel() {
         return label;
     }
 
+    /** Memeriksa boleh berubah ke. */
     public boolean bolehBerubahKe(StatusItem tujuan) {
         if (tujuan == null || this == tujuan) return false;
         return switch (this) {
@@ -33,6 +37,7 @@ public enum StatusItem {
         };
     }
 
+    /** Menjalankan fungsi berikutnya. */
     public StatusItem berikutnya() {
         return switch (this) {
             case DILAPORKAN -> DIVERIFIKASI;

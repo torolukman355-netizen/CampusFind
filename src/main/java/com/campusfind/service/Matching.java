@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
  */
 public final class Matching {
 
+    /** Membuat instance Matching. */
     private Matching() {
     }
 
@@ -70,6 +71,7 @@ public final class Matching {
         /** Kata tambahan yang tidak membedakan barang, di luar stopword {@link TextNormalizer}. */
         private static final Set<String> KATA_UMUM = Set.of("merk", "merek", "warna", "berwarna");
 
+        /** Menjalankan fungsi skor. */
         @Override
         public int skor(String ciriRahasia, String ciriKhusus) {
             return analisis(ciriRahasia, ciriKhusus).skor();
@@ -107,6 +109,7 @@ public final class Matching {
             return hasil;
         }
 
+        /** Menjalankan fungsi matches any. */
         private boolean matchesAny(String target, Set<String> candidates) {
             if (candidates.contains(target)) {
                 return true;
@@ -122,6 +125,7 @@ public final class Matching {
             return false;
         }
 
+        /** Menjalankan fungsi levenshtein distance. */
         private static int levenshteinDistance(String a, String b) {
             int[] prev = new int[b.length() + 1];
             int[] curr = new int[b.length() + 1];
@@ -165,18 +169,22 @@ public final class Matching {
 
         private final HybridMatchingConfig config;
 
+        /** Membuat instance WeightedAttributeStrategy. */
         public WeightedAttributeStrategy() {
             this(HybridMatchingConfig.defaultConfig());
         }
 
+        /** Membuat instance WeightedAttributeStrategy. */
         public WeightedAttributeStrategy(HybridMatchingConfig config) {
             this.config = Objects.requireNonNull(config, "config tidak boleh null");
         }
 
+        /** Mengambil config. */
         public HybridMatchingConfig getConfig() {
             return config;
         }
 
+        /** Memproses dan mengolah evaluate. */
         @Override
         public MatchResult evaluate(Item hilang, Item temuan) {
             Objects.requireNonNull(hilang, "Item hilang tidak boleh null");
@@ -310,10 +318,12 @@ public final class Matching {
             return new MatchResult(temuan.getId(), finalSkor, alasan);
         }
 
+        /** Memeriksa apakah blank. */
         private static boolean isBlank(String text) {
             return text == null || text.trim().isEmpty();
         }
 
+        /** Menjalankan fungsi safe trim. */
         private static String safeTrim(String text) {
             return text == null ? "" : text.trim();
         }
@@ -334,6 +344,7 @@ public final class Matching {
         private final int thresholdSangatCocok;
         private final int thresholdCukupCocok;
 
+        /** Membuat instance HybridMatchingConfig. */
         public HybridMatchingConfig(int weightNama,
                                     int weightDeskripsi,
                                     int weightKategori,
@@ -365,6 +376,7 @@ public final class Matching {
             this.thresholdCukupCocok = thresholdCukupCocok;
         }
 
+        /** Menjalankan fungsi default config. */
         public static HybridMatchingConfig defaultConfig() {
             return new HybridMatchingConfig(
                     25, // Nama barang
@@ -379,42 +391,52 @@ public final class Matching {
             );
         }
 
+        /** Mengambil weight nama. */
         public int getWeightNama() {
             return weightNama;
         }
 
+        /** Mengambil weight deskripsi. */
         public int getWeightDeskripsi() {
             return weightDeskripsi;
         }
 
+        /** Mengambil weight kategori. */
         public int getWeightKategori() {
             return weightKategori;
         }
 
+        /** Mengambil weight lokasi. */
         public int getWeightLokasi() {
             return weightLokasi;
         }
 
+        /** Mengambil weight waktu. */
         public int getWeightWaktu() {
             return weightWaktu;
         }
 
+        /** Mengambil weight atribut spesifik. */
         public int getWeightAtributSpesifik() {
             return weightAtributSpesifik;
         }
 
+        /** Mengambil max hari kedekatan waktu. */
         public int getMaxHariKedekatanWaktu() {
             return maxHariKedekatanWaktu;
         }
 
+        /** Mengambil threshold sangat cocok. */
         public int getThresholdSangatCocok() {
             return thresholdSangatCocok;
         }
 
+        /** Mengambil threshold cukup cocok. */
         public int getThresholdCukupCocok() {
             return thresholdCukupCocok;
         }
 
+        /** Menjalankan fungsi klasifikasi. */
         public String klasifikasi(int skor) {
             if (skor >= thresholdSangatCocok) {
                 return "Sangat cocok";
@@ -431,6 +453,7 @@ public final class Matching {
      */
     public static final class FuzzyMatcher {
 
+        /** Membuat instance FuzzyMatcher. */
         private FuzzyMatcher() {
         }
 
@@ -511,6 +534,7 @@ public final class Matching {
             return Math.max(0.0, Math.min(1.0, (0.75 * diceHybrid) + (0.25 * phraseScore)));
         }
 
+        /** Menjalankan fungsi sum best matches. */
         private static double sumBestMatches(Set<String> source, Set<String> target) {
             double sum = 0.0;
             for (String t1 : source) {
@@ -614,6 +638,7 @@ public final class Matching {
                 Map.entry("parkir", "parkiran")
         );
 
+        /** Membuat instance TextNormalizer. */
         private TextNormalizer() {
         }
 

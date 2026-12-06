@@ -40,16 +40,20 @@ public final class Fonts {
         }
     }
 
+    /** Membuat instance Fonts. */
     private Fonts() {}
 
+    /** Menjalankan fungsi serif. */
     public static Font serif(float size, int style) {
         return new Font(SERIF_FAMILY, style, (int) size).deriveFont(size);
     }
 
+    /** Menjalankan fungsi sans. */
     public static Font sans(float size, int style) {
         return new Font(SANS_FAMILY, style, (int) size).deriveFont(size);
     }
 
+    /** Menjalankan fungsi tracked sans. */
     public static Font trackedSans(float size, int style, double tracking) {
         Font font = sans(size, style);
         Map<TextAttribute, Object> attributes = new HashMap<>();

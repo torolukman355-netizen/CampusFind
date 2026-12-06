@@ -89,6 +89,7 @@ public class TemuanPage extends ResponsivePage {
     private List<Item> rawItems = new ArrayList<>();
     private List<Item> currentRenderedItems = new ArrayList<>();
 
+    /** Membuat instance TemuanPage. */
     public TemuanPage(NavigationController controller, ItemService itemService, PosService posService) {
         super(Theme.MAX_CONTENT_WIDTH);
         this.controller = controller;
@@ -120,6 +121,7 @@ public class TemuanPage extends ResponsivePage {
         loadDataAsync();
     }
 
+    /** Membangun atau menyiapkan create header panel. */
     private JPanel createHeaderPanel() {
         JPanel panel = new JPanel(new BorderLayout(16, 8));
         panel.setOpaque(false);
@@ -167,6 +169,7 @@ public class TemuanPage extends ResponsivePage {
         return panel;
     }
 
+    /** Membangun atau menyiapkan create category pills panel. */
     private JPanel createCategoryPillsPanel() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         panel.setOpaque(false);
@@ -190,6 +193,7 @@ public class TemuanPage extends ResponsivePage {
         return panel;
     }
 
+    /** Membangun atau menyiapkan create category button. */
     private JButton createCategoryButton(String key, String label) {
         JButton btn = new JButton(label) {
             @Override
@@ -232,12 +236,14 @@ public class TemuanPage extends ResponsivePage {
         return btn;
     }
 
+    /** Memperbarui data atau tampilan (update category buttons state). */
     private void updateCategoryButtonsState() {
         for (JButton btn : categoryButtons) {
             btn.repaint();
         }
     }
 
+    /** Membangun atau menyiapkan create sub filter row. */
     private JPanel createSubFilterRow() {
         JPanel row = new JPanel(new BorderLayout(16, 0));
         row.setOpaque(false);
@@ -293,6 +299,7 @@ public class TemuanPage extends ResponsivePage {
         return row;
     }
 
+    /** Membangun atau menyiapkan create type segment button. */
     private JButton createTypeSegmentButton(String text, String typeKey) {
         JButton btn = new JButton(text) {
             @Override
@@ -331,6 +338,7 @@ public class TemuanPage extends ResponsivePage {
         return btn;
     }
 
+    /** Menjalankan fungsi on content width changed. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         if (headerPanel != null) {
@@ -348,6 +356,7 @@ public class TemuanPage extends ResponsivePage {
         repaint();
     }
 
+    /** Mencari atau memuat data (load data async). */
     private void loadDataAsync() {
         SwingWorker<List<Item>, Void> worker = new SwingWorker<>() {
             @Override
@@ -376,6 +385,7 @@ public class TemuanPage extends ResponsivePage {
         worker.execute();
     }
 
+    /** Menjalankan fungsi apply filter and search. */
     private void applyFilterAndSearch() {
         String query = (searchField != null) ? searchField.getText().trim().toLowerCase() : "";
         if (query.startsWith("🔍")) {
@@ -441,6 +451,7 @@ public class TemuanPage extends ResponsivePage {
         renderItems(filtered, getCurrentContentWidth());
     }
 
+    /** Menjalankan fungsi render items. */
     private void renderItems(List<Item> items, int contentWidth) {
         cardsGridContainer.removeAll();
 
@@ -471,6 +482,7 @@ public class TemuanPage extends ResponsivePage {
         cardsGridContainer.repaint();
     }
 
+    /** Menangani aksi handle claim. */
     private void handleClaim(Item item) {
         if (item == null) {
             return;
@@ -478,6 +490,7 @@ public class TemuanPage extends ResponsivePage {
         controller.navigateToKlaim(item.getId());
     }
 
+    /** Menangani aksi handle sighting. */
     private void handleSighting(Item item) {
         if (item == null) {
             return;
@@ -489,6 +502,7 @@ public class TemuanPage extends ResponsivePage {
         }
     }
 
+    /** Menjalankan fungsi render empty. */
     private void renderEmpty() {
         cardsGridContainer.removeAll();
 

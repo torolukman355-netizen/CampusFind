@@ -25,6 +25,7 @@ public abstract class Item implements Serializable {
     private final LocalDateTime dibuatPada;
     private final User pelapor;
 
+    /** Membuat instance Item. */
     protected Item(String id, JenisLaporan jenis, String nama, KategoriBarang kategori,
                    String deskripsi, String lokasiKejadian, LocalDate tanggalKejadian,
                    String posId, String fotoPath, String ciriRahasia,
@@ -45,90 +46,112 @@ public abstract class Item implements Serializable {
         this.pelapor = pelapor;
     }
 
+    /** Menjalankan fungsi kode. */
     public String kode() {
         return "#" + id;
     }
 
+    /** Mengambil id. */
     public String getId() {
         return id;
     }
 
+    /** Mengambil jenis. */
     public JenisLaporan getJenis() {
         return jenis;
     }
 
+    /** Mengambil nama. */
     public String getNama() {
         return nama;
     }
 
+    /** Mengambil kategori. */
     public KategoriBarang getKategori() {
         return kategori;
     }
 
+    /** Mengambil deskripsi. */
     public String getDeskripsi() {
         return deskripsi;
     }
 
+    /** Mengambil lokasi kejadian. */
     public String getLokasiKejadian() {
         return lokasiKejadian;
     }
 
+    /** Mengambil tanggal kejadian. */
     public LocalDate getTanggalKejadian() {
         return tanggalKejadian;
     }
 
+    /** Mengambil pos id. */
     public String getPosId() {
         return posId;
     }
 
+    /** Mengambil foto path. */
     public String getFotoPath() {
         return fotoPath;
     }
 
+    /** Mengambil foto bytes. */
     public byte[] getFotoBytes() {
         return fotoBytes;
     }
 
+    /** Mengatur foto bytes. */
     public void setFotoBytes(byte[] fotoBytes) {
         this.fotoBytes = fotoBytes;
     }
 
+    /** Memeriksa ketersediaan foto bytes. */
     public boolean hasFotoBytes() {
         return fotoBytes != null && fotoBytes.length > 0;
     }
 
+    /** Mengambil ciri rahasia. */
     public String getCiriRahasia() {
         return ciriRahasia;
     }
 
+    /** Mengambil status. */
     public StatusItem getStatus() {
         return status;
     }
 
+    /** Mengambil dibuat pada. */
     public LocalDateTime getDibuatPada() {
         return dibuatPada;
     }
 
+    /** Mengambil pelapor. */
     public User getPelapor() {
         return pelapor;
     }
 
+    /** Mengatur status. */
     public void setStatus(StatusItem status) {
         this.status = status;
     }
 
+    /** Mengatur foto path. */
     public void setFotoPath(String fotoPath) {
         this.fotoPath = fotoPath;
     }
 
+    /** Mengatur pos id. */
     public void setPosId(String posId) {
         this.posId = posId;
     }
 
+    /** Mengambil tempat penitipan. */
     public String getTempatPenitipan() {
         return (tempatPenitipan != null && !tempatPenitipan.isBlank()) ? tempatPenitipan : posId;
     }
 
+    /** Mengatur tempat penitipan. */
     public void setTempatPenitipan(String tempatPenitipan) {
         this.tempatPenitipan = tempatPenitipan;
         if (this.posId == null || this.posId.isBlank()) {
@@ -164,6 +187,7 @@ public abstract class Item implements Serializable {
         return status == StatusItem.DIKEMBALIKAN || status == StatusItem.DISERAHKAN;
     }
 
+    /** Membandingkan kesetaraan objek ini dengan objek lain. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -172,6 +196,7 @@ public abstract class Item implements Serializable {
         return Objects.equals(id, item.id);
     }
 
+    /** Menghasilkan nilai hash untuk objek ini. */
     @Override
     public int hashCode() {
         return Objects.hash(id);

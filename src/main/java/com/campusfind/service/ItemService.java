@@ -38,6 +38,7 @@ public class ItemService {
     private final Clock clock;
     private final List<ItemCreatedListener> itemCreatedListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
 
+    /** Membuat instance ItemService. */
     public ItemService(ItemRepository itemRepository, PosRepository posRepository, Clock clock) {
         this.itemRepository = itemRepository;
         this.posRepository = posRepository;
@@ -103,6 +104,7 @@ public class ItemService {
         return item;
     }
 
+    /** Mencari atau memuat data (cari pos terdaftar). */
     private PosPenyimpanan cariPosTerdaftar(String pos) {
         return posRepository.findById(pos)
                 .or(() -> posRepository.findAll().stream()
@@ -111,16 +113,19 @@ public class ItemService {
                 .orElseThrow(() -> new IllegalArgumentException("Pilih pos penyimpanan yang terdaftar."));
     }
 
+    /** Membangun atau menyiapkan add item created listener. */
     public void addItemCreatedListener(ItemCreatedListener listener) {
         if (listener != null) {
             itemCreatedListeners.add(listener);
         }
     }
 
+    /** Menghapus data (remove item created listener). */
     public void removeItemCreatedListener(ItemCreatedListener listener) {
         itemCreatedListeners.remove(listener);
     }
 
+    /** Mengirim notifikasi atau pesan (notify item created). */
     private void notifyItemCreated(Item item) {
         for (ItemCreatedListener listener : itemCreatedListeners) {
             try {
@@ -159,22 +164,27 @@ public class ItemService {
         }
     }
 
+    /** Mencari atau memuat data (find all). */
     public List<Item> findAll() {
         return itemRepository.findAll();
     }
 
+    /** Mencari atau memuat data (find by jenis). */
     public List<Item> findByJenis(JenisLaporan jenis) {
         return itemRepository.findByJenis(jenis);
     }
 
+    /** Mencari atau memuat data (find by status). */
     public List<Item> findByStatus(StatusItem status) {
         return itemRepository.findByStatus(status);
     }
 
+    /** Mencari atau memuat data (search). */
     public List<Item> search(String keyword) {
         return itemRepository.search(keyword);
     }
 
+    /** Mencari atau memuat data (find by id). */
     public Optional<Item> findById(String id) {
         return itemRepository.findById(id);
     }

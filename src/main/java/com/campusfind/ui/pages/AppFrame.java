@@ -27,6 +27,7 @@ public class AppFrame extends JFrame {
     private final FooterBar footerBar;
     private final JPanel contentHolder;
 
+    /** Membuat instance AppFrame. */
     public AppFrame(ItemService itemService,
                     KlaimService klaimService,
                     KlaimRepository klaimRepository,
@@ -79,6 +80,7 @@ public class AppFrame extends JFrame {
         pasangPemantauSesi(appSession);
     }
 
+    /** Membangun atau menyiapkan pasang pemantau sesi. */
     private void pasangPemantauSesi(AppSession appSession) {
         if (appSession == null) {
             return;
@@ -102,6 +104,7 @@ public class AppFrame extends JFrame {
         idleTimer.start();
     }
 
+    /** Membuat instance AppFrame. */
     public AppFrame(ItemService itemService,
                     KlaimService klaimService,
                     KlaimRepository klaimRepository,
@@ -114,6 +117,7 @@ public class AppFrame extends JFrame {
                 kandidatService, petugasService, null, null, appSession);
     }
 
+    /** Mengatur nav bar visible. */
     public void setNavBarVisible(boolean visible) {
         navBar.setVisible(visible);
         if (footerBar != null) {
@@ -123,6 +127,7 @@ public class AppFrame extends JFrame {
         repaint();
     }
 
+    /** Membuat instance AppFrame. */
     public AppFrame(ItemService itemService,
                     KlaimService klaimService,
                     PosService posService,
@@ -132,6 +137,7 @@ public class AppFrame extends JFrame {
         this(itemService, klaimService, null, posService, notificationService, kandidatService, null, appSession);
     }
 
+    /** Membuat instance AppFrame. */
     public AppFrame(ItemService itemService,
                     KlaimService klaimService,
                     PosService posService,
@@ -140,6 +146,7 @@ public class AppFrame extends JFrame {
         this(itemService, klaimService, null, posService, notificationService, null, null, appSession);
     }
 
+    /** Mengatur view. */
     private void setView(JComponent component) {
         contentHolder.removeAll();
         contentHolder.add(component, BorderLayout.CENTER);

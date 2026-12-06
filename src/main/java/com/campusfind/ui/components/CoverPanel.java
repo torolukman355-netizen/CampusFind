@@ -35,6 +35,7 @@ public class CoverPanel extends JPanel {
     private BufferedImage coverImage;
     private boolean loading;
 
+    /** Membuat instance CoverPanel. */
     public CoverPanel(Item item) {
         setLayout(null);
         setOpaque(false);
@@ -54,6 +55,7 @@ public class CoverPanel extends JPanel {
         loadPhotoAsync(item);
     }
 
+    /** Mengatur posisi dan ukuran komponen anak. */
     @Override
     public void doLayout() {
         int w = getWidth();
@@ -63,6 +65,7 @@ public class CoverPanel extends JPanel {
         statusBadge.setBounds(Math.max(12, w - sd.width - 12), 12, sd.width, sd.height);
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
@@ -101,6 +104,7 @@ public class CoverPanel extends JPanel {
         g2.dispose();
     }
 
+    /** Menjalankan fungsi draw cover image. */
     private static void drawCoverImage(Graphics2D g2, BufferedImage img, int w, int h) {
         double scale = Math.max((double) w / img.getWidth(), (double) h / img.getHeight());
         int dw = (int) Math.round(img.getWidth() * scale);
@@ -110,6 +114,7 @@ public class CoverPanel extends JPanel {
         g2.drawImage(img, dx, dy, dw, dh, null);
     }
 
+    /** Mencari atau memuat data (load photo async). */
     private void loadPhotoAsync(Item item) {
         byte[] bytes = (item != null && item.hasFotoBytes()) ? item.getFotoBytes() : null;
         String path = item != null ? item.getFotoPath() : null;

@@ -27,6 +27,7 @@ public class RoundedButton extends JButton {
     private final int radius;
     private boolean hovered;
 
+    /** Menjalankan fungsi primary. */
     public static RoundedButton primary(String text) {
         return new RoundedButton(
                 text, null,
@@ -35,6 +36,7 @@ public class RoundedButton extends JButton {
         );
     }
 
+    /** Menjalankan fungsi secondary. */
     public static RoundedButton secondary(String text, Icon icon) {
         return new RoundedButton(
                 text, icon,
@@ -43,6 +45,7 @@ public class RoundedButton extends JButton {
         );
     }
 
+    /** Membuat instance RoundedButton. */
     public RoundedButton(
             String text,
             Icon icon,
@@ -83,6 +86,7 @@ public class RoundedButton extends JButton {
         });
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();

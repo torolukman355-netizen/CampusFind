@@ -29,11 +29,13 @@ public class DateField extends JFormattedTextField {
 
     private boolean hasError = false;
 
+    /** Membuat instance DateField. */
     public DateField() {
         super(createFormatter());
         init();
     }
 
+    /** Membangun atau menyiapkan create formatter. */
     private static MaskFormatter createFormatter() {
         try {
             MaskFormatter formatter = new MaskFormatter("##/##/####");
@@ -45,6 +47,7 @@ public class DateField extends JFormattedTextField {
         }
     }
 
+    /** Membangun atau menyiapkan init. */
     private void init() {
         setFont(Fonts.sans(13f, Font.PLAIN));
         setForeground(Theme.TEXT_PRIMARY);
@@ -82,6 +85,7 @@ public class DateField extends JFormattedTextField {
         });
     }
 
+    /** Menjalankan fungsi shift date. */
     private void shiftDate(int deltaDays) {
         LocalDate current = getDate();
         if (current == null) {
@@ -97,6 +101,7 @@ public class DateField extends JFormattedTextField {
         setDate(shifted);
     }
 
+    /** Mengambil date. */
     public LocalDate getDate() {
         String text = getText();
         if (text == null || text.contains("_") || text.trim().isEmpty()) {
@@ -109,6 +114,7 @@ public class DateField extends JFormattedTextField {
         }
     }
 
+    /** Mengatur date. */
     public void setDate(LocalDate date) {
         if (date != null) {
             setText(date.format(STRICT_FORMATTER));
@@ -118,15 +124,18 @@ public class DateField extends JFormattedTextField {
         repaint();
     }
 
+    /** Mengatur has error. */
     public void setHasError(boolean hasError) {
         this.hasError = hasError;
         repaint();
     }
 
+    /** Memeriksa apakah has error. */
     public boolean isHasError() {
         return hasError;
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();

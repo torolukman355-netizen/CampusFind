@@ -28,6 +28,7 @@ public class KandidatService {
     private final ItemRepository itemRepository;
     private final CandidateMatchingStrategy matchingStrategy;
 
+    /** Membuat instance KandidatService. */
     public KandidatService(ItemRepository itemRepository, CandidateMatchingStrategy matchingStrategy) {
         this.itemRepository = Objects.requireNonNull(itemRepository, "itemRepository tidak boleh null");
         this.matchingStrategy = Objects.requireNonNull(matchingStrategy, "matchingStrategy tidak boleh null");
@@ -48,6 +49,7 @@ public class KandidatService {
                 ServicePolicy.MIN_SKOR_KANDIDAT, ServicePolicy.MAX_KANDIDAT_HASIL);
     }
 
+    /** Mencari atau memuat data (cari kandidat). */
     public List<KandidatCocokItem> cariKandidat(String laporanHilangId,
                                                 String nomorIdentitasPeminta,
                                                 int minSkor,

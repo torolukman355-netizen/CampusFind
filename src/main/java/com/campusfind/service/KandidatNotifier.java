@@ -27,6 +27,7 @@ public class KandidatNotifier implements ItemCreatedListener {
     private final NotificationService notificationService;
     private final NotificationRepository notificationRepository;
 
+    /** Membuat instance KandidatNotifier. */
     public KandidatNotifier(ItemRepository itemRepository,
                             CandidateMatchingStrategy matchingStrategy,
                             NotificationService notificationService,
@@ -37,6 +38,7 @@ public class KandidatNotifier implements ItemCreatedListener {
         this.notificationRepository = Objects.requireNonNull(notificationRepository, "notificationRepository tidak boleh null");
     }
 
+    /** Menjalankan fungsi on item created. */
     @Override
     public void onItemCreated(Item item) {
         prosesPencocokan(item);
@@ -50,6 +52,7 @@ public class KandidatNotifier implements ItemCreatedListener {
         prosesPencocokan(item);
     }
 
+    /** Menangani aksi proses pencocokan. */
     private void prosesPencocokan(Item item) {
         if (item == null) return;
 
@@ -70,6 +73,7 @@ public class KandidatNotifier implements ItemCreatedListener {
         }
     }
 
+    /** Menjalankan fungsi evaluasi untuk laporan hilang. */
     private void evaluasiUntukLaporanHilang(Item hilang) {
         if (hilang.getPelapor() == null || hilang.getPelapor().getNomorIdentitas() == null) {
             return;
@@ -89,6 +93,7 @@ public class KandidatNotifier implements ItemCreatedListener {
         }
     }
 
+    /** Menjalankan fungsi evaluasi untuk barang temuan. */
     private void evaluasiUntukBarangTemuan(Item temuan) {
         if (temuan.getStatus() != StatusItem.TERSEDIA) {
             return;
@@ -110,6 +115,7 @@ public class KandidatNotifier implements ItemCreatedListener {
         }
     }
 
+    /** Menangani aksi proses pasangan. */
     private void prosesPasangan(Item hilang, Item temuan) {
         MatchResult result = matchingStrategy.evaluate(hilang, temuan);
         if (result.getSkor() >= ServicePolicy.MIN_SKOR_KANDIDAT) {

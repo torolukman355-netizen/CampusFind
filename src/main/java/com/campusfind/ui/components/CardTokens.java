@@ -8,6 +8,7 @@ import java.awt.Font;
  */
 public final class CardTokens {
 
+    /** Membuat instance CardTokens. */
     private CardTokens() {}
 
     // Warna permukaan & border

@@ -24,6 +24,7 @@ public class FooterBar extends JPanel {
     private JPanel rightLinksPanel;
     private boolean isStacked = false;
 
+    /** Membuat instance FooterBar. */
     public FooterBar(NavigationController controller) {
         super(new BorderLayout());
         this.controller = controller;
@@ -45,6 +46,7 @@ public class FooterBar extends JPanel {
         });
     }
 
+    /** Membangun atau menyiapkan init components. */
     private void initComponents() {
         leftBrandPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         leftBrandPanel.setOpaque(false);
@@ -73,6 +75,7 @@ public class FooterBar extends JPanel {
         add(rightLinksPanel, BorderLayout.EAST);
     }
 
+    /** Memperbarui data atau tampilan (update responsive). */
     public void updateResponsive(int width) {
         if (width <= 0) return;
         boolean shouldStack = width < 760;
@@ -100,6 +103,7 @@ public class FooterBar extends JPanel {
         }
     }
 
+    /** Membangun atau menyiapkan create footer link. */
     private JLabel createFooterLink(String text, Runnable action) {
         JLabel link = new JLabel(text);
         link.setFont(Fonts.sans(11.5f, Font.PLAIN));
@@ -127,6 +131,7 @@ public class FooterBar extends JPanel {
         return link;
     }
 
+    /** Membangun atau menyiapkan create spacing. */
     private JPanel createSpacing(int width) {
         JPanel p = new JPanel();
         p.setOpaque(false);

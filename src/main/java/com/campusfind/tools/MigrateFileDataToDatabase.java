@@ -32,9 +32,11 @@ import java.util.List;
  */
 public final class MigrateFileDataToDatabase {
 
+    /** Membuat instance MigrateFileDataToDatabase. */
     private MigrateFileDataToDatabase() {
     }
 
+    /** Titik masuk utama aplikasi CampusFind. */
     public static void main(String[] args) {
         boolean overwrite = List.of(args).contains("--overwrite");
 
@@ -84,6 +86,7 @@ public final class MigrateFileDataToDatabase {
         }
     }
 
+    /** Menjalankan fungsi database sudah berisi. */
     private static boolean databaseSudahBerisi(DatabaseManager databaseManager) {
         String sql = """
                 SELECT (SELECT COUNT(*) FROM pos)

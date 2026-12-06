@@ -45,9 +45,11 @@ public final class ItemDetailDialog {
     private static final int PHOTO_WIDTH = 340;
     private static final int PHOTO_HEIGHT = 300;
 
+    /** Membuat instance ItemDetailDialog. */
     private ItemDetailDialog() {
     }
 
+    /** Menangani aksi show. */
     public static void show(Component parent, Item item) {
         if (item == null) {
             return;
@@ -69,6 +71,7 @@ public final class ItemDetailDialog {
         dialog.setVisible(true);
     }
 
+    /** Membangun atau menyiapkan build header. */
     private static JPanel buildHeader(Item item) {
         JPanel header = new JPanel();
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
@@ -99,6 +102,7 @@ public final class ItemDetailDialog {
         return header;
     }
 
+    /** Membangun atau menyiapkan build body. */
     private static JPanel buildBody(Item item) {
         JPanel body = new JPanel(new BorderLayout(22, 0));
         body.setBackground(Theme.PAGE_BACKGROUND);
@@ -109,6 +113,7 @@ public final class ItemDetailDialog {
         return body;
     }
 
+    /** Membangun atau menyiapkan build photo. */
     private static JPanel buildPhoto(Item item) {
         JPanel wrapper = new JPanel(new BorderLayout());
         wrapper.setOpaque(false);
@@ -134,6 +139,7 @@ public final class ItemDetailDialog {
         return wrapper;
     }
 
+    /** Membangun atau menyiapkan build details. */
     private static JPanel buildDetails(Item item) {
         JPanel details = new JPanel(new GridBagLayout());
         details.setOpaque(false);
@@ -201,6 +207,7 @@ public final class ItemDetailDialog {
         return wrapper;
     }
 
+    /** Membangun atau menyiapkan add row. */
     private static void addRow(JPanel panel, GridBagConstraints labelConstraints,
                                GridBagConstraints valueConstraints, String label, String value) {
         JLabel lblLabel = new JLabel(label);
@@ -218,6 +225,7 @@ public final class ItemDetailDialog {
         valueConstraints.gridy++;
     }
 
+    /** Membangun atau menyiapkan build footer. */
     private static JPanel buildFooter(JDialog dialog) {
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         footer.setBackground(Theme.PAGE_BACKGROUND);
@@ -236,6 +244,7 @@ public final class ItemDetailDialog {
         return footer;
     }
 
+    /** Menjalankan fungsi chip. */
     private static JLabel chip(String text, Color background) {
         JLabel chip = new JLabel(text) {
             @Override
@@ -255,10 +264,12 @@ public final class ItemDetailDialog {
         return chip;
     }
 
+    /** Menjalankan fungsi safe. */
     private static String safe(String value) {
         return (value == null || value.isBlank()) ? "-" : value;
     }
 
+    /** Menjalankan fungsi escape html. */
     private static String escapeHtml(String value) {
         return safe(value)
                 .replace("&", "&amp;")

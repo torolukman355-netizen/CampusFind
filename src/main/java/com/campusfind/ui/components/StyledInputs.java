@@ -28,6 +28,7 @@ import java.awt.RenderingHints;
  */
 public final class StyledInputs {
 
+    /** Membuat instance StyledInputs. */
     private StyledInputs() {
     }
 
@@ -38,6 +39,7 @@ public final class StyledInputs {
         private static final int BOX_RADIUS = 3;
         private boolean hasError = false;
 
+        /** Membuat instance StyledCheckBox. */
         public StyledCheckBox(String text) {
             super("<html><body style='width: 320px; font-family: sans-serif;'>" + text + "</body></html>");
             setFont(Fonts.sans(12f, Font.PLAIN));
@@ -107,6 +109,7 @@ public final class StyledInputs {
             });
         }
 
+        /** Mengatur has error. */
         public void setHasError(boolean hasError) {
             this.hasError = hasError;
             repaint();
@@ -117,16 +120,19 @@ public final class StyledInputs {
 
         private boolean hasError = false;
 
+        /** Membuat instance StyledComboBox. */
         public StyledComboBox() {
             super();
             init();
         }
 
+        /** Membuat instance StyledComboBox. */
         public StyledComboBox(E[] items) {
             super(items);
             init();
         }
 
+        /** Membangun atau menyiapkan init. */
         private void init() {
             setFont(Fonts.sans(13f, Font.PLAIN));
             setForeground(Theme.TEXT_PRIMARY);
@@ -178,15 +184,18 @@ public final class StyledInputs {
             });
         }
 
+        /** Mengatur has error. */
         public void setHasError(boolean hasError) {
             this.hasError = hasError;
             repaint();
         }
 
+        /** Memeriksa apakah has error. */
         public boolean isHasError() {
             return hasError;
         }
 
+        /** Menggambar tampilan komponen secara kustom. */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();

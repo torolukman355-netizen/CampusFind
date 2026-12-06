@@ -123,6 +123,7 @@ public class KlaimPage extends ResponsivePage {
 
     private FlatButton submitButton;
 
+    /** Membuat instance KlaimPage. */
     public KlaimPage(NavigationController controller,
                      String itemId,
                      ItemService itemService,
@@ -141,6 +142,7 @@ public class KlaimPage extends ResponsivePage {
         initDataAndUI();
     }
 
+    /** Membangun atau menyiapkan init data and ui. */
     private void initDataAndUI() {
         // If itemId is null, find available found items
         if (currentItemId == null || currentItemId.isBlank()) {
@@ -174,6 +176,7 @@ public class KlaimPage extends ResponsivePage {
         buildMainView();
     }
 
+    /** Menangani aksi show empty available notice. */
     private void showEmptyAvailableNotice() {
         isEmptyNotice = true;
         clearContent();
@@ -212,6 +215,7 @@ public class KlaimPage extends ResponsivePage {
         repaint();
     }
 
+    /** Memperbarui data atau tampilan (update empty buttons layout). */
     private void updateEmptyButtonsLayout(int contentWidth) {
         if (emptyButtonsPanel == null) return;
         emptyButtonsPanel.removeAll();
@@ -230,6 +234,7 @@ public class KlaimPage extends ResponsivePage {
         emptyButtonsPanel.repaint();
     }
 
+    /** Menangani aksi show item not available. */
     private void showItemNotAvailable(String message) {
         isEmptyNotice = true;
         clearContent();
@@ -258,6 +263,7 @@ public class KlaimPage extends ResponsivePage {
         repaint();
     }
 
+    /** Membangun atau menyiapkan build main view. */
     private void buildMainView() {
         isEmptyNotice = false;
         clearContent();
@@ -342,6 +348,7 @@ public class KlaimPage extends ResponsivePage {
         updateResponsiveSubcomponents(getCurrentContentWidth());
     }
 
+    /** Menjalankan fungsi on content width changed. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         if (pageHeader != null) {
@@ -358,6 +365,7 @@ public class KlaimPage extends ResponsivePage {
         repaint();
     }
 
+    /** Memperbarui data atau tampilan (update responsive subcomponents). */
     private void updateResponsiveSubcomponents(int contentWidth) {
         if (formCardsContainer == null || leftCard == null || rightCard == null) return;
 
@@ -430,6 +438,7 @@ public class KlaimPage extends ResponsivePage {
         }
     }
 
+    /** Membangun atau menyiapkan create left card. */
     private JPanel createLeftCard() {
         RoundedPanel card = new RoundedPanel(new BorderLayout(), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         card.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
@@ -504,6 +513,7 @@ public class KlaimPage extends ResponsivePage {
         return card;
     }
 
+    /** Membangun atau menyiapkan create right card. */
     private JPanel createRightCard() {
         RoundedPanel card = new RoundedPanel(new BorderLayout(), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         card.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
@@ -602,6 +612,7 @@ public class KlaimPage extends ResponsivePage {
         return card;
     }
 
+    /** Membangun atau menyiapkan create bottom action bar. */
     private RoundedPanel createBottomActionBar() {
         RoundedPanel bar = new RoundedPanel(new BorderLayout(), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         bar.setPreferredSize(new Dimension(Theme.MAX_CONTENT_WIDTH, 58));
@@ -648,6 +659,7 @@ public class KlaimPage extends ResponsivePage {
         return bar;
     }
 
+    /** Membangun atau menyiapkan create number circle. */
     private JComponent createNumberCircle(String number) {
         return new JComponent() {
             {
@@ -671,6 +683,7 @@ public class KlaimPage extends ResponsivePage {
         };
     }
 
+    /** Mengambil initial service date. */
     private LocalDate getInitialServiceDate() {
         LocalDate date = LocalDate.now(clock);
         LocalTime now = LocalTime.now(clock);
@@ -687,6 +700,7 @@ public class KlaimPage extends ResponsivePage {
         return date;
     }
 
+    /** Menghapus data (clear all errors). */
     private void clearAllErrors() {
         identitasField.setHasError(false);
         identitasError.clearError();
@@ -708,6 +722,7 @@ public class KlaimPage extends ResponsivePage {
         checkboxError.clearError();
     }
 
+    /** Menjalankan fungsi submit klaim. */
     private void submitKlaim() {
         clearAllErrors();
 

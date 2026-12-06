@@ -13,19 +13,23 @@ public class KandidatCocokItem implements Serializable {
     private final Item itemTemuan;
     private final MatchResult matchResult;
 
+    /** Membuat instance KandidatCocokItem. */
     public KandidatCocokItem(Item itemTemuan, MatchResult matchResult) {
         this.itemTemuan = Objects.requireNonNull(itemTemuan, "itemTemuan tidak boleh null");
         this.matchResult = Objects.requireNonNull(matchResult, "matchResult tidak boleh null");
     }
 
+    /** Mengambil item temuan. */
     public Item getItemTemuan() {
         return itemTemuan;
     }
 
+    /** Mengambil match result. */
     public MatchResult getMatchResult() {
         return matchResult;
     }
 
+    /** Mengambil skor. */
     public int getSkor() {
         return matchResult.getSkor();
     }

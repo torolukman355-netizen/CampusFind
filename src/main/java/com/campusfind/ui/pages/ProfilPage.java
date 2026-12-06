@@ -63,6 +63,7 @@ public class ProfilPage extends ResponsivePage {
     private final PageHeader header;
     private final JPanel statRow;
 
+    /** Membuat instance ProfilPage. */
     public ProfilPage(NavigationController controller,
                       ItemService itemService,
                       KlaimRepository klaimRepository,
@@ -126,6 +127,7 @@ public class ProfilPage extends ResponsivePage {
         addContentStrut(32);
     }
 
+    /** Membangun atau menyiapkan build profile card. */
     private RoundedPanel buildProfileCard(String nama,
                                           String nomorId,
                                           String email,
@@ -219,6 +221,7 @@ public class ProfilPage extends ResponsivePage {
         return card;
     }
 
+    /** Menangani aksi buka dialog edit profil. */
     private void bukaDialogEditProfil() {
         User user = appSession != null ? appSession.getUser() : null;
         if (user == null || controller == null || controller.getAuthService() == null) {
@@ -318,6 +321,7 @@ public class ProfilPage extends ResponsivePage {
         dialog.setVisible(true);
     }
 
+    /** Membangun atau menyiapkan tambah field profil. */
     private void tambahFieldProfil(JPanel container, String label, Component field) {
         JLabel lbl = new JLabel(label);
         lbl.setFont(Fonts.sans(11.5f, Font.BOLD));
@@ -329,6 +333,7 @@ public class ProfilPage extends ResponsivePage {
         container.add(Box.createVerticalStrut(10));
     }
 
+    /** Membangun atau menyiapkan create avatar circle. */
     private JPanel createAvatarCircle(String initials) {
         JPanel circle = new JPanel() {
             @Override
@@ -354,6 +359,7 @@ public class ProfilPage extends ResponsivePage {
         return circle;
     }
 
+    /** Membangun atau menyiapkan create badge. */
     private JLabel createBadge(String text, Color bg, Color fg) {
         JLabel badge = new JLabel(text) {
             @Override
@@ -373,6 +379,7 @@ public class ProfilPage extends ResponsivePage {
         return badge;
     }
 
+    /** Membangun atau menyiapkan create info field. */
     private JPanel createInfoField(String label, String value) {
         JPanel p = new JPanel();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
@@ -392,6 +399,7 @@ public class ProfilPage extends ResponsivePage {
         return p;
     }
 
+    /** Membangun atau menyiapkan build stat card. */
     private RoundedPanel buildStatCard(String judul, String nilai, String keterangan) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 4),
                 Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
@@ -415,6 +423,7 @@ public class ProfilPage extends ResponsivePage {
         return card;
     }
 
+    /** Membangun atau menyiapkan build laporan history card. */
     private RoundedPanel buildLaporanHistoryCard(List<Item> laporanSaya) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 12),
                 Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
@@ -512,6 +521,7 @@ public class ProfilPage extends ResponsivePage {
         return card;
     }
 
+    /** Membangun atau menyiapkan create outline button. */
     private JButton createOutlineButton(String text) {
         JButton btn = new JButton(text);
         btn.setFont(Fonts.sans(12f, Font.BOLD));
@@ -526,6 +536,7 @@ public class ProfilPage extends ResponsivePage {
         return btn;
     }
 
+    /** Mengambil initials. */
     private static String getInitials(String nama) {
         if (nama == null || nama.isBlank()) return "U";
         String[] parts = nama.trim().split("\\s+");
@@ -535,6 +546,7 @@ public class ProfilPage extends ResponsivePage {
         return (parts[0].substring(0, 1) + parts[parts.length - 1].substring(0, 1)).toUpperCase();
     }
 
+    /** Menjalankan fungsi on content width changed. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);

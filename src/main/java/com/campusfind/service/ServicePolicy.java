@@ -22,6 +22,7 @@ public final class ServicePolicy {
     public static final int MAX_HARI_KEDEKATAN_WAKTU = 7;
     public static final int MAX_KANDIDAT_HASIL = 10;
 
+    /** Membuat instance ServicePolicy. */
     private ServicePolicy() {
         // utility class – tidak dapat diinstansiasi
     }

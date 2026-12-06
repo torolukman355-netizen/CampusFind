@@ -19,6 +19,7 @@ public class PosService {
 
     private final PosRepository posRepository;
 
+    /** Membuat instance PosService. */
     public PosService(PosRepository posRepository) {
         this.posRepository = posRepository;
     }
@@ -89,10 +90,12 @@ public class PosService {
         return newPos;
     }
 
+    /** Mencari atau memuat data (find all). */
     public List<PosPenyimpanan> findAll() {
         return posRepository.findAll();
     }
 
+    /** Mencari atau memuat data (find by id). */
     public Optional<PosPenyimpanan> findById(String id) {
         return posRepository.findById(id);
     }

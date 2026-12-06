@@ -17,6 +17,7 @@ import java.awt.geom.Path2D;
  */
 public final class Icons {
 
+    /** Membuat instance Icons. */
     private Icons() {
     }
 
@@ -29,12 +30,14 @@ public final class Icons {
         protected final Color color;
         private final float canvas;
 
+        /** Membuat instance Base. */
         protected Base(int size, Color color, float canvas) {
             this.size = size;
             this.color = color;
             this.canvas = canvas;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public final void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -48,17 +51,21 @@ public final class Icons {
             g2.dispose();
         }
 
+        /** Menggambar komponen beserta seluruh elemennya. */
         protected abstract void paint(Graphics2D g2, float s);
 
+        /** Menjalankan fungsi stroke width. */
         protected float strokeWidth() {
             return 1.3f;
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public final int getIconWidth() {
             return size;
         }
 
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public final int getIconHeight() {
             return size;
@@ -67,15 +74,18 @@ public final class Icons {
 
     public static final class ArrowRightIcon extends Base {
 
+        /** Membuat instance ArrowRightIcon. */
         public ArrowRightIcon(int size, Color color) {
             super(size, color, 16.0f);
         }
 
+        /** Menjalankan fungsi stroke width. */
         @Override
         protected float strokeWidth() {
             return 1.6f;
         }
 
+        /** Menggambar komponen beserta seluruh elemennya. */
         @Override
         protected void paint(Graphics2D g2, float s) {
             // Arrow shaft
@@ -89,15 +99,18 @@ public final class Icons {
 
     public static final class CheckIcon extends Base {
 
+        /** Membuat instance CheckIcon. */
         public CheckIcon(int size, Color color) {
             super(size, color, 14.0f);
         }
 
+        /** Menjalankan fungsi stroke width. */
         @Override
         protected float strokeWidth() {
             return 1.8f;
         }
 
+        /** Menggambar komponen beserta seluruh elemennya. */
         @Override
         protected void paint(Graphics2D g2, float s) {
             Path2D check = new Path2D.Float();
@@ -110,15 +123,18 @@ public final class Icons {
 
     public static final class ChevronDownIcon extends Base {
 
+        /** Membuat instance ChevronDownIcon. */
         public ChevronDownIcon(int size, Color color) {
             super(size, color, 16.0f);
         }
 
+        /** Menjalankan fungsi stroke width. */
         @Override
         protected float strokeWidth() {
             return 1.5f;
         }
 
+        /** Menggambar komponen beserta seluruh elemennya. */
         @Override
         protected void paint(Graphics2D g2, float s) {
             g2.drawLine(Math.round(4 * s), Math.round(6 * s), Math.round(8 * s), Math.round(10 * s));
@@ -128,10 +144,12 @@ public final class Icons {
 
     public static final class CloudUploadIcon extends Base {
 
+        /** Membuat instance CloudUploadIcon. */
         public CloudUploadIcon(int size, Color color) {
             super(size, color, 16.0f);
         }
 
+        /** Menggambar komponen beserta seluruh elemennya. */
         @Override
         protected void paint(Graphics2D g2, float s) {
             // Cloud outline
@@ -153,15 +171,18 @@ public final class Icons {
 
     public static final class HamburgerIcon extends Base {
 
+        /** Membuat instance HamburgerIcon. */
         public HamburgerIcon(int size, Color color) {
             super(size, color, 20.0f);
         }
 
+        /** Menjalankan fungsi stroke width. */
         @Override
         protected float strokeWidth() {
             return 2.0f;
         }
 
+        /** Menggambar komponen beserta seluruh elemennya. */
         @Override
         protected void paint(Graphics2D g2, float s) {
             int left = Math.round(3 * s);
@@ -178,15 +199,18 @@ public final class Icons {
 
     public static final class IdCardIcon extends Base {
 
+        /** Membuat instance IdCardIcon. */
         public IdCardIcon(int size, Color color) {
             super(size, color, 16.0f);
         }
 
+        /** Menjalankan fungsi stroke width. */
         @Override
         protected float strokeWidth() {
             return 1.2f;
         }
 
+        /** Menggambar komponen beserta seluruh elemennya. */
         @Override
         protected void paint(Graphics2D g2, float s) {
             g2.drawRoundRect(Math.round(1 * s), Math.round(2 * s), Math.round(14 * s), Math.round(11 * s),
@@ -200,10 +224,12 @@ public final class Icons {
 
     public static final class PinIcon extends Base {
 
+        /** Membuat instance PinIcon. */
         public PinIcon(int size, Color color) {
             super(size, color, 16.0f);
         }
 
+        /** Menggambar komponen beserta seluruh elemennya. */
         @Override
         protected void paint(Graphics2D g2, float s) {
             // Location pin outline
@@ -224,10 +250,12 @@ public final class Icons {
 
     public static final class ShieldIcon extends Base {
 
+        /** Membuat instance ShieldIcon. */
         public ShieldIcon(int size, Color color) {
             super(size, color, 16.0f);
         }
 
+        /** Menggambar komponen beserta seluruh elemennya. */
         @Override
         protected void paint(Graphics2D g2, float s) {
             Path2D shield = new Path2D.Float();
@@ -249,10 +277,12 @@ public final class Icons {
 
     public static final class UserIcon extends Base {
 
+        /** Membuat instance UserIcon. */
         public UserIcon(int size, Color color) {
             super(size, color, 16.0f);
         }
 
+        /** Menggambar komponen beserta seluruh elemennya. */
         @Override
         protected void paint(Graphics2D g2, float s) {
             // Head circle

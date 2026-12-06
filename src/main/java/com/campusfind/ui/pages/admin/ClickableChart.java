@@ -44,6 +44,7 @@ public class ClickableChart extends JComponent {
     /** Deret yang titiknya diklik; menentukan tempat balon rincian muncul. */
     private int deretTerpilih;
 
+    /** Membuat instance ClickableChart. */
     public ClickableChart(Jenis jenis, List<String> label, List<Deret> deret) {
         this.jenis = jenis;
         this.label = List.copyOf(label);
@@ -87,6 +88,7 @@ public class ClickableChart extends JComponent {
         return (int) Math.round(PAD_X + lebarKolom * (i + 0.5));
     }
 
+    /** Menjalankan fungsi kolom di. */
     private int kolomDi(int x) {
         int terdekat = -1;
         for (int i = 0; i < label.size(); i++) {
@@ -97,6 +99,7 @@ public class ClickableChart extends JComponent {
         return terdekat;
     }
 
+    /** Menjalankan fungsi deret terdekat. */
     private int deretTerdekat(int kolom, int y) {
         int terdekat = 0;
         for (int s = 1; s < deret.size(); s++) {
@@ -119,6 +122,7 @@ public class ClickableChart extends JComponent {
         return dasar - Math.max(1, dasar - PAD_ATAS) * deret.get(s).nilai()[i] / maks;
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();

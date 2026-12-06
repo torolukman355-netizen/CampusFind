@@ -21,6 +21,7 @@ import java.awt.Font;
 
 public class SuccessDialog extends JDialog {
 
+    /** Membuat instance SuccessDialog. */
     public SuccessDialog(JFrame parent, String message, String kode) {
         super(parent, "Berhasil", true);
         setSize(460, 320);

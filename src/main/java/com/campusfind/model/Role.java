@@ -12,6 +12,7 @@ import java.util.Set;
  */
 public enum Role {
 
+    /** Membuat instance MAHASISWA. */
     MAHASISWA("Mahasiswa", 9, hakMahasiswa()),
     PETUGAS("Petugas", 18, hakPetugas()),
     ADMIN("Admin", 0, hakAdmin());
@@ -20,6 +21,7 @@ public enum Role {
     private final int panjangIdentitas;
     private final Set<HakAkses> hakAkses;
 
+    /** Membuat instance Role. */
     Role(String label, int panjangIdentitas, HakAkses[] daftarHak) {
         this.label = label;
         this.panjangIdentitas = panjangIdentitas;
@@ -28,6 +30,7 @@ public enum Role {
         this.hakAkses = Collections.unmodifiableSet(hak);
     }
 
+    /** Menjalankan fungsi hak mahasiswa. */
     private static HakAkses[] hakMahasiswa() {
         return new HakAkses[]{
                 HakAkses.LIHAT_TEMUAN,
@@ -38,6 +41,7 @@ public enum Role {
         };
     }
 
+    /** Menjalankan fungsi hak petugas. */
     private static HakAkses[] hakPetugas() {
         return new HakAkses[]{
                 HakAkses.LIHAT_TEMUAN,
@@ -57,6 +61,7 @@ public enum Role {
         };
     }
 
+    /** Menjalankan fungsi hak admin. */
     private static HakAkses[] hakAdmin() {
         EnumSet<HakAkses> hak = EnumSet.noneOf(HakAkses.class);
         Collections.addAll(hak, hakPetugas());
@@ -67,6 +72,7 @@ public enum Role {
         return hak.toArray(new HakAkses[0]);
     }
 
+    /** Mengambil label. */
     public String getLabel() {
         return label;
     }
@@ -80,10 +86,12 @@ public enum Role {
         return panjangIdentitas;
     }
 
+    /** Mengambil hak akses. */
     public Set<HakAkses> getHakAkses() {
         return hakAkses;
     }
 
+    /** Memeriksa boleh. */
     public boolean boleh(HakAkses hak) {
         return hak != null && hakAkses.contains(hak);
     }
@@ -99,6 +107,7 @@ public enum Role {
         return MAHASISWA;
     }
 
+    /** Mengembalikan representasi teks dari objek ini. */
     @Override
     public String toString() {
         return label;

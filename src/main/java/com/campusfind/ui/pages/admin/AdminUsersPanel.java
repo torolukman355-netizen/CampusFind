@@ -48,6 +48,7 @@ public class AdminUsersPanel extends RoundedPanel {
     private final DefaultTableModel userTableModel;
     private final JTable tabelPengguna;
 
+    /** Membuat instance AdminUsersPanel. */
     public AdminUsersPanel(NavigationController controller) {
         super(new BorderLayout(0, 10), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         this.controller = controller;
@@ -115,6 +116,7 @@ public class AdminUsersPanel extends RoundedPanel {
         add(scroll, BorderLayout.CENTER);
     }
 
+    /** Menjalankan fungsi configure aksi column. */
     private void configureAksiColumn() {
         RowActionColumn.install(tabelPengguna, 5, 245, List.of(
                 new RowActionColumn.ActionSpec("Edit", this::aksiEditPengguna),
@@ -124,11 +126,13 @@ public class AdminUsersPanel extends RoundedPanel {
         ));
     }
 
+    /** Memperbarui data atau tampilan (refresh tabel pengguna). */
     public void refreshTabelPengguna() {
         userTableModel.setDataVector(dataPengguna(), new String[]{"Identitas (NIM/NIP)", "Nama", "Email", "Role", "Status", "Aksi"});
         configureAksiColumn();
     }
 
+    /** Menangani aksi aksi toggle aktif pengguna. */
     private void aksiToggleAktifPengguna(int row) {
         if (row < 0) {
             return;
@@ -163,6 +167,7 @@ public class AdminUsersPanel extends RoundedPanel {
         }
     }
 
+    /** Menangani aksi aksi ubah role pengguna. */
     private void aksiUbahRolePengguna(int row) {
         if (row < 0) {
             return;
@@ -199,6 +204,7 @@ public class AdminUsersPanel extends RoundedPanel {
         }
     }
 
+    /** Menangani aksi aksi edit pengguna. */
     private void aksiEditPengguna(int row) {
         if (row < 0) {
             return;
@@ -272,6 +278,7 @@ public class AdminUsersPanel extends RoundedPanel {
         dialog.setVisible(true);
     }
 
+    /** Menangani aksi aksi hapus pengguna. */
     private void aksiHapusPengguna(int row) {
         if (row < 0) {
             return;
@@ -303,6 +310,7 @@ public class AdminUsersPanel extends RoundedPanel {
         }
     }
 
+    /** Menjalankan fungsi data pengguna. */
     private Object[][] dataPengguna() {
         if (controller == null || controller.getUserRepository() == null) {
             return new Object[0][5];
@@ -321,6 +329,7 @@ public class AdminUsersPanel extends RoundedPanel {
         return data;
     }
 
+    /** Menangani aksi buka dialog tambah petugas. */
     private void bukaDialogTambahPetugas() {
         Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
         JDialog dialog = new JDialog(parent, "Beri Akses Akun Petugas Baru", true);
@@ -417,6 +426,7 @@ public class AdminUsersPanel extends RoundedPanel {
         dialog.setVisible(true);
     }
 
+    /** Membangun atau menyiapkan buat tombol sekunder. */
     private static JButton buatTombolSekunder(String teks) {
         JButton btn = new JButton(teks);
         btn.setFont(Fonts.sans(11.5f, Font.BOLD));
@@ -431,6 +441,7 @@ public class AdminUsersPanel extends RoundedPanel {
         return btn;
     }
 
+    /** Membangun atau menyiapkan buat tombol utama. */
     private static JButton buatTombolUtama(String teks) {
         JButton btn = new JButton(teks) {
             @Override
@@ -454,6 +465,7 @@ public class AdminUsersPanel extends RoundedPanel {
         return btn;
     }
 
+    /** Membangun atau menyiapkan tambah field dialog. */
     private static void tambahFieldDialog(JPanel container, String label, Component field) {
         JLabel lbl = new JLabel(label);
         lbl.setFont(Fonts.sans(11.5f, Font.BOLD));

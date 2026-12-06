@@ -21,6 +21,7 @@ import java.util.Optional;
  */
 public final class Repositories {
 
+    /** Membuat instance Repositories. */
     private Repositories() {
     }
 
@@ -32,12 +33,16 @@ public final class Repositories {
      */
     public interface Repository<T, ID> {
 
+        /** Menyimpan data (save). */
         T save(T entity);
 
+        /** Mencari atau memuat data (find by id). */
         Optional<T> findById(ID id);
 
+        /** Mencari atau memuat data (find all). */
         List<T> findAll();
 
+        /** Menghapus data (delete by id). */
         boolean deleteById(ID id);
     }
 
@@ -46,14 +51,19 @@ public final class Repositories {
      */
     public interface ItemRepository {
 
+        /** Menyimpan data (save). */
         void save(Item item);
 
+        /** Mencari atau memuat data (find by id). */
         Optional<Item> findById(String id);
 
+        /** Mencari atau memuat data (find all). */
         List<Item> findAll();
 
+        /** Mencari atau memuat data (find by jenis). */
         List<Item> findByJenis(JenisLaporan jenis);
 
+        /** Mencari atau memuat data (find by status). */
         List<Item> findByStatus(StatusItem status);
 
         /**
@@ -67,8 +77,10 @@ public final class Repositories {
          */
         String nextId();
 
+        /** Memperbarui data atau tampilan (update status). */
         void updateStatus(String id, StatusItem status);
 
+        /** Menghapus data (delete by id). */
         boolean deleteById(String id);
     }
 
@@ -77,12 +89,16 @@ public final class Repositories {
      */
     public interface KlaimRepository {
 
+        /** Menyimpan data (save). */
         void save(Klaim klaim);
 
+        /** Mencari atau memuat data (find by id). */
         Optional<Klaim> findById(String id);
 
+        /** Mencari atau memuat data (find all). */
         List<Klaim> findAll();
 
+        /** Mencari atau memuat data (find by pengklaim). */
         List<Klaim> findByPengklaim(String nomorIdentitas);
 
         /**
@@ -101,8 +117,10 @@ public final class Repositories {
          */
         String nextId(int tahun);
 
+        /** Memperbarui data atau tampilan (update status). */
         void updateStatus(String id, StatusKlaim status);
 
+        /** Menghapus data (delete). */
         void delete(String id);
     }
 
@@ -111,18 +129,25 @@ public final class Repositories {
      */
     public interface NotificationRepository {
 
+        /** Menyimpan data (save). */
         void save(Notification notification);
 
+        /** Mencari atau memuat data (find by id). */
         Optional<Notification> findById(String id);
 
+        /** Mencari atau memuat data (find by penerima). */
         List<Notification> findByPenerima(String nomorIdentitas);
 
+        /** Menjalankan fungsi count belum dibaca. */
         int countBelumDibaca(String nomorIdentitas);
 
+        /** Menjalankan fungsi mark as read. */
         void markAsRead(String id, String nomorIdentitas);
 
+        /** Menjalankan fungsi mark all as read. */
         void markAllAsRead(String nomorIdentitas);
 
+        /** Menjalankan fungsi mark as read. */
         @Deprecated
         void markAsRead(String id);
     }
@@ -132,10 +157,13 @@ public final class Repositories {
      */
     public interface PosRepository {
 
+        /** Menyimpan data (save). */
         void save(PosPenyimpanan pos);
 
+        /** Mencari atau memuat data (find by id). */
         Optional<PosPenyimpanan> findById(String id);
 
+        /** Mencari atau memuat data (find all). */
         List<PosPenyimpanan> findAll();
 
         /**
@@ -154,10 +182,13 @@ public final class Repositories {
      */
     public interface PetugasAuditRepository {
 
+        /** Menyimpan data (simpan log). */
         void simpanLog(String itemId, String aksi, String pelaku);
 
+        /** Mencari atau memuat data (ambil log). */
         List<String> ambilLog(String itemId);
 
+        /** Menyimpan data (simpan serah terima). */
         void simpanSerahTerima(String itemId, String namaPenerima, LocalDate tanggal, String nipPetugas);
     }
 
@@ -166,10 +197,13 @@ public final class Repositories {
      */
     public interface UserRepository extends Repository<User, String> {
 
+        /** Mencari atau memuat data (find by email). */
         Optional<User> findByEmail(String email);
 
+        /** Menjalankan fungsi exists by email. */
         boolean existsByEmail(String email);
 
+        /** Menjalankan fungsi exists by nomor identitas. */
         boolean existsByNomorIdentitas(String nomorIdentitas);
 
         /**

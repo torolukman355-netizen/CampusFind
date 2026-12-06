@@ -71,6 +71,7 @@ public class ItemCard extends JPanel {
     private boolean focused;
     private boolean saved;
 
+    /** Membuat instance ItemCard. */
     public ItemCard(
             Item item,
             String posName,
@@ -80,6 +81,7 @@ public class ItemCard extends JPanel {
         this(item, posName, null, null, onClaimAction, onSightingAction);
     }
 
+    /** Membuat instance ItemCard. */
     public ItemCard(
             Item item,
             String posName,
@@ -111,10 +113,12 @@ public class ItemCard extends JPanel {
         initInteractions();
     }
 
+    /** Mengatur on detail action. */
     public void setOnDetailAction(Consumer<Item> onDetailAction) {
         this.onDetailAction = onDetailAction;
     }
 
+    /** Membangun atau menyiapkan build body panel. */
     private JPanel buildBodyPanel() {
         JPanel body = new JPanel();
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
@@ -179,6 +183,7 @@ public class ItemCard extends JPanel {
         return body;
     }
 
+    /** Membangun atau menyiapkan build meta row. */
     private JPanel buildMetaRow(VectorIcon.Kind iconKind, String text, int maxW) {
         JPanel row = new JPanel(new BorderLayout(6, 0));
         row.setOpaque(false);
@@ -193,6 +198,7 @@ public class ItemCard extends JPanel {
         return row;
     }
 
+    /** Membangun atau menyiapkan build reporter row. */
     private JPanel buildReporterRow(int maxW) {
         JPanel row = new JPanel(new BorderLayout(10, 0));
         row.setOpaque(false);
@@ -222,6 +228,7 @@ public class ItemCard extends JPanel {
         return row;
     }
 
+    /** Membangun atau menyiapkan build match strip slot. */
     private JComponent buildMatchStripSlot(int innerW) {
         if (item == null || item.getStatus() != StatusItem.COCOK) {
             JPanel empty = new JPanel();
@@ -231,6 +238,7 @@ public class ItemCard extends JPanel {
         return new MatchStrip(matchPartnerTitle, matchScorePct, innerW);
     }
 
+    /** Membangun atau menyiapkan build primary button. */
     private RoundedButton buildPrimaryButton() {
         StatusItem status = item != null ? item.getStatus() : StatusItem.DILAPORKAN;
         JenisLaporan jenis = item != null ? item.getJenis() : JenisLaporan.HILANG;
@@ -271,6 +279,7 @@ public class ItemCard extends JPanel {
         return btn;
     }
 
+    /** Menangani aksi handle share. */
     private void handleShare() {
         if (item == null) {
             return;
@@ -293,6 +302,7 @@ public class ItemCard extends JPanel {
         }
     }
 
+    /** Menjalankan fungsi resolve lokasi text. */
     private String resolveLokasiText() {
         if (item != null && item.getLokasiKejadian() != null && !item.getLokasiKejadian().isBlank()) {
             return item.getLokasiKejadian().trim();
@@ -303,6 +313,7 @@ public class ItemCard extends JPanel {
         return "Lokasi belum dicatat";
     }
 
+    /** Menjalankan fungsi resolve tanggal text. */
     private String resolveTanggalText() {
         String prefix = (item != null && item.getJenis() == JenisLaporan.TEMUAN) ? "Ditemukan: " : "Hilang: ";
         LocalDate date = item != null ? item.getTanggalKejadian() : null;
@@ -317,6 +328,7 @@ public class ItemCard extends JPanel {
         return prefix + formatted + " (" + relative + ")";
     }
 
+    /** Memproses dan mengolah format relative. */
     private static String formatRelative(LocalDate date) {
         LocalDate today = LocalDate.now();
         long days = ChronoUnit.DAYS.between(date, today);
@@ -337,6 +349,7 @@ public class ItemCard extends JPanel {
         return Math.max(1, years) + " thn lalu";
     }
 
+    /** Menjalankan fungsi resolve reporter name. */
     private String resolveReporterName() {
         if (item != null && item.getPelapor() != null && item.getPelapor().getNama() != null && !item.getPelapor().getNama().isBlank()) {
             return item.getPelapor().getNama().trim();
@@ -344,6 +357,7 @@ public class ItemCard extends JPanel {
         return "Pengguna Kampus";
     }
 
+    /** Membangun atau menyiapkan init interactions. */
     private void initInteractions() {
         addMouseListener(new MouseAdapter() {
             @Override
@@ -391,6 +405,7 @@ public class ItemCard extends JPanel {
         });
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
@@ -400,6 +415,7 @@ public class ItemCard extends JPanel {
         g2.dispose();
     }
 
+    /** Menggambar komponen beserta seluruh elemennya. */
     @Override
     public void paint(Graphics g) {
         super.paint(g);
@@ -426,11 +442,13 @@ public class ItemCard extends JPanel {
 
     // --- Helper layout pengunci ukuran v3 ---
 
+    /** Menjalankan fungsi left. */
     private static JComponent left(JComponent c) {
         c.setAlignmentX(LEFT_ALIGNMENT);
         return c;
     }
 
+    /** Menjalankan fungsi lock height. */
     private static JComponent lockHeight(JComponent c, int h) {
         c.setPreferredSize(new Dimension(CardTokens.CARD_W - CardTokens.PAD * 2, h));
         c.setMinimumSize(new Dimension(0, h));
@@ -438,6 +456,7 @@ public class ItemCard extends JPanel {
         return c;
     }
 
+    /** Menjalankan fungsi divider. */
     private static JComponent divider() {
         JPanel line = new JPanel();
         line.setBackground(CardTokens.BORDER);
@@ -445,6 +464,7 @@ public class ItemCard extends JPanel {
         return line;
     }
 
+    /** Menjalankan fungsi ellipsize. */
     private static String ellipsize(String text, FontMetrics fm, int maxWidth) {
         if (text == null || text.isEmpty() || maxWidth <= 0) {
             return "";
@@ -467,6 +487,7 @@ public class ItemCard extends JPanel {
         private final String text;
         private final int maxW;
 
+        /** Membuat instance TitleLabel. */
         TitleLabel(String text, int maxW) {
             this.text = text;
             this.maxW = maxW;
@@ -475,6 +496,7 @@ public class ItemCard extends JPanel {
             setOpaque(false);
         }
 
+        /** Menggambar tampilan komponen secara kustom. */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -494,6 +516,7 @@ public class ItemCard extends JPanel {
         private final String text;
         private final int maxW;
 
+        /** Membuat instance EllipsizedLabel. */
         EllipsizedLabel(String text, java.awt.Font font, Color fg, int maxW) {
             this.text = text;
             this.maxW = maxW;
@@ -502,6 +525,7 @@ public class ItemCard extends JPanel {
             setOpaque(false);
         }
 
+        /** Menggambar tampilan komponen secara kustom. */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -521,6 +545,7 @@ public class ItemCard extends JPanel {
         private final String text;
         private final int maxW;
 
+        /** Membuat instance DescriptionBlock. */
         DescriptionBlock(String text, int maxW) {
             this.text = text;
             this.maxW = maxW;
@@ -529,6 +554,7 @@ public class ItemCard extends JPanel {
             setOpaque(false);
         }
 
+        /** Menggambar tampilan komponen secara kustom. */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -547,6 +573,7 @@ public class ItemCard extends JPanel {
             g2.dispose();
         }
 
+        /** Membangun atau menyiapkan wrap two lines. */
         private static List<String> wrapTwoLines(String text, FontMetrics fm, int maxW) {
             List<String> result = new ArrayList<>(2);
             String[] words = text.split("\\s+");
@@ -587,6 +614,7 @@ public class ItemCard extends JPanel {
         private final String initials;
         private final Color bg;
 
+        /** Membuat instance AvatarCircle. */
         AvatarCircle(String name) {
             this.initials = extractInitials(name);
             int idx = Math.abs(name.hashCode()) % AVATAR_COLORS.length;
@@ -596,6 +624,7 @@ public class ItemCard extends JPanel {
             setOpaque(false);
         }
 
+        /** Menggambar tampilan komponen secara kustom. */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -616,6 +645,7 @@ public class ItemCard extends JPanel {
             g2.dispose();
         }
 
+        /** Memproses dan mengolah extract initials. */
         private static String extractInitials(String name) {
             String[] parts = name.trim().split("\\s+");
             if (parts.length == 0 || parts[0].isEmpty()) {
@@ -634,6 +664,7 @@ public class ItemCard extends JPanel {
         private final int maxW;
         private final VectorIcon linkIcon;
 
+        /** Membuat instance MatchStrip. */
         MatchStrip(String partnerTitle, Integer scorePct, int maxW) {
             this.partnerTitle = partnerTitle;
             this.scorePct = scorePct;
@@ -643,6 +674,7 @@ public class ItemCard extends JPanel {
             setOpaque(false);
         }
 
+        /** Menggambar tampilan komponen secara kustom. */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();

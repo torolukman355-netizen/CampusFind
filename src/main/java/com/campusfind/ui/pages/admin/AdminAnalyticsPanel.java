@@ -66,6 +66,7 @@ public class AdminAnalyticsPanel extends JPanel {
     private static final Color CORAL       = new Color(0xC0392B);
     private static final Color BLUE        = new Color(0x5C4B3C);
 
+    /** Membuat instance AdminAnalyticsPanel. */
     public AdminAnalyticsPanel(
             List<Item> items,
             List<Klaim> klaims,
@@ -84,6 +85,7 @@ public class AdminAnalyticsPanel extends JPanel {
         add(buildBody(items, klaims, totalHilang, totalTemuan, persenKembali, rataWaktu, onItemClick), BorderLayout.CENTER);
     }
 
+    /** Membangun atau menyiapkan build header. */
     private JPanel buildHeader(Runnable onExportCsv) {
         JPanel row = new JPanel(new BorderLayout());
         row.setOpaque(false);
@@ -123,6 +125,7 @@ public class AdminAnalyticsPanel extends JPanel {
         return row;
     }
 
+    /** Membangun atau menyiapkan build body. */
     private JScrollPane buildBody(
             List<Item> items,
             List<Klaim> klaims,
@@ -392,6 +395,7 @@ public class AdminAnalyticsPanel extends JPanel {
         return mainScroll;
     }
 
+    /** Membangun atau menyiapkan create kpi card. */
     private JPanel createKpiCard(String title, String value, String sub, Color accent, Color softBg, VectorIcon.Kind iconKind) {
         RoundedCardPanel card = new RoundedCardPanel(new BorderLayout(10, 6));
         card.setBorder(new EmptyBorder(12, 14, 12, 14));
@@ -445,6 +449,7 @@ public class AdminAnalyticsPanel extends JPanel {
         return card;
     }
 
+    /** Membangun atau menyiapkan create legend dot. */
     private static JPanel createLegendDot(String label, Color color) {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
         p.setOpaque(false);
@@ -471,6 +476,7 @@ public class AdminAnalyticsPanel extends JPanel {
         return p;
     }
 
+    /** Membangun atau menyiapkan create pill button. */
     private static JButton createPillButton(String text, Color bg, Color fg, Color border) {
         JButton btn = new JButton(text) {
             @Override
@@ -502,11 +508,13 @@ public class AdminAnalyticsPanel extends JPanel {
     }
 
     private static final class RoundedCardPanel extends JPanel {
+        /** Membuat instance RoundedCardPanel. */
         RoundedCardPanel(java.awt.LayoutManager layout) {
             super(layout);
             setOpaque(false);
         }
 
+        /** Menggambar tampilan komponen secara kustom. */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -522,11 +530,13 @@ public class AdminAnalyticsPanel extends JPanel {
     private static final class DonutChartPanel extends JComponent {
         private final int percent;
 
+        /** Membuat instance DonutChartPanel. */
         DonutChartPanel(int percent) {
             this.percent = Math.max(0, Math.min(100, percent));
             setPreferredSize(new Dimension(92, 92));
         }
 
+        /** Menggambar tampilan komponen secara kustom. */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -550,6 +560,7 @@ public class AdminAnalyticsPanel extends JPanel {
     }
 
     private static final class StatusPillRenderer extends DefaultTableCellRenderer {
+        /** Menyiapkan komponen tampilan sel pada tabel. */
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
             JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);

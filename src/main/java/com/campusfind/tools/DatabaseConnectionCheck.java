@@ -29,9 +29,11 @@ import com.campusfind.repository.Repositories.UserRepository;
  */
 public final class DatabaseConnectionCheck {
 
+    /** Membuat instance DatabaseConnectionCheck. */
     private DatabaseConnectionCheck() {
     }
 
+    /** Titik masuk utama aplikasi CampusFind. */
     public static void main(String[] args) {
         DatabaseManager manager = new DatabaseManager();
         System.out.println("Menguji koneksi ke PostgreSQL di " + manager.safeUrl() + " ...");
@@ -56,6 +58,7 @@ public final class DatabaseConnectionCheck {
         }
     }
 
+    /** Menjalankan fungsi print hint. */
     private static void printHint(StorageException e) {
         String message = String.valueOf(e.getMessage()).toLowerCase();
 

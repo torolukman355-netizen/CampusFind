@@ -27,13 +27,16 @@ import java.util.function.IntConsumer;
 public final class RowActionColumn {
 
     public record ActionSpec(String label, Color fg, IntConsumer onClick) {
+        /** Membuat instance ActionSpec. */
         public ActionSpec(String label, IntConsumer onClick) {
             this(label, Theme.TEXT_PRIMARY, onClick);
         }
     }
 
+    /** Membuat instance RowActionColumn. */
     private RowActionColumn() {}
 
+    /** Menjalankan fungsi install. */
     public static void install(JTable table, int columnIndex, int width, List<ActionSpec> actions) {
         TableColumn col = table.getColumnModel().getColumn(columnIndex);
         col.setMinWidth(width);
@@ -42,6 +45,7 @@ public final class RowActionColumn {
         col.setCellEditor(new CellEditor(table, actions));
     }
 
+    /** Membangun atau menyiapkan build button row. */
     private static JPanel buildButtonRow(List<ActionSpec> actions, IntConsumer clickHandler, boolean selected, JTable table) {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 6));
         panel.setOpaque(true);
@@ -71,10 +75,12 @@ public final class RowActionColumn {
     private static final class CellRenderer implements TableCellRenderer {
         private final List<ActionSpec> actions;
 
+        /** Membuat instance CellRenderer. */
         CellRenderer(List<ActionSpec> actions) {
             this.actions = actions;
         }
 
+        /** Menyiapkan komponen tampilan sel pada tabel. */
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
             return buildButtonRow(actions, null, isSelected, table);
@@ -86,16 +92,19 @@ public final class RowActionColumn {
         private final List<ActionSpec> actions;
         private int editingRow = -1;
 
+        /** Membuat instance CellEditor. */
         CellEditor(JTable table, List<ActionSpec> actions) {
             this.table = table;
             this.actions = actions;
         }
 
+        /** Mengambil nilai hasil pengeditan sel. */
         @Override
         public Object getCellEditorValue() {
             return "";
         }
 
+        /** Menyiapkan komponen editor sel pada tabel. */
         @Override
         public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
             this.editingRow = row;

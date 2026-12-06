@@ -20,6 +20,7 @@ public class Notification implements Serializable {
     private NotificationType tipe;
     private String referensiId;
 
+    /** Membuat instance Notification. */
     public Notification(String id,
                         String penerimaNomorIdentitas,
                         NotificationType tipe,
@@ -50,50 +51,62 @@ public class Notification implements Serializable {
         this(id, penerimaNomorIdentitas, NotificationType.KLAIM_DITERIMA, judul, isi, null, dibuatPada, dibaca);
     }
 
+    /** Mengambil id. */
     public String getId() {
         return id;
     }
 
+    /** Mengambil penerima nomor identitas. */
     public String getPenerimaNomorIdentitas() {
         return penerimaNomorIdentitas;
     }
 
+    /** Mengambil tipe. */
     public NotificationType getTipe() {
         return (tipe != null) ? tipe : NotificationType.KLAIM_DITERIMA;
     }
 
+    /** Mengatur tipe. */
     public void setTipe(NotificationType tipe) {
         this.tipe = tipe;
     }
 
+    /** Mengambil referensi id. */
     public String getReferensiId() {
         return referensiId;
     }
 
+    /** Mengatur referensi id. */
     public void setReferensiId(String referensiId) {
         this.referensiId = referensiId;
     }
 
+    /** Mengambil judul. */
     public String getJudul() {
         return judul;
     }
 
+    /** Mengambil isi. */
     public String getIsi() {
         return isi;
     }
 
+    /** Mengambil dibuat pada. */
     public LocalDateTime getDibuatPada() {
         return dibuatPada;
     }
 
+    /** Memeriksa apakah dibaca. */
     public boolean isDibaca() {
         return dibaca;
     }
 
+    /** Mengatur dibaca. */
     public void setDibaca(boolean dibaca) {
         this.dibaca = dibaca;
     }
 
+    /** Membandingkan kesetaraan objek ini dengan objek lain. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -102,6 +115,7 @@ public class Notification implements Serializable {
         return Objects.equals(id, that.id);
     }
 
+    /** Menghasilkan nilai hash untuk objek ini. */
     @Override
     public int hashCode() {
         return Objects.hash(id);

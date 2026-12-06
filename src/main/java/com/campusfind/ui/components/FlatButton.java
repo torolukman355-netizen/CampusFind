@@ -18,15 +18,18 @@ public class FlatButton extends JButton {
 
     private int radius = 4;
 
+    /** Membuat instance FlatButton. */
     public FlatButton(String text, Icon icon) {
         super(text, icon);
         init();
     }
 
+    /** Membuat instance FlatButton. */
     public FlatButton(String text) {
         this(text, null);
     }
 
+    /** Membangun atau menyiapkan init. */
     private void init() {
         setFont(Fonts.trackedSans(11.5f, Font.BOLD, 0.12));
         setForeground(java.awt.Color.WHITE);
@@ -49,11 +52,13 @@ public class FlatButton extends JButton {
         });
     }
 
+    /** Mengatur radius. */
     public void setRadius(int radius) {
         this.radius = radius;
         repaint();
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();

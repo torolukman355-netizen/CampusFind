@@ -97,6 +97,7 @@ public class LoginPage extends JPanel {
     private static final Color TEXT_NAVY_MUTED = new Color(0xC9, 0xBF, 0xB3);  // Warm Sand Text
     private static final Color ERROR_RED = new Color(0xB3, 0x40, 0x2F);        // Terracotta Red
 
+    /** Membuat instance LoginPage. */
     public LoginPage(NavigationController controller, AuthService authService, AppSession appSession) {
         super(new GridLayout(1, 2));
         this.controller = controller;
@@ -106,6 +107,7 @@ public class LoginPage extends JPanel {
         initComponents();
     }
 
+    /** Membangun atau menyiapkan init components. */
     private void initComponents() {
         // -------------------------------------------------------------
         // 1. PANEL KIRI (Brand, Hero, 4 Feature Cards, Footer)
@@ -411,6 +413,7 @@ public class LoginPage extends JPanel {
         add(rightPanel);
     }
 
+    /** Menangani aksi show login card. */
     public void showLoginCard() {
         isShowingRegister = false;
         if (rightCardLayout != null && rightCardContainer != null) {
@@ -423,6 +426,7 @@ public class LoginPage extends JPanel {
         }
     }
 
+    /** Menangani aksi show register card. */
     public void showRegisterCard() {
         isShowingRegister = true;
         if (rightCardLayout != null && rightCardContainer != null) {
@@ -435,6 +439,7 @@ public class LoginPage extends JPanel {
         }
     }
 
+    /** Membangun atau menyiapkan create register card. */
     private JPanel createRegisterCard() {
         JPanel card = new JPanel() {
             @Override
@@ -646,6 +651,7 @@ public class LoginPage extends JPanel {
         return card;
     }
 
+    /** Menjalankan fungsi reset reg errors. */
     private void resetRegErrors() {
         if (regNamaField != null) regNamaField.setError(false);
         if (regNimField != null) regNimField.setError(false);
@@ -655,6 +661,7 @@ public class LoginPage extends JPanel {
         if (regErrorLabel != null) regErrorLabel.setVisible(false);
     }
 
+    /** Menangani aksi show reg error. */
     private void showRegError(JComponent comp, String message) {
         if (comp instanceof CustomInputField field) {
             field.setError(true);
@@ -671,6 +678,7 @@ public class LoginPage extends JPanel {
         repaint();
     }
 
+    /** Menangani aksi execute register. */
     private void executeRegister() {
         String nama = regNamaField.getText() == null ? "" : regNamaField.getText().trim();
         String nim = regNimField.getText() == null ? "" : regNimField.getText().trim();
@@ -730,6 +738,7 @@ public class LoginPage extends JPanel {
         }
     }
 
+    /** Menangani aksi execute login. */
     private void executeLogin() {
         String email = emailField.getText() == null ? "" : emailField.getText().trim();
         boolean validFormat = email.contains("@") && email.contains(".") && email.length() >= 5;
@@ -826,6 +835,7 @@ public class LoginPage extends JPanel {
         }
     }
 
+    /** Membangun atau menyiapkan create feature card. */
     private JPanel createFeatureCard(Icon icon, String title, String subtitle) {
         JPanel card = new JPanel(new BorderLayout(12, 0)) {
             @Override
@@ -883,10 +893,12 @@ public class LoginPage extends JPanel {
         private boolean error = false;
         private boolean focused = false;
 
+        /** Membuat instance CustomInputField. */
         public CustomInputField(String text, Icon leadingIcon) {
             this(text, "", leadingIcon);
         }
 
+        /** Membuat instance CustomInputField. */
         public CustomInputField(String text, String placeholder, Icon leadingIcon) {
             super(text);
             this.placeholder = placeholder != null ? placeholder : "";
@@ -894,6 +906,7 @@ public class LoginPage extends JPanel {
             init();
         }
 
+        /** Membangun atau menyiapkan init. */
         private void init() {
             setFont(Fonts.sans(13.5f, Font.PLAIN));
             setForeground(TEXT_DARK);
@@ -918,11 +931,13 @@ public class LoginPage extends JPanel {
             });
         }
 
+        /** Mengatur error. */
         public void setError(boolean error) {
             this.error = error;
             repaint();
         }
 
+        /** Menggambar tampilan komponen secara kustom. */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -973,6 +988,7 @@ public class LoginPage extends JPanel {
             g3.dispose();
         }
 
+        /** Menggambar garis batas komponen. */
         @Override
         protected void paintBorder(Graphics g) {
             // Suppress default LookAndFeel border
@@ -987,10 +1003,12 @@ public class LoginPage extends JPanel {
         private boolean passwordVisible = false;
         private char defaultEchoChar;
 
+        /** Membuat instance CustomPasswordField. */
         public CustomPasswordField(String text, Icon leadingIcon) {
             this(text, "", leadingIcon);
         }
 
+        /** Membuat instance CustomPasswordField. */
         public CustomPasswordField(String text, String placeholder, Icon leadingIcon) {
             super(text);
             this.placeholder = placeholder != null ? placeholder : "";
@@ -998,6 +1016,7 @@ public class LoginPage extends JPanel {
             init();
         }
 
+        /** Membangun atau menyiapkan init. */
         private void init() {
             this.defaultEchoChar = getEchoChar();
             if (this.defaultEchoChar == 0) {
@@ -1047,11 +1066,13 @@ public class LoginPage extends JPanel {
             });
         }
 
+        /** Mengatur error. */
         public void setError(boolean error) {
             this.error = error;
             repaint();
         }
 
+        /** Menggambar tampilan komponen secara kustom. */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1105,6 +1126,7 @@ public class LoginPage extends JPanel {
             g3.dispose();
         }
 
+        /** Menjalankan fungsi draw eye icon. */
         private static void drawEyeIcon(Graphics2D g2, int x, int y, boolean visible) {
             Graphics2D g = (Graphics2D) g2.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -1125,6 +1147,7 @@ public class LoginPage extends JPanel {
             g.dispose();
         }
 
+        /** Menggambar garis batas komponen. */
         @Override
         protected void paintBorder(Graphics g) {
             // Suppress default LookAndFeel border
@@ -1137,10 +1160,12 @@ public class LoginPage extends JPanel {
     private static class CampusLogoIcon implements Icon {
         private final int size;
 
+        /** Membuat instance CampusLogoIcon. */
         public CampusLogoIcon(int size) {
             this.size = size;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1174,8 +1199,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1184,11 +1211,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance EnvelopeIcon. */
         public EnvelopeIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1208,8 +1237,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1218,11 +1249,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance LockIcon. */
         public LockIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1244,8 +1277,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1254,11 +1289,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance LoginArrowIcon. */
         public LoginArrowIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1281,8 +1318,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1291,11 +1330,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance AlertCircleIcon. */
         public AlertCircleIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1313,8 +1354,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1323,11 +1366,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance SparkleIcon. */
         public SparkleIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1347,8 +1392,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1357,11 +1404,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance QrMiniIcon. */
         public QrMiniIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1384,8 +1433,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1394,11 +1445,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance ShieldMiniIcon. */
         public ShieldMiniIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1414,8 +1467,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1424,11 +1479,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance BellMiniIcon. */
         public BellMiniIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1449,8 +1506,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1459,11 +1518,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance MortarboardIcon. */
         public MortarboardIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1486,8 +1547,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1496,11 +1559,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance OfficerBadgeIcon. */
         public OfficerBadgeIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1519,8 +1584,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1529,11 +1596,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance AdminShieldIcon. */
         public AdminShieldIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1554,8 +1623,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1564,11 +1635,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance UserMiniIcon. */
         public UserMiniIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1586,8 +1659,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }
@@ -1596,11 +1671,13 @@ public class LoginPage extends JPanel {
         private final int size;
         private final Color color;
 
+        /** Membuat instance IdCardMiniIcon. */
         public IdCardMiniIcon(int size, Color color) {
             this.size = size;
             this.color = color;
         }
 
+        /** Menggambar ikon vektor pada komponen. */
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -1620,8 +1697,10 @@ public class LoginPage extends JPanel {
             g2.dispose();
         }
 
+        /** Mengembalikan lebar ikon dalam piksel. */
         @Override
         public int getIconWidth() { return size; }
+        /** Mengembalikan tinggi ikon dalam piksel. */
         @Override
         public int getIconHeight() { return size; }
     }

@@ -5,6 +5,7 @@ import java.awt.Dimension;
 
 public final class Theme {
 
+    /** Membuat instance Theme. */
     private Theme() {}
 
     // Colors (Unified Warm Cream & Espresso Design System)
@@ -60,6 +61,7 @@ public final class Theme {
         MEDIUM,
         WIDE;
 
+        /** Menjalankan fungsi of. */
         public static ScreenSize of(int width) {
             if (width < BREAKPOINT_TINY) return TINY;
             if (width < BREAKPOINT_COMPACT) return COMPACT;

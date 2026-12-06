@@ -30,15 +30,18 @@ public class AuthService {
     private final UserRepository userRepository;
     private AuditLogRepository auditLogRepository;
 
+    /** Membuat instance AuthService. */
     public AuthService(AppSession session, UserRepository userRepository) {
         this.session = Objects.requireNonNull(session, "session tidak boleh null");
         this.userRepository = Objects.requireNonNull(userRepository, "userRepository tidak boleh null");
     }
 
+    /** Mengatur audit log repository. */
     public void setAuditLogRepository(AuditLogRepository auditLogRepository) {
         this.auditLogRepository = auditLogRepository;
     }
 
+    /** Menjalankan fungsi login with email. */
     public User loginWithEmail(String email, String password) {
         if (email == null || email.isBlank() || !email.contains("@")) {
             throw new AksesDitolakException("Format email tidak valid.");
@@ -77,24 +80,29 @@ public class AuthService {
         return user;
     }
 
+    /** Memeriksa cek rate limit login. */
     private void cekRateLimitLogin(String emailKey) {
         if (userRepository.isLoginLocked(emailKey)) {
             throw new AksesDitolakException("Terlalu banyak percobaan login gagal. Coba lagi dalam beberapa menit.");
         }
     }
 
+    /** Menyimpan data (catat gagal login). */
     private void catatGagalLogin(String emailKey) {
         userRepository.recordLoginFailure(emailKey, MAX_LOGIN_ATTEMPTS, LOCK_DURATION_MILLIS);
     }
 
+    /** Menjalankan fungsi logout. */
     public void logout() {
         session.clear();
     }
 
+    /** Memeriksa apakah logged in. */
     public boolean isLoggedIn() {
         return session.isLoggedIn();
     }
 
+    /** Menjalankan fungsi daftar mahasiswa. */
     public Mahasiswa daftarMahasiswa(String nama, String nim, String email, String password) {
         if (nama == null || nama.trim().isBlank()) {
             throw new AksesDitolakException("Nama lengkap wajib diisi.");
@@ -133,6 +141,7 @@ public class AuthService {
         return mhs;
     }
 
+    /** Membangun atau menyiapkan tambah petugas oleh admin. */
     public Petugas tambahPetugasOlehAdmin(String nama, String nip, String email, String password) {
         pastikanAksesAdmin();
         if (nama == null || nama.trim().isBlank()) {
@@ -270,6 +279,7 @@ public class AuthService {
         return pengganti;
     }
 
+    /** Menyimpan data (catat audit). */
     private void catatAudit(String aksi, String targetType, String targetId, String detail) {
         if (auditLogRepository == null) {
             return;
@@ -369,20 +379,24 @@ public class AuthService {
         return aktif;
     }
 
+    /** Menjalankan fungsi pastikan akses admin. */
     private void pastikanAksesAdmin() {
         if (session.isLoggedIn() && !session.getUser().punyaHak(HakAkses.MANAJEMEN_PENGGUNA)) {
             throw new AksesDitolakException("Hanya Administrator yang berwenang mengelola pengguna.");
         }
     }
 
+    /** Menjalankan fungsi pengguna aktif. */
     public Optional<User> penggunaAktif() {
         return Optional.ofNullable(session.getUser());
     }
 
+    /** Mengambil user repository. */
     public UserRepository getUserRepository() {
         return userRepository;
     }
 
+    /** Membangun atau menyiapkan buat user. */
     private User buatUser(Role role, String nama, String nomor) {
         return switch (role) {
             case MAHASISWA -> new Mahasiswa(nama, nomor);
@@ -391,6 +405,7 @@ public class AuthService {
         };
     }
 
+    /** Membangun atau menyiapkan buat user. */
     private User buatUser(Role role, String nama, String nomor, String email, String password, boolean aktif) {
         return switch (role) {
             case MAHASISWA -> new Mahasiswa(nama, nomor, email, password, aktif);

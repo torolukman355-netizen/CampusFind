@@ -10,6 +10,7 @@ public class BarangNonElektronik extends Item {
     private final String warna;
     private final String bahan;
 
+    /** Membuat instance BarangNonElektronik. */
     public BarangNonElektronik(String id, JenisLaporan jenis, String nama, KategoriBarang kategori,
                                String deskripsi, String lokasiKejadian, LocalDate tanggalKejadian,
                                String posId, String fotoPath, String ciriRahasia,
@@ -21,14 +22,17 @@ public class BarangNonElektronik extends Item {
         this.bahan = bahan;
     }
 
+    /** Mengambil warna. */
     public String getWarna() {
         return warna;
     }
 
+    /** Mengambil bahan. */
     public String getBahan() {
         return bahan;
     }
 
+    /** Menangani aksi tampilkan detail. */
     @Override
     public String tampilkanDetail() {
         String pelaporInfo = (getPelapor() != null)

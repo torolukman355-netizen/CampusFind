@@ -46,6 +46,7 @@ public class KandidatCocokDialog extends JDialog {
     private JPanel listContainer;
     private SwingWorker<List<KandidatCocokItem>, Void> searchWorker;
 
+    /** Membuat instance KandidatCocokDialog. */
     public KandidatCocokDialog(JFrame parent,
                                Item laporanHilang,
                                KandidatService kandidatService,
@@ -73,6 +74,7 @@ public class KandidatCocokDialog extends JDialog {
         startSearchWorker();
     }
 
+    /** Membangun atau menyiapkan init view. */
     private void initView() {
         JPanel content = new JPanel(new BorderLayout(16, 16));
         content.setBackground(Theme.PAGE_BACKGROUND);
@@ -121,6 +123,7 @@ public class KandidatCocokDialog extends JDialog {
         setContentPane(content);
     }
 
+    /** Menjalankan fungsi start search worker. */
     private void startSearchWorker() {
         listContainer.removeAll();
         JPanel loadingPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 40));
@@ -168,6 +171,7 @@ public class KandidatCocokDialog extends JDialog {
         searchWorker.execute();
     }
 
+    /** Menjalankan fungsi render hasil. */
     private void renderHasil(List<KandidatCocokItem> hasil) {
         listContainer.removeAll();
 
@@ -275,6 +279,7 @@ public class KandidatCocokDialog extends JDialog {
         listContainer.repaint();
     }
 
+    /** Menjalankan fungsi render pesan. */
     private void renderPesan(String pesan, boolean isError) {
         listContainer.removeAll();
         JPanel msgPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 50));

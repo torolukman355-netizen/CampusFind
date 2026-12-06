@@ -185,6 +185,7 @@ public final class DatabaseSchema {
             """
     };
 
+    /** Membuat instance DatabaseSchema. */
     private DatabaseSchema() {
     }
 

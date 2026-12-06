@@ -37,6 +37,7 @@ public class NotifikasiDialog extends JDialog {
     private JPanel listContainer;
     private FlatButton markAllBtn;
 
+    /** Membuat instance NotifikasiDialog. */
     public NotifikasiDialog(JFrame parent,
                             NotificationService notificationService,
                             AppSession appSession,
@@ -52,12 +53,14 @@ public class NotifikasiDialog extends JDialog {
         loadNotifikasi();
     }
 
+    /** Membuat instance NotifikasiDialog. */
     public NotifikasiDialog(JFrame parent,
                             NotificationService notificationService,
                             AppSession appSession) {
         this(parent, notificationService, appSession, null);
     }
 
+    /** Membangun atau menyiapkan init view. */
     private void initView() {
         JPanel content = new JPanel(new BorderLayout(16, 16));
         content.setBackground(Theme.PAGE_BACKGROUND);
@@ -116,6 +119,7 @@ public class NotifikasiDialog extends JDialog {
         setContentPane(content);
     }
 
+    /** Mencari atau memuat data (load notifikasi). */
     private void loadNotifikasi() {
         listContainer.removeAll();
         String nomorIdentitas = appSession.getNomorIdentitas();
@@ -242,6 +246,7 @@ public class NotifikasiDialog extends JDialog {
         listContainer.repaint();
     }
 
+    /** Membangun atau menyiapkan create link button. */
     private JButton createLinkButton(String text) {
         JButton btn = new JButton(text);
         btn.setFont(Fonts.sans(11.5f, Font.BOLD));

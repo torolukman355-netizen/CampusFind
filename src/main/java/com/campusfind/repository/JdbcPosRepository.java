@@ -33,10 +33,12 @@ public class JdbcPosRepository implements PosRepository {
 
     private final DatabaseManager databaseManager;
 
+    /** Membuat instance JdbcPosRepository. */
     public JdbcPosRepository(DatabaseManager databaseManager) {
         this.databaseManager = Objects.requireNonNull(databaseManager, "databaseManager");
     }
 
+    /** Menyimpan data (save). */
     @Override
     public void save(PosPenyimpanan pos) {
         Objects.requireNonNull(pos, "pos");
@@ -53,6 +55,7 @@ public class JdbcPosRepository implements PosRepository {
         }
     }
 
+    /** Mencari atau memuat data (find by id). */
     @Override
     public Optional<PosPenyimpanan> findById(String id) {
         String sql = "SELECT " + COLUMNS + " FROM pos WHERE id = ?";
@@ -67,6 +70,7 @@ public class JdbcPosRepository implements PosRepository {
         }
     }
 
+    /** Mencari atau memuat data (find all). */
     @Override
     public List<PosPenyimpanan> findAll() {
         String sql = "SELECT " + COLUMNS + " FROM pos ORDER BY id ASC";
@@ -83,6 +87,7 @@ public class JdbcPosRepository implements PosRepository {
         }
     }
 
+    /** Menjalankan fungsi exists by nama. */
     @Override
     public boolean existsByNama(String nama) {
         if (nama == null) {
@@ -100,6 +105,7 @@ public class JdbcPosRepository implements PosRepository {
         }
     }
 
+    /** Menjalankan fungsi next id. */
     @Override
     public String nextId() {
         String floorSql = """
@@ -111,6 +117,7 @@ public class JdbcPosRepository implements PosRepository {
         return String.format("POS-%04d", next);
     }
 
+    /** Memproses dan mengolah map. */
     private PosPenyimpanan map(ResultSet rs) throws SQLException {
         return new PosPenyimpanan(
                 rs.getString("id"),

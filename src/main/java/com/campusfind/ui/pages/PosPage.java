@@ -26,6 +26,7 @@ import java.util.List;
 
 public class PosPage extends ResponsivePage {
 
+    /** Membuat instance SuppressWarnings. */
     @SuppressWarnings("unused")
     private final NavigationController controller;
     private final PosService posService;
@@ -33,6 +34,7 @@ public class PosPage extends ResponsivePage {
     private final JPanel posListContainer;
     private final RoundedPanel infoCard;
 
+    /** Membuat instance PosPage. */
     public PosPage(NavigationController controller, PosService posService) {
         super(860);
         this.controller = controller;
@@ -65,6 +67,7 @@ public class PosPage extends ResponsivePage {
         loadPosList();
     }
 
+    /** Menjalankan fungsi on content width changed. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);
@@ -73,6 +76,7 @@ public class PosPage extends ResponsivePage {
         repaint();
     }
 
+    /** Membangun atau menyiapkan create info card. */
     private RoundedPanel createInfoCard() {
         RoundedPanel card = new RoundedPanel(new BorderLayout(14, 0), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         card.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
@@ -102,6 +106,7 @@ public class PosPage extends ResponsivePage {
         return card;
     }
 
+    /** Mencari atau memuat data (load pos list). */
     private void loadPosList() {
         posListContainer.removeAll();
         List<PosPenyimpanan> list = posService.findAll();

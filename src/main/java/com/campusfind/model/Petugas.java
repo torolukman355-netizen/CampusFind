@@ -8,16 +8,19 @@ public class Petugas extends User {
 
     private static final long serialVersionUID = 1L;
 
+    /** Membuat instance Petugas. */
     public Petugas(String nama, String nip) {
         super(nama, nip);
         isiHakAksesPetugas();
     }
 
+    /** Membuat instance Petugas. */
     public Petugas(String nama, String nip, String email, String passwordHash, boolean aktif) {
         super(nama, nip, email, passwordHash, aktif);
         isiHakAksesPetugas();
     }
 
+    /** Memeriksa apakah i hak akses petugas. */
     private void isiHakAksesPetugas() {
         daftarHakAkses.add(HakAkses.LIHAT_TEMUAN);
         daftarHakAkses.add(HakAkses.LIHAT_NOTIFIKASI);
@@ -35,11 +38,13 @@ public class Petugas extends User {
         daftarHakAkses.add(HakAkses.LIHAT_SEMUA_BARANG);
     }
 
+    /** Menangani aksi tampil dashboard. */
     @Override
     public String tampilDashboard() {
         return "Dashboard Petugas: Antrean Verifikasi Laporan, Pemeriksaan Klaim, Smart Matching & Serah Terima.";
     }
 
+    /** Mengambil role. */
     @Override
     public Role getRole() {
         return Role.PETUGAS;

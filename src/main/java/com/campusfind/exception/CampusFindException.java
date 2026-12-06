@@ -14,10 +14,12 @@ public class CampusFindException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
+    /** Membuat instance CampusFindException. */
     public CampusFindException(String message) {
         super(message);
     }
 
+    /** Membuat instance CampusFindException. */
     public CampusFindException(String message, Throwable cause) {
         super(message, cause);
     }
@@ -30,10 +32,12 @@ public class CampusFindException extends RuntimeException {
 
         private static final long serialVersionUID = 1L;
 
+        /** Membuat instance AksesDitolakException. */
         public AksesDitolakException(String message) {
             super(message);
         }
 
+        /** Membuat instance AksesDitolakException. */
         public AksesDitolakException(String message, Throwable cause) {
             super(message, cause);
         }
@@ -46,10 +50,12 @@ public class CampusFindException extends RuntimeException {
 
         private static final long serialVersionUID = 1L;
 
+        /** Membuat instance NotFoundException. */
         public NotFoundException(String message) {
             super(message);
         }
 
+        /** Membuat instance NotFoundException. */
         public NotFoundException(String message, Throwable cause) {
             super(message, cause);
         }
@@ -62,10 +68,12 @@ public class CampusFindException extends RuntimeException {
 
         private static final long serialVersionUID = 1L;
 
+        /** Membuat instance StorageException. */
         public StorageException(String message) {
             super(message);
         }
 
+        /** Membuat instance StorageException. */
         public StorageException(String message, Throwable cause) {
             super(message, cause);
         }
@@ -79,14 +87,17 @@ public class CampusFindException extends RuntimeException {
         private static final long serialVersionUID = 1L;
         private final Map<String, String> fieldErrors = new LinkedHashMap<>();
 
+        /** Membuat instance ValidationException. */
         public ValidationException(String message) {
             super(message);
         }
 
+        /** Membuat instance ValidationException. */
         public ValidationException(String message, Throwable cause) {
             super(message, cause);
         }
 
+        /** Membuat instance ValidationException. */
         public ValidationException(String field, String message) {
             super(message);
             if (field != null && !field.isBlank()) {
@@ -94,6 +105,7 @@ public class CampusFindException extends RuntimeException {
             }
         }
 
+        /** Membuat instance ValidationException. */
         public ValidationException(Map<String, String> errors) {
             super(errors != null && !errors.isEmpty()
                     ? errors.values().iterator().next()
@@ -103,6 +115,7 @@ public class CampusFindException extends RuntimeException {
             }
         }
 
+        /** Mengambil field errors. */
         public Map<String, String> getFieldErrors() {
             return Collections.unmodifiableMap(fieldErrors);
         }
@@ -115,6 +128,7 @@ public class CampusFindException extends RuntimeException {
 
         private static final long serialVersionUID = 1L;
 
+        /** Membuat instance BarangTidakTersediaException. */
         public BarangTidakTersediaException(String message) {
             super(message);
         }
@@ -127,6 +141,7 @@ public class CampusFindException extends RuntimeException {
 
         private static final long serialVersionUID = 1L;
 
+        /** Membuat instance KlaimGandaException. */
         public KlaimGandaException(String message) {
             super(message);
         }

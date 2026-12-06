@@ -24,10 +24,12 @@ public class JdbcPetugasAuditRepository implements PetugasAuditRepository {
     private static final DateTimeFormatter DTF = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private final DatabaseManager databaseManager;
 
+    /** Membuat instance JdbcPetugasAuditRepository. */
     public JdbcPetugasAuditRepository(DatabaseManager databaseManager) {
         this.databaseManager = Objects.requireNonNull(databaseManager, "databaseManager");
     }
 
+    /** Menyimpan data (simpan log). */
     @Override
     public void simpanLog(String itemId, String aksi, String pelaku) {
         String sql = "INSERT INTO status_log (id, item_id, aksi, pelaku, waktu) VALUES (?, ?, ?, ?, ?)";
@@ -44,6 +46,7 @@ public class JdbcPetugasAuditRepository implements PetugasAuditRepository {
         }
     }
 
+    /** Mencari atau memuat data (ambil log). */
     @Override
     public List<String> ambilLog(String itemId) {
         String sql = "SELECT aksi, pelaku, waktu FROM status_log WHERE item_id = ? ORDER BY waktu ASC";
@@ -64,6 +67,7 @@ public class JdbcPetugasAuditRepository implements PetugasAuditRepository {
         }
     }
 
+    /** Menyimpan data (simpan serah terima). */
     @Override
     public void simpanSerahTerima(String itemId, String namaPenerima, LocalDate tanggal, String nipPetugas) {
         String sql = """

@@ -26,6 +26,7 @@ import java.util.Set;
  */
 public final class Validators {
 
+    /** Membuat instance Validators. */
     private Validators() {
     }
 
@@ -37,6 +38,7 @@ public final class Validators {
         public static final int NIM_LENGTH = 9;
         public static final int NIP_LENGTH = 18;
 
+        /** Membuat instance IdentitasValidator. */
         private IdentitasValidator() {
             // utility class
         }
@@ -111,6 +113,7 @@ public final class Validators {
             return ValidationResult.ok();
         }
 
+        /** Memeriksa apakah blank. */
         private static boolean isBlank(String value) {
             return value == null || value.trim().isEmpty();
         }
@@ -127,6 +130,7 @@ public final class Validators {
         private static final int CIRI_KHUSUS_MAX = 500;
         private static final int MAX_HARI_KE_DEPAN = 30;
 
+        /** Membuat instance KlaimValidator. */
         private KlaimValidator() {
             // utility class
         }
@@ -189,6 +193,7 @@ public final class Validators {
             return ValidationResult.ok();
         }
 
+        /** Memeriksa apakah valid magic number. */
         private static boolean isValidMagicNumber(File file, String ext) {
             try (java.io.InputStream is = java.nio.file.Files.newInputStream(file.toPath())) {
                 byte[] header = new byte[8];
@@ -305,6 +310,7 @@ public final class Validators {
             return allErrors.isEmpty() ? ValidationResult.ok() : ValidationResult.fail(allErrors);
         }
 
+        /** Menjalankan fungsi collect errors. */
         private static void collectErrors(List<String> target, ValidationResult result) {
             if (!result.isValid()) {
                 target.addAll(result.getErrors());
@@ -320,6 +326,7 @@ public final class Validators {
         private static final long MAX_FOTO_SIZE = 10L * 1024 * 1024; // 10 MB
         private static final Set<String> ALLOWED_FOTO_EXT = Set.of("jpg", "jpeg", "png");
 
+        /** Membuat instance LaporanValidator. */
         private LaporanValidator() {
             // utility class
         }
@@ -525,6 +532,7 @@ public final class Validators {
             return allErrors.isEmpty() ? ValidationResult.ok() : ValidationResult.fail(allErrors);
         }
 
+        /** Menjalankan fungsi collect errors. */
         private static void collectErrors(List<String> target, ValidationResult result) {
             if (!result.isValid()) {
                 target.addAll(result.getErrors());
@@ -539,9 +547,11 @@ public final class Validators {
 
         public static final int MIN_LENGTH = 10;
 
+        /** Membuat instance PasswordPolicy. */
         private PasswordPolicy() {
         }
 
+        /** Memvalidasi validate. */
         public static ValidationResult validate(String password, String nomorIdentitas, String email) {
             List<String> errors = new ArrayList<>();
             if (password == null || password.length() < MIN_LENGTH) {
@@ -573,6 +583,7 @@ public final class Validators {
      */
     public static final class PosValidator {
 
+        /** Membuat instance PosValidator. */
         private PosValidator() {
             // utility class
         }
@@ -669,6 +680,7 @@ public final class Validators {
             return allErrors.isEmpty() ? ValidationResult.ok() : ValidationResult.fail(allErrors);
         }
 
+        /** Menjalankan fungsi collect errors. */
         private static void collectErrors(List<String> target, ValidationResult result) {
             if (!result.isValid()) {
                 target.addAll(result.getErrors());

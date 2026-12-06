@@ -13,12 +13,14 @@ import java.awt.Font;
  */
 public final class FormLabels {
 
+    /** Membuat instance FormLabels. */
     private FormLabels() {
     }
 
 
     public static class FieldLabel extends JLabel {
 
+        /** Membuat instance FieldLabel. */
         public FieldLabel(String text) {
             super(text.toUpperCase());
             setFont(Fonts.trackedSans(10.5f, Font.BOLD, 0.12));
@@ -29,6 +31,7 @@ public final class FormLabels {
 
     public static class ErrorLabel extends JLabel {
 
+        /** Membuat instance ErrorLabel. */
         public ErrorLabel(String text) {
             super(text);
             setFont(Fonts.sans(11.5f, Font.PLAIN));
@@ -36,10 +39,12 @@ public final class FormLabels {
             setVisible(text != null && !text.isEmpty());
         }
 
+        /** Membuat instance ErrorLabel. */
         public ErrorLabel() {
             this("");
         }
 
+        /** Mengatur error. */
         public void setError(String text) {
             if (text != null && !text.trim().isEmpty()) {
                 setText(text.trim());
@@ -50,6 +55,7 @@ public final class FormLabels {
             }
         }
 
+        /** Menghapus data (clear error). */
         public void clearError() {
             setText("");
             setVisible(false);

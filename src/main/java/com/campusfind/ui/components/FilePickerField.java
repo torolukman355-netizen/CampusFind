@@ -33,6 +33,7 @@ public class FilePickerField extends JPanel {
     private final JLabel removeButton;
     private Runnable onFileChanged;
 
+    /** Membuat instance FilePickerField. */
     public FilePickerField() {
         super(new BorderLayout(8, 0));
         setOpaque(false);
@@ -78,6 +79,7 @@ public class FilePickerField extends JPanel {
         updateDisplay();
     }
 
+    /** Mengatur dashed dropzone. */
     public void setDashedDropzone(boolean dashedDropzone, String customPrompt) {
         this.dashedDropzone = dashedDropzone;
         this.customPrompt = customPrompt;
@@ -95,10 +97,12 @@ public class FilePickerField extends JPanel {
         updateDisplay();
     }
 
+    /** Mengatur on file changed. */
     public void setOnFileChanged(Runnable onFileChanged) {
         this.onFileChanged = onFileChanged;
     }
 
+    /** Menjalankan fungsi choose file. */
     private void chooseFile() {
         JFileChooser chooser = new JFileChooser();
         chooser.setDialogTitle("Pilih Berkas Bukti Pendukung");
@@ -113,6 +117,7 @@ public class FilePickerField extends JPanel {
         }
     }
 
+    /** Menghapus data (clear file). */
     public void clearFile() {
         this.selectedFile = null;
         updateDisplay();
@@ -121,6 +126,7 @@ public class FilePickerField extends JPanel {
         }
     }
 
+    /** Memperbarui data atau tampilan (update display). */
     private void updateDisplay() {
         if (selectedFile == null) {
             contentLabel.setIcon(new CloudUploadIcon(16, Theme.TEXT_SECONDARY));
@@ -148,24 +154,29 @@ public class FilePickerField extends JPanel {
         repaint();
     }
 
+    /** Mengambil selected file. */
     public File getSelectedFile() {
         return selectedFile;
     }
 
+    /** Mengatur selected file. */
     public void setSelectedFile(File file) {
         this.selectedFile = file;
         updateDisplay();
     }
 
+    /** Mengatur has error. */
     public void setHasError(boolean hasError) {
         this.hasError = hasError;
         repaint();
     }
 
+    /** Memeriksa apakah has error. */
     public boolean isHasError() {
         return hasError;
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();

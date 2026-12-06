@@ -15,6 +15,7 @@ import java.util.logging.Logger;
  */
 public final class Integration {
 
+    /** Membuat instance Integration. */
     private Integration() {
     }
 
@@ -24,10 +25,12 @@ public final class Integration {
      */
     public static final class StatusMapper {
 
+        /** Membuat instance StatusMapper. */
         private StatusMapper() {
             // utility class
         }
 
+        /** Menjalankan fungsi to status item. */
         public static StatusItem toStatusItem(String statusTeman, JenisLaporan jenis) {
             if (statusTeman == null || statusTeman.isBlank()) {
                 return (jenis == JenisLaporan.TEMUAN) ? StatusItem.TERSEDIA : StatusItem.DICARI;
@@ -48,6 +51,7 @@ public final class Integration {
             return (jenis == JenisLaporan.TEMUAN) ? StatusItem.TERSEDIA : StatusItem.DICARI;
         }
 
+        /** Menjalankan fungsi to status teman. */
         public static String toStatusTeman(StatusItem status) {
             if (status == null) {
                 return "DIVERIFIKASI";
@@ -69,6 +73,7 @@ public final class Integration {
      */
     public static final class KlaimStatusFormatter {
 
+        /** Membuat instance KlaimStatusFormatter. */
         private KlaimStatusFormatter() {
             // utility class
         }
@@ -144,6 +149,7 @@ public final class Integration {
         private final KlaimService klaimService;
         private final Petugas defaultPetugas;
 
+        /** Membuat instance DevPetugasSimulator. */
         public DevPetugasSimulator(KlaimService klaimService, Petugas defaultPetugas) {
             this.klaimService = Objects.requireNonNull(klaimService, "klaimService tidak boleh null");
             this.defaultPetugas = (defaultPetugas != null)
@@ -151,10 +157,12 @@ public final class Integration {
                     : new Petugas("Pak Budi (Simulator Satpam)", "198001012005011001");
         }
 
+        /** Membuat instance DevPetugasSimulator. */
         public DevPetugasSimulator(KlaimService klaimService) {
             this(klaimService, null);
         }
 
+        /** Memeriksa apakah dev mode. */
         public static boolean isDevMode() {
             return Boolean.getBoolean("campusfind.dev");
         }
@@ -175,6 +183,7 @@ public final class Integration {
             klaimService.tolak(klaimId, alasan, defaultPetugas);
         }
 
+        /** Mengambil default petugas. */
         public Petugas getDefaultPetugas() {
             return defaultPetugas;
         }

@@ -24,6 +24,7 @@ public class ItemSummaryCard extends JPanel {
     private final String posNama;
     private BufferedImage cachedImage;
 
+    /** Membuat instance ItemSummaryCard. */
     public ItemSummaryCard(Item item, String posNama) {
         this.item = item;
         this.posNama = posNama != null ? posNama : "Pos Satpam Rektorat";
@@ -32,6 +33,7 @@ public class ItemSummaryCard extends JPanel {
         loadThumbnail();
     }
 
+    /** Mencari atau memuat data (load thumbnail). */
     private void loadThumbnail() {
         if (item == null) {
             return;
@@ -57,6 +59,7 @@ public class ItemSummaryCard extends JPanel {
         }
     }
 
+    /** Membangun atau menyiapkan create crop to fill. */
     private BufferedImage createCropToFill(BufferedImage src, int targetW, int targetH) {
         BufferedImage dest = new BufferedImage(targetW, targetH, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = dest.createGraphics();
@@ -85,6 +88,7 @@ public class ItemSummaryCard extends JPanel {
         return dest;
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
@@ -177,6 +181,7 @@ public class ItemSummaryCard extends JPanel {
         g2.dispose();
     }
 
+    /** Menjalankan fungsi truncate text. */
     private String truncateText(String text, java.awt.FontMetrics fm, int maxWidth) {
         if (fm.stringWidth(text) <= maxWidth) {
             return text;

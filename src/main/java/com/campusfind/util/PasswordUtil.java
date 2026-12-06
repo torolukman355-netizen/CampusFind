@@ -24,6 +24,7 @@ public final class PasswordUtil {
     private static final int SALT_BYTES = 16;
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    /** Membuat instance PasswordUtil. */
     private PasswordUtil() {
         // utility class
     }
@@ -73,6 +74,7 @@ public final class PasswordUtil {
         }
     }
 
+    /** Memeriksa apakah hashed. */
     public static boolean isHashed(String value) {
         return value != null && value.startsWith(PREFIX);
     }
@@ -100,6 +102,7 @@ public final class PasswordUtil {
         }
     }
 
+    /** Menjalankan fungsi pbkdf2. */
     private static byte[] pbkdf2(char[] password, byte[] salt, int iterations) {
         PBEKeySpec spec = new PBEKeySpec(password, salt, iterations, KEY_LENGTH_BITS);
         try {

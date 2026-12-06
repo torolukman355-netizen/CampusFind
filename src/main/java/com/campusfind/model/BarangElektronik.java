@@ -10,6 +10,7 @@ public class BarangElektronik extends Item {
     private final String merek;
     private final String nomorSeri;
 
+    /** Membuat instance BarangElektronik. */
     public BarangElektronik(String id, JenisLaporan jenis, String nama, KategoriBarang kategori,
                             String deskripsi, String lokasiKejadian, LocalDate tanggalKejadian,
                             String posId, String fotoPath, String ciriRahasia,
@@ -21,14 +22,17 @@ public class BarangElektronik extends Item {
         this.nomorSeri = nomorSeri;
     }
 
+    /** Mengambil merek. */
     public String getMerek() {
         return merek;
     }
 
+    /** Mengambil nomor seri. */
     public String getNomorSeri() {
         return nomorSeri;
     }
 
+    /** Menangani aksi tampilkan detail. */
     @Override
     public String tampilkanDetail() {
         String pelaporInfo = (getPelapor() != null)

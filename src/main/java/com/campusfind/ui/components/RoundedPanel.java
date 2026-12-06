@@ -19,6 +19,7 @@ public class RoundedPanel extends JPanel {
     private int radius;
     private float strokeWidth = 1.0f;
 
+    /** Membuat instance RoundedPanel. */
     public RoundedPanel(LayoutManager layout, Color backgroundColor, Color borderColor, int radius) {
         super(layout);
         this.backgroundColor = backgroundColor;
@@ -27,20 +28,24 @@ public class RoundedPanel extends JPanel {
         setOpaque(false);
     }
 
+    /** Membuat instance RoundedPanel. */
     public RoundedPanel(Color backgroundColor, Color borderColor, int radius) {
         this(null, backgroundColor, borderColor, radius);
     }
 
+    /** Mengatur background color. */
     public void setBackgroundColor(Color backgroundColor) {
         this.backgroundColor = backgroundColor;
         repaint();
     }
 
+    /** Mengatur border color. */
     public void setBorderColor(Color borderColor) {
         this.borderColor = borderColor;
         repaint();
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
@@ -82,16 +87,19 @@ public class RoundedPanel extends JPanel {
     private final int radius;
     private final float thickness;
 
+    /** Membuat instance RoundedBorder. */
     public RoundedBorder(Color color, int radius, float thickness) {
         this.color = color;
         this.radius = radius;
         this.thickness = thickness;
     }
 
+    /** Membuat instance RoundedBorder. */
     public RoundedBorder(Color color, int radius) {
         this(color, radius, 1.0f);
     }
 
+    /** Menggambar garis batas komponen. */
     @Override
     public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
         Graphics2D g2 = (Graphics2D) g.create();
@@ -109,12 +117,14 @@ public class RoundedPanel extends JPanel {
         g2.dispose();
     }
 
+    /** Mengambil border insets. */
     @Override
     public Insets getBorderInsets(Component c) {
         int pad = Math.round(thickness) + 4;
         return new Insets(pad, pad, pad, pad);
     }
 
+    /** Mengambil border insets. */
     @Override
     public Insets getBorderInsets(Component c, Insets insets) {
         int pad = Math.round(thickness) + 4;

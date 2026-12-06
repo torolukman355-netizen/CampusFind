@@ -10,6 +10,7 @@ import java.util.List;
 
 public class PosComboBox extends StyledComboBox<PosPenyimpanan> {
 
+    /** Membuat instance PosComboBox. */
     public PosComboBox(List<PosPenyimpanan> daftarPos) {
         super(daftarPos.toArray(PosPenyimpanan[]::new));
         ListCellRenderer<? super PosPenyimpanan> renderer = getRenderer();
@@ -23,6 +24,7 @@ public class PosComboBox extends StyledComboBox<PosPenyimpanan> {
         setSelectedIndex(-1);
     }
 
+    /** Menangani aksi pilih pos. */
     public void pilihPos(String posId) {
         for (int index = 0; index < getItemCount(); index++) {
             if (getItemAt(index).getId().equals(posId)) {
@@ -33,6 +35,7 @@ public class PosComboBox extends StyledComboBox<PosPenyimpanan> {
         setSelectedIndex(-1);
     }
 
+    /** Mengambil pos terpilih. */
     public PosPenyimpanan getPosTerpilih() {
         return (PosPenyimpanan) getSelectedItem();
     }

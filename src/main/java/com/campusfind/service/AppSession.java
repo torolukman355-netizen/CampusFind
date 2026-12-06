@@ -60,6 +60,7 @@ public class AppSession {
         login(new Mahasiswa(namaPengguna, nomor));
     }
 
+    /** Mengambil user. */
     public User getUser() {
         return user;
     }

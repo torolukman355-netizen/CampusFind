@@ -16,6 +16,7 @@ public class AksesService {
 
     private final AppSession session;
 
+    /** Membuat instance AksesService. */
     public AksesService(AppSession session) {
         this.session = Objects.requireNonNull(session, "session tidak boleh null");
     }
@@ -62,6 +63,7 @@ public class AksesService {
         }
     }
 
+    /** Menjalankan fungsi pesan tolak. */
     private String pesanTolak(HakAkses hakAkses) {
         Role role = session.getRole();
         String namaRole = role == null ? "Pengguna" : role.getLabel();

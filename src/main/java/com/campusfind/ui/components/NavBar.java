@@ -43,6 +43,7 @@ public class NavBar extends JPanel {
     private JButton hamburgerBtn;
     private JButton userBtn;
 
+    /** Membuat instance NavBar. */
     public NavBar(NavigationController controller) {
         super(new BorderLayout());
         this.controller = controller;
@@ -63,6 +64,7 @@ public class NavBar extends JPanel {
         });
     }
 
+    /** Membangun atau menyiapkan init components. */
     private void initComponents() {
         leftBrandPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 16));
         leftBrandPanel.setOpaque(false);
@@ -149,6 +151,7 @@ public class NavBar extends JPanel {
         updateUserTooltip();
     }
 
+    /** Menjalankan fungsi rebuild center links. */
     private void rebuildCenterLinks() {
         centerLinksPanel.removeAll();
 
@@ -165,6 +168,7 @@ public class NavBar extends JPanel {
         centerLinksPanel.repaint();
     }
 
+    /** Memperbarui data atau tampilan (update user tooltip). */
     private void updateUserTooltip() {
         if (userBtn == null) {
             return;
@@ -174,6 +178,7 @@ public class NavBar extends JPanel {
                 : "Akun Pengguna (belum login)");
     }
 
+    /** Memperbarui data atau tampilan (update responsive nav). */
     private void updateResponsiveNav(int width) {
         boolean isNarrow = width < Theme.BREAKPOINT_NAV_COLLAPSE;
         centerLinksPanel.setVisible(!isNarrow);
@@ -188,6 +193,7 @@ public class NavBar extends JPanel {
         repaint();
     }
 
+    /** Menangani aksi show hamburger menu. */
     private void showHamburgerMenu(JButton source) {
         JPopupMenu popup = newPopup();
 
@@ -227,6 +233,7 @@ public class NavBar extends JPanel {
         showAlignedPopup(popup, source);
     }
 
+    /** Menangani aksi show user menu. */
     private void showUserMenu(JButton source) {
         JPopupMenu menu = newPopup();
 
@@ -278,6 +285,7 @@ public class NavBar extends JPanel {
         return !controller.isLoggedIn() || controller.boleh(hakAkses);
     }
 
+    /** Menjalankan fungsi new popup. */
     private JPopupMenu newPopup() {
         JPopupMenu popup = new JPopupMenu();
         popup.setBackground(Theme.INPUT_BACKGROUND);
@@ -288,6 +296,7 @@ public class NavBar extends JPanel {
         return popup;
     }
 
+    /** Menangani aksi show aligned popup. */
     private void showAlignedPopup(JPopupMenu popup, JButton source) {
         Dimension pref = popup.getPreferredSize();
         int popupWidth = Math.max(210, pref.width);
@@ -313,10 +322,12 @@ public class NavBar extends JPanel {
         popup.show(source, x, y);
     }
 
+    /** Membangun atau menyiapkan create menu item. */
     private JMenuItem createMenuItem(String text, Runnable action) {
         return createMenuItem(text, action, true);
     }
 
+    /** Membangun atau menyiapkan create menu item. */
     private JMenuItem createMenuItem(String text, Runnable action, boolean enabled) {
         JMenuItem item = new JMenuItem(text);
         item.setFont(Fonts.sans(13.5f, Font.PLAIN));
@@ -332,6 +343,7 @@ public class NavBar extends JPanel {
         return item;
     }
 
+    /** Mengatur unread notifications count. */
     public void setUnreadNotificationsCount(int count) {
         this.unreadNotificationsCount = count;
         if (userBtn != null) {
@@ -340,6 +352,7 @@ public class NavBar extends JPanel {
         repaint();
     }
 
+    /** Membangun atau menyiapkan create nav link. */
     private JLabel createNavLink(String text, Runnable action) {
         JLabel link = new JLabel(text);
         link.setFont(Fonts.sans(13f, Font.PLAIN));
@@ -367,6 +380,7 @@ public class NavBar extends JPanel {
         return link;
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);

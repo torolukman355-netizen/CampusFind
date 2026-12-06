@@ -151,6 +151,7 @@ public class PetugasPage extends JPanel {
         final int skor;
         final List<String> alasan;
 
+        /** Membuat instance MatchPair. */
         public MatchPair(Item hilang, KandidatCocokItem kandidat) {
             this.hilang = hilang;
             this.temuan = kandidat.getItemTemuan();
@@ -158,11 +159,15 @@ public class PetugasPage extends JPanel {
             this.alasan = kandidat.getMatchResult().getAlasan();
         }
 
+        /** Mengambil hilang. */
         public Item getHilang() { return hilang; }
+        /** Mengambil temuan. */
         public Item getTemuan() { return temuan; }
+        /** Mengambil skor. */
         public int getSkor() { return skor; }
     }
 
+    /** Membuat instance PetugasPage. */
     public PetugasPage(ItemService itemService,
                        KlaimService klaimService,
                        KlaimRepository klaimRepository,
@@ -201,6 +206,7 @@ public class PetugasPage extends JPanel {
         refreshAllQueues();
     }
 
+    /** Mengambil current petugas. */
     private Petugas getCurrentPetugas() {
         if (appSession != null && appSession.isLoggedIn()) {
             return new Petugas(appSession.getNama(), appSession.getNomorIdentitas());
@@ -211,6 +217,7 @@ public class PetugasPage extends JPanel {
     // =========================================================================
     // 1. Top Bar Modern (Search + Quick Actions + Petugas Profile)
     // =========================================================================
+    /** Membangun atau menyiapkan init header and kpi. */
     private void initHeaderAndKPI() {
         JPanel topBar = new JPanel(new BorderLayout(16, 0));
         topBar.setBackground(COLOR_CARD_BG);
@@ -293,6 +300,7 @@ public class PetugasPage extends JPanel {
         mainWorkspace.add(topBar, BorderLayout.NORTH);
     }
 
+    /** Membangun atau menyiapkan create kpi card. */
     private JPanel createKpiCard(String title, JLabel countLabel, String subtitle, Color accentColor) {
         JPanel card = new JPanel(new BorderLayout(6, 4)) {
             @Override
@@ -334,6 +342,7 @@ public class PetugasPage extends JPanel {
     // =========================================================================
     // 2. White Sidebar Navigation + Card Content
     // =========================================================================
+    /** Membangun atau menyiapkan init center tabs. */
     private void initCenterTabs() {
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
@@ -395,6 +404,7 @@ public class PetugasPage extends JPanel {
         queueArea.add(contentCards, BorderLayout.CENTER);
     }
 
+    /** Membangun atau menyiapkan wrap queue card. */
     private JPanel wrapQueueCard(String title, JTable table) {
         JPanel outer = new JPanel(new BorderLayout(0, 12));
         outer.setOpaque(false);
@@ -408,6 +418,7 @@ public class PetugasPage extends JPanel {
         return outer;
     }
 
+    /** Membangun atau menyiapkan add sidebar section. */
     private void addSidebarSection(JPanel sidebar, int index, String title, VectorIcon.Kind iconKind, boolean showBadge, Component content) {
         SidebarNavItem navItem = new SidebarNavItem(title, iconKind, showBadge);
         navItem.addActionListener(e -> selectTab(index));
@@ -417,6 +428,7 @@ public class PetugasPage extends JPanel {
         contentCards.add(content, "TAB_" + index);
     }
 
+    /** Menangani aksi select tab. */
     private void selectTab(int index) {
         if (contentCards == null || index < 0 || index >= sidebarItems.size()) {
             return;
@@ -434,6 +446,7 @@ public class PetugasPage extends JPanel {
         clearDetailPanel();
     }
 
+    /** Memperbarui data atau tampilan (update sidebar counts). */
     private void updateSidebarCounts(int countVerif, int countKlaim, int countMatching, int countSerah) {
         if (sidebarItems.size() < 5) {
             return;
@@ -444,6 +457,7 @@ public class PetugasPage extends JPanel {
         sidebarItems.get(4).setCount(countSerah);
     }
 
+    /** Membuat instance SuppressWarnings. */
     @SuppressWarnings("unchecked")
     private void applyTableFilter() {
         String q = txtGlobalSearch != null ? txtGlobalSearch.getText().trim() : "";
@@ -468,6 +482,7 @@ public class PetugasPage extends JPanel {
         }
     }
 
+    /** Membangun atau menyiapkan wrap table in scroll pane. */
     private JScrollPane wrapTableInScrollPane(JTable table) {
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(new LineBorder(COLOR_CARD_BORDER, 1));
@@ -477,6 +492,7 @@ public class PetugasPage extends JPanel {
         return scroll;
     }
 
+    /** Membangun atau menyiapkan create modern table. */
     private JTable createModernTable(DefaultTableModel model) {
         JTable table = new JTable(model);
         table.setRowHeight(38);
@@ -512,6 +528,7 @@ public class PetugasPage extends JPanel {
     }
 
     private static class BadgeCellRenderer extends DefaultTableCellRenderer {
+        /** Menyiapkan komponen tampilan sel pada tabel. */
         @Override
         public Component getTableCellRendererComponent(JTable tbl, Object value, boolean isSelected, boolean hasFocus, int row, int col) {
             String text = (value != null) ? value.toString() : "-";
@@ -575,10 +592,12 @@ public class PetugasPage extends JPanel {
     }
 
     private static class ModernTextRenderer extends DefaultTableCellRenderer {
+        /** Membuat instance ModernTextRenderer. */
         public ModernTextRenderer(int alignment) {
             setHorizontalAlignment(alignment);
         }
 
+        /** Menyiapkan komponen tampilan sel pada tabel. */
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
             Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
@@ -596,6 +615,7 @@ public class PetugasPage extends JPanel {
         }
     }
 
+    /** Membangun atau menyiapkan create read only model. */
     private DefaultTableModel createReadOnlyModel(String[] columns) {
         return new DefaultTableModel(columns, 0) {
             @Override
@@ -608,6 +628,7 @@ public class PetugasPage extends JPanel {
     // =========================================================================
     // 3. Right Detail Panel & Action Bar
     // =========================================================================
+    /** Membangun atau menyiapkan init right detail panel. */
     private void initRightDetailPanel() {
         JPanel rightPanel = new JPanel(new BorderLayout(10, 10)) {
             @Override
@@ -726,6 +747,7 @@ public class PetugasPage extends JPanel {
         queueArea.add(rightDetailPanel, BorderLayout.EAST);
     }
 
+    /** Membangun atau menyiapkan create modern button. */
     private JButton createModernButton(String text, Color bg, Color fg) {
         JButton btn = new JButton(text) {
             @Override
@@ -760,6 +782,7 @@ public class PetugasPage extends JPanel {
         return row == -1 ? -1 : table.convertRowIndexToModel(row);
     }
 
+    /** Mengatur up table selection. */
     private void setupTableSelection(JTable table, String tipeTab) {
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && table.getSelectedRow() != -1) {
@@ -771,6 +794,7 @@ public class PetugasPage extends JPanel {
     // =========================================================================
     // 4. Integrasi Polimorfisme & Rincian Baris
     // =========================================================================
+    /** Memproses dan mengolah format skor klaim. */
     private String formatSkorKlaim(Klaim klaim) {
         boolean tanpaCiri = itemService.findById(klaim.getItemId())
                 .map(item -> !analisisCiri.analisis(item.getCiriRahasia(), klaim.getCiriKhusus()).dapatDinilai())
@@ -778,6 +802,7 @@ public class PetugasPage extends JPanel {
         return tanpaCiri ? "-" : klaim.getSkorKecocokan() + "%";
     }
 
+    /** Memproses dan mengolah format perbandingan ciri. */
     private String formatPerbandinganCiri(Item item, Klaim klaim) {
         String ciriPenemu = item != null ? item.getCiriRahasia() : null;
         HasilKecocokanCiri hasil = analisisCiri.analisis(ciriPenemu, klaim.getCiriKhusus());
@@ -796,10 +821,12 @@ public class PetugasPage extends JPanel {
                 .toString();
     }
 
+    /** Menjalankan fungsi gabung kata. */
     private static String gabungKata(List<String> kata) {
         return kata.isEmpty() ? "-" : String.join(", ", kata);
     }
 
+    /** Menangani aksi tampilkan detail baris. */
     private void tampilkanDetailBaris(int row, String tipeTab) {
         actionButtonPanel.removeAll();
         currentDetailItem = null;
@@ -892,6 +919,7 @@ public class PetugasPage extends JPanel {
         actionButtonPanel.repaint();
     }
 
+    /** Menangani aksi tampilkan foto. */
     private void tampilkanFoto(Item item) {
         BufferedImage foto = ItemImages.load(item);
         if (foto != null) {
@@ -905,6 +933,7 @@ public class PetugasPage extends JPanel {
         }
     }
 
+    /** Memproses dan mengolah format detail lengkap. */
     private String formatDetailLengkap(Item item) {
         String polymorphicDetails = item.tampilkanDetail();
         String lokasiFisik = petugasService.getLokasiSimpan(item);
@@ -920,6 +949,7 @@ public class PetugasPage extends JPanel {
     // 5. Eksekusi Aksi Petugas
     // =========================================================================
 
+    /** Menangani aksi aksi terima laporan. */
     private void aksiTerimaLaporan() {
         int row = barisModelTerpilih(tblVerifikasi);
         if (row == -1) return;
@@ -941,6 +971,7 @@ public class PetugasPage extends JPanel {
         }
     }
 
+    /** Menangani aksi aksi tolak laporan. */
     private void aksiTolakLaporan() {
         int row = barisModelTerpilih(tblVerifikasi);
         if (row == -1) return;
@@ -967,6 +998,7 @@ public class PetugasPage extends JPanel {
         }
     }
 
+    /** Menangani aksi jalankan smart matching background. */
     private void jalankanSmartMatchingBackground(Item itemBaru) {
         SwingWorker<List<MatchPair>, Void> worker = new SwingWorker<>() {
             @Override
@@ -1038,6 +1070,7 @@ public class PetugasPage extends JPanel {
         worker.execute();
     }
 
+    /** Menangani aksi jalankan smart matching semua. */
     private void jalankanSmartMatchingSemua() {
         SwingWorker<List<MatchPair>, Void> worker = new SwingWorker<>() {
             @Override
@@ -1092,6 +1125,7 @@ public class PetugasPage extends JPanel {
         worker.execute();
     }
 
+    /** Menangani aksi aksi setujui klaim. */
     private void aksiSetujuiKlaim() {
         int row = barisModelTerpilih(tblKlaim);
         if (row == -1) return;
@@ -1115,6 +1149,7 @@ public class PetugasPage extends JPanel {
         }
     }
 
+    /** Menangani aksi aksi tolak klaim. */
     private void aksiTolakKlaim() {
         int row = barisModelTerpilih(tblKlaim);
         if (row == -1) return;
@@ -1141,6 +1176,7 @@ public class PetugasPage extends JPanel {
         }
     }
 
+    /** Menangani aksi aksi konfirmasi cocok. */
     private void aksiKonfirmasiCocok() {
         int row = barisModelTerpilih(tblMatching);
         if (row == -1 || row >= daftarKandidatCocok.size()) return;
@@ -1171,6 +1207,7 @@ public class PetugasPage extends JPanel {
         }
     }
 
+    /** Menangani aksi aksi update lokasi simpan. */
     private void aksiUpdateLokasiSimpan() {
         int modelRow = barisModelTerpilih(tblInventaris);
         if (modelRow == -1) return;
@@ -1215,6 +1252,7 @@ public class PetugasPage extends JPanel {
         }
     }
 
+    /** Menangani aksi aksi serah terima barang. */
     private void aksiSerahTerimaBarang() {
         int row = barisModelTerpilih(tblSerahTerima);
         if (row == -1) return;
@@ -1291,6 +1329,7 @@ public class PetugasPage extends JPanel {
     // =========================================================================
     // 6. Refresh Seluruh Antrean & Sinkronisasi Real-Time
     // =========================================================================
+    /** Memperbarui data atau tampilan (refresh all queues). */
     public void refreshAllQueues() {
         modelVerifikasi.setRowCount(0);
         modelKlaim.setRowCount(0);
@@ -1379,6 +1418,7 @@ public class PetugasPage extends JPanel {
         clearDetailPanel();
     }
 
+    /** Menghapus data (clear detail panel). */
     private void clearDetailPanel() {
         currentDetailItem = null;
         if (fotoPreview == null || txtDetailItem == null || actionButtonPanel == null) {
@@ -1398,6 +1438,7 @@ public class PetugasPage extends JPanel {
         private boolean active;
         private boolean hovered;
 
+        /** Membuat instance SidebarNavItem. */
         SidebarNavItem(String title, VectorIcon.Kind iconKind, boolean showBadge) {
             super(title);
             this.iconKind = iconKind;
@@ -1429,16 +1470,19 @@ public class PetugasPage extends JPanel {
             });
         }
 
+        /** Mengatur active. */
         void setActive(boolean active) {
             this.active = active;
             repaint();
         }
 
+        /** Mengatur count. */
         void setCount(int count) {
             this.count = count;
             repaint();
         }
 
+        /** Menggambar tampilan komponen secara kustom. */
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();

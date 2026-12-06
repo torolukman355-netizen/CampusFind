@@ -16,12 +16,14 @@ import java.awt.Font;
 
 public class BantuanPage extends ResponsivePage {
 
+    /** Membuat instance SuppressWarnings. */
     @SuppressWarnings("unused")
     private final NavigationController controller;
     private final PageHeader header;
     private final RoundedPanel card1;
     private final RoundedPanel card2;
 
+    /** Membuat instance BantuanPage. */
     public BantuanPage(NavigationController controller) {
         super(860);
         this.controller = controller;
@@ -58,6 +60,7 @@ public class BantuanPage extends ResponsivePage {
         addContentStrut(32);
     }
 
+    /** Menjalankan fungsi on content width changed. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);
@@ -67,6 +70,7 @@ public class BantuanPage extends ResponsivePage {
         repaint();
     }
 
+    /** Membangun atau menyiapkan create card. */
     private RoundedPanel createCard(String title, String htmlBody) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 10), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         card.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));

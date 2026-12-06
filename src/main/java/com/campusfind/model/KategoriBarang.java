@@ -7,15 +7,18 @@ import java.io.Serializable;
  * non-elektronik; kategori elektronik memakai subclass {@link BarangElektronik}.
  */
 public enum KategoriBarang implements Serializable {
+    /** Membuat instance ELEKTRONIK. */
     ELEKTRONIK("Elektronik"),
     NON_ELEKTRONIK("Non-Elektronik");
 
     private final String label;
 
+    /** Membuat instance KategoriBarang. */
     KategoriBarang(String label) {
         this.label = label;
     }
 
+    /** Mengambil label. */
     public String getLabel() {
         return label;
     }

@@ -23,9 +23,11 @@ import java.util.Objects;
  */
 final class JdbcSupport {
 
+    /** Membuat instance JdbcSupport. */
     private JdbcSupport() {
     }
 
+    /** Menjalankan fungsi failure. */
     static StorageException failure(String action, SQLException e) {
         return new StorageException("Gagal " + action + ": " + e.getMessage(), e);
     }
@@ -45,16 +47,19 @@ final class JdbcSupport {
         }
     }
 
+    /** Menjalankan fungsi read date. */
     static LocalDate readDate(ResultSet rs, String column) throws SQLException {
         Date date = rs.getDate(column);
         return date == null ? null : date.toLocalDate();
     }
 
+    /** Menjalankan fungsi read timestamp. */
     static LocalDateTime readTimestamp(ResultSet rs, String column) throws SQLException {
         Timestamp timestamp = rs.getTimestamp(column);
         return timestamp == null ? null : timestamp.toLocalDateTime();
     }
 
+    /** Mengatur date. */
     static void setDate(PreparedStatement ps, int index, LocalDate value) throws SQLException {
         if (value == null) {
             ps.setNull(index, Types.DATE);
@@ -63,6 +68,7 @@ final class JdbcSupport {
         }
     }
 
+    /** Mengatur timestamp. */
     static void setTimestamp(PreparedStatement ps, int index, LocalDateTime value) throws SQLException {
         if (value == null) {
             ps.setNull(index, Types.TIMESTAMP);
@@ -71,6 +77,7 @@ final class JdbcSupport {
         }
     }
 
+    /** Mengatur string or null. */
     static void setStringOrNull(PreparedStatement ps, int index, String value) throws SQLException {
         if (value == null) {
             ps.setNull(index, Types.VARCHAR);
@@ -79,6 +86,7 @@ final class JdbcSupport {
         }
     }
 
+    /** Mengatur bytes or null. */
     static void setBytesOrNull(PreparedStatement ps, int index, byte[] value) throws SQLException {
         if (value == null || value.length == 0) {
             ps.setNull(index, Types.BINARY);
@@ -96,9 +104,11 @@ final class JdbcSupport {
  */
 final class JdbcUserFactory {
 
+    /** Membuat instance JdbcUserFactory. */
     private JdbcUserFactory() {
     }
 
+    /** Menjalankan fungsi from row. */
     static User fromRow(String role, String nama, String nomorIdentitas) {
         if (nomorIdentitas == null || nomorIdentitas.isBlank()) {
             return null;
@@ -120,14 +130,17 @@ final class JdbcUserFactory {
         };
     }
 
+    /** Menjalankan fungsi role of. */
     static String roleOf(User user) {
         return user == null ? null : user.getRole().name();
     }
 
+    /** Menjalankan fungsi nama of. */
     static String namaOf(User user) {
         return user == null ? null : user.getNama();
     }
 
+    /** Menjalankan fungsi nomor of. */
     static String nomorOf(User user) {
         return user == null ? null : user.getNomorIdentitas();
     }
@@ -142,9 +155,11 @@ final class JdbcUserFactory {
  */
 final class JdbcSequence {
 
+    /** Membuat instance JdbcSequence. */
     private JdbcSequence() {
     }
 
+    /** Menjalankan fungsi next. */
     static int next(DatabaseManager databaseManager, String key, int floor) {
         Objects.requireNonNull(databaseManager, "databaseManager");
         String ensure = """
@@ -196,6 +211,7 @@ final class JdbcSequence {
         }
     }
 
+    /** Menjalankan fungsi floor from ids. */
     static int floorFromIds(DatabaseManager databaseManager, String sql, String parameter) {
         try (Connection connection = databaseManager.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {

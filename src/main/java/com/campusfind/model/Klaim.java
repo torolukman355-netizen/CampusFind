@@ -25,6 +25,7 @@ public class Klaim implements Serializable {
     private final LocalDateTime diajukanPada;
     private String catatanPetugas;
 
+    /** Membuat instance Klaim. */
     public Klaim(String id, String itemId, User pengklaim, String ciriKhusus,
                  String buktiPath, LocalDate tanggalSerahTerima, SesiLayanan sesi,
                  String posId, boolean pernyataanIdentitasAsli, boolean pernyataanKepemilikan,
@@ -46,94 +47,117 @@ public class Klaim implements Serializable {
         this.catatanPetugas = catatanPetugas;
     }
 
+    /** Mengambil id. */
     public String getId() {
         return id;
     }
 
+    /** Mengambil item id. */
     public String getItemId() {
         return itemId;
     }
 
+    /** Mengambil pengklaim. */
     public User getPengklaim() {
         return pengklaim;
     }
 
+    /** Mengambil ciri khusus. */
     public String getCiriKhusus() {
         return ciriKhusus;
     }
 
+    /** Mengambil bukti path. */
     public String getBuktiPath() {
         return buktiPath;
     }
 
+    /** Mengambil tanggal serah terima. */
     public LocalDate getTanggalSerahTerima() {
         return tanggalSerahTerima;
     }
 
+    /** Mengambil sesi. */
     public SesiLayanan getSesi() {
         return sesi;
     }
 
+    /** Mengambil pos id. */
     public String getPosId() {
         return posId;
     }
 
+    /** Memeriksa apakah pernyataan identitas asli. */
     public boolean isPernyataanIdentitasAsli() {
         return pernyataanIdentitasAsli;
     }
 
+    /** Memeriksa apakah pernyataan kepemilikan. */
     public boolean isPernyataanKepemilikan() {
         return pernyataanKepemilikan;
     }
 
+    /** Mengambil skor kecocokan. */
     public int getSkorKecocokan() {
         return skorKecocokan;
     }
 
+    /** Mengambil status. */
     public StatusKlaim getStatus() {
         return status;
     }
 
+    /** Mengambil diajukan pada. */
     public LocalDateTime getDiajukanPada() {
         return diajukanPada;
     }
 
+    /** Mengambil catatan petugas. */
     public String getCatatanPetugas() {
         return catatanPetugas;
     }
 
+    /** Mengambil alasan penolakan. */
     public String getAlasanPenolakan() {
         return catatanPetugas;
     }
 
+    /** Mengatur status. */
     public void setStatus(StatusKlaim status) {
         this.status = status;
     }
 
+    /** Mengatur catatan petugas. */
     public void setCatatanPetugas(String catatanPetugas) {
         this.catatanPetugas = catatanPetugas;
     }
 
+    /** Mengatur alasan penolakan. */
     public void setAlasanPenolakan(String alasanPenolakan) {
         this.catatanPetugas = alasanPenolakan;
     }
 
+    /** Mengatur bukti path. */
     public void setBuktiPath(String buktiPath) {
         this.buktiPath = buktiPath;
     }
 
+    /** Mengambil bukti bytes. */
     public byte[] getBuktiBytes() {
         return buktiBytes != null ? buktiBytes.clone() : null;
     }
 
+    /** Mengatur bukti bytes. */
     public void setBuktiBytes(byte[] buktiBytes) {
         this.buktiBytes = buktiBytes != null ? buktiBytes.clone() : null;
     }
 
+    /** Memeriksa ketersediaan bukti bytes. */
     public boolean hasBuktiBytes() {
         return buktiBytes != null && buktiBytes.length > 0;
     }
 
+    /** Membandingkan kesetaraan objek ini dengan objek lain. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -142,6 +166,7 @@ public class Klaim implements Serializable {
         return Objects.equals(id, klaim.id);
     }
 
+    /** Menghasilkan nilai hash untuk objek ini. */
     @Override
     public int hashCode() {
         return Objects.hash(id);

@@ -20,10 +20,12 @@ public abstract class User implements Serializable {
     private boolean harusGantiPassword;
     protected final Set<HakAkses> daftarHakAkses = new HashSet<>();
 
+    /** Membuat instance User. */
     protected User(String nama, String nomorIdentitas) {
         this(nama, nomorIdentitas, null, null, true);
     }
 
+    /** Membuat instance User. */
     protected User(String nama, String nomorIdentitas, String email, String passwordHash, boolean aktif) {
         this.nama = nama;
         this.nomorIdentitas = nomorIdentitas;
@@ -32,6 +34,7 @@ public abstract class User implements Serializable {
         this.aktif = aktif;
     }
 
+    /** Menjalankan fungsi generate default email. */
     private static String generateDefaultEmail(String nomorIdentitas) {
         if (nomorIdentitas == null || nomorIdentitas.isBlank()) {
             return "user@kampus.ac";
@@ -39,18 +42,22 @@ public abstract class User implements Serializable {
         return nomorIdentitas.toLowerCase().replaceAll("[^a-z0-9]", "") + "@kampus.ac";
     }
 
+    /** Mengambil nama. */
     public String getNama() {
         return nama;
     }
 
+    /** Mengambil nomor identitas. */
     public String getNomorIdentitas() {
         return nomorIdentitas;
     }
 
+    /** Mengambil email. */
     public String getEmail() {
         return email;
     }
 
+    /** Mengambil password hash. */
     public String getPasswordHash() {
         return passwordHash;
     }
@@ -71,10 +78,12 @@ public abstract class User implements Serializable {
         this.passwordHash = PasswordUtil.hash(password);
     }
 
+    /** Memeriksa apakah aktif. */
     public boolean isAktif() {
         return aktif;
     }
 
+    /** Mengatur aktif. */
     public void setAktif(boolean aktif) {
         this.aktif = aktif;
     }
@@ -87,6 +96,7 @@ public abstract class User implements Serializable {
         return harusGantiPassword;
     }
 
+    /** Mengatur harus ganti password. */
     public void setHarusGantiPassword(boolean harusGantiPassword) {
         this.harusGantiPassword = harusGantiPassword;
     }
@@ -116,6 +126,7 @@ public abstract class User implements Serializable {
         return punyaHak(hakAkses);
     }
 
+    /** Mengambil daftar hak akses. */
     public Set<HakAkses> getDaftarHakAkses() {
         if (!daftarHakAkses.isEmpty()) {
             return Collections.unmodifiableSet(daftarHakAkses);
@@ -123,6 +134,7 @@ public abstract class User implements Serializable {
         return getRole() != null ? getRole().getHakAkses() : Collections.emptySet();
     }
 
+    /** Menangani aksi tampil dashboard. */
     public String tampilDashboard() {
         return "Dashboard Pengguna: " + getNama() + " (" + getRole().getLabel() + ")";
     }
@@ -134,11 +146,13 @@ public abstract class User implements Serializable {
         return getRole().getLabel();
     }
 
+    /** Mengembalikan representasi teks dari objek ini. */
     @Override
     public String toString() {
         return nama + " (" + getRole().getLabel() + ")";
     }
 
+    /** Membandingkan kesetaraan objek ini dengan objek lain. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -147,6 +161,7 @@ public abstract class User implements Serializable {
         return Objects.equals(nomorIdentitas, user.nomorIdentitas);
     }
 
+    /** Menghasilkan nilai hash untuk objek ini. */
     @Override
     public int hashCode() {
         return Objects.hash(nomorIdentitas);

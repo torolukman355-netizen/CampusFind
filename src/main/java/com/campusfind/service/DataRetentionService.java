@@ -24,6 +24,7 @@ public class DataRetentionService {
 
     private final Clock clock;
 
+    /** Membuat instance DataRetentionService. */
     public DataRetentionService(Clock clock) {
         this.clock = Objects.requireNonNull(clock, "clock tidak boleh null");
     }
@@ -68,6 +69,7 @@ public class DataRetentionService {
         return dihapus;
     }
 
+    /** Memeriksa apakah klaim selesai. */
     private static boolean isKlaimSelesai(StatusKlaim status) {
         return status == StatusKlaim.DISETUJUI
                 || status == StatusKlaim.DITOLAK

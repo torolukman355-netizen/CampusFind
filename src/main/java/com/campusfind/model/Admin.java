@@ -12,6 +12,7 @@ public class Admin extends User implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    /** Membuat instance Admin. */
     public Admin(String nama, String namaPengguna) {
         super(nama, namaPengguna);
         daftarHakAkses.add(HakAkses.LIHAT_SEMUA_BARANG);
@@ -20,6 +21,7 @@ public class Admin extends User implements Serializable {
         daftarHakAkses.add(HakAkses.LIHAT_STATISTIK);
     }
 
+    /** Membuat instance Admin. */
     public Admin(String nama, String namaPengguna, String email, String passwordHash, boolean aktif) {
         super(nama, namaPengguna, email, passwordHash, aktif);
         daftarHakAkses.add(HakAkses.LIHAT_SEMUA_BARANG);
@@ -28,11 +30,13 @@ public class Admin extends User implements Serializable {
         daftarHakAkses.add(HakAkses.LIHAT_STATISTIK);
     }
 
+    /** Mengambil role. */
     @Override
     public Role getRole() {
         return Role.ADMIN;
     }
 
+    /** Menangani aksi tampil dashboard. */
     public String tampilDashboard() {
         return "Dashboard Admin: Ringkasan Statistik Sistem, Return Rate, & Manajemen Pengguna.";
     }

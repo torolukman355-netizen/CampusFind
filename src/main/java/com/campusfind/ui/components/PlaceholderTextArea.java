@@ -19,15 +19,18 @@ public class PlaceholderTextArea extends JTextArea {
     private String placeholder;
     private boolean hasError = false;
 
+    /** Membuat instance PlaceholderTextArea. */
     public PlaceholderTextArea(String placeholder) {
         this.placeholder = placeholder;
         init();
     }
 
+    /** Membuat instance PlaceholderTextArea. */
     public PlaceholderTextArea() {
         this("");
     }
 
+    /** Membangun atau menyiapkan init. */
     private void init() {
         setFont(Fonts.sans(13f, Font.PLAIN));
         setForeground(Theme.TEXT_PRIMARY);
@@ -52,20 +55,24 @@ public class PlaceholderTextArea extends JTextArea {
         });
     }
 
+    /** Mengatur placeholder. */
     public void setPlaceholder(String placeholder) {
         this.placeholder = placeholder;
         repaint();
     }
 
+    /** Mengatur has error. */
     public void setHasError(boolean hasError) {
         this.hasError = hasError;
         repaint();
     }
 
+    /** Memeriksa apakah has error. */
     public boolean isHasError() {
         return hasError;
     }
 
+    /** Menggambar tampilan komponen secara kustom. */
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();

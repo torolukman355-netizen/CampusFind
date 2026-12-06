@@ -21,11 +21,13 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final Clock clock;
 
+    /** Membuat instance NotificationService. */
     public NotificationService(NotificationRepository notificationRepository, Clock clock) {
         this.notificationRepository = notificationRepository;
         this.clock = clock;
     }
 
+    /** Membuat instance NotificationService. */
     public NotificationService(NotificationRepository notificationRepository) {
         this(notificationRepository, Clock.systemDefaultZone());
     }
