@@ -39,6 +39,7 @@ import java.time.ZoneId;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pengujian perilaku dan kasus penting pada DevPetugasSimulator. */
 @DisplayName("Pengujian DevPetugasSimulator (Simulasi Aksi Petugas)")
 class DevPetugasSimulatorTest {
 

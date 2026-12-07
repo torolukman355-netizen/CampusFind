@@ -35,6 +35,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 
+/** Pengatur perpindahan halaman serta akses fitur sesuai sesi pengguna. */
 public class NavigationController {
 
     private final JFrame mainFrame;
@@ -166,7 +167,7 @@ public class NavigationController {
         }
     }
 
-    /** Menjalankan fungsi consume pending login action. */
+    /** Menjalankan aksi yang tertunda setelah login berhasil. */
     public Runnable consumePendingLoginAction() {
         Runnable action = this.pendingLoginAction;
         this.pendingLoginAction = null;
@@ -204,7 +205,7 @@ public class NavigationController {
     // Status sesi & hak akses (dipakai juga oleh NavBar)
     // ---------------------------------------------------------------
 
-    /** Memeriksa apakah logged in. */
+    /** Memeriksa apakah pengguna sudah masuk ke aplikasi. */
     public boolean isLoggedIn() {
         return appSession.isLoggedIn();
     }
@@ -363,7 +364,7 @@ public class NavigationController {
         });
     }
 
-    /** Menjalankan fungsi logout. */
+    /** Mengakhiri sesi dan mengarahkan pengguna kembali ke halaman login. */
     public void logout() {
         if (!appSession.isLoggedIn()) {
             navigateToLogin();
@@ -386,14 +387,14 @@ public class NavigationController {
         }
     }
 
-    /** Menjalankan fungsi push history. */
+    /** Menyimpan halaman saat ini ke riwayat navigasi. */
     private void pushHistory(String token) {
         if (historyStack.isEmpty() || !historyStack.peek().equals(token)) {
             historyStack.push(token);
         }
     }
 
-    /** Menjalankan fungsi restore page. */
+    /** Membuka kembali halaman sebelumnya dari riwayat navigasi. */
     private void restorePage(String token) {
         if (token.startsWith("KLAIM:")) {
             String id = token.substring(6);
@@ -449,7 +450,7 @@ public class NavigationController {
         navigateToLogin();
     }
 
-    /** Menjalankan fungsi ensure logged in. */
+    /** Memastikan pengguna sudah login sebelum membuka halaman yang dilindungi. */
     public void ensureLoggedIn(Runnable onSuccess) {
         if (appSession.isLoggedIn()) {
             onSuccess.run();

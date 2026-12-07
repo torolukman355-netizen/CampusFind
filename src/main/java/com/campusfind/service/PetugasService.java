@@ -160,12 +160,12 @@ public class PetugasService {
         catatLog(itemId, "Lokasi simpan fisik diatur ke: " + lokasiBersih, aktor.getNama());
     }
 
-    /** Menjalankan fungsi daftar pos penyimpanan. */
+    /** Mengambil daftar seluruh pos penyimpanan yang tersedia. */
     public List<PosPenyimpanan> daftarPosPenyimpanan() {
         return posRepository.findAll();
     }
 
-    /** Menjalankan fungsi atur pos penyimpanan. */
+    /** Menetapkan pos penyimpanan untuk barang setelah memeriksa hak akses petugas. */
     public void aturPosPenyimpanan(String itemId, String posId, User aktor) {
         Item item = ambilBarangUntukLokasiSimpan(itemId, aktor);
         if (posId == null || posId.isBlank()) {
@@ -180,7 +180,7 @@ public class PetugasService {
         catatLog(itemId, "Pos penyimpanan diatur ke: " + pos.getNama(), aktor.getNama());
     }
 
-    /** Mencari atau memuat data (ambil barang untuk lokasi simpan). */
+    /** Mengambil barang yang boleh diubah lokasi penyimpanannya. */
     private Item ambilBarangUntukLokasiSimpan(String itemId, User aktor) {
         validasiHakAkses(aktor, HakAkses.KELOLA_LOKASI_SIMPAN);
         Item item = itemRepository.findById(itemId)
@@ -267,19 +267,19 @@ public class PetugasService {
         return sb.toString().trim();
     }
 
-    /** Membangun atau menyiapkan add item verified listener. */
+    /** Mendaftarkan pemantau yang dipanggil setelah laporan diverifikasi. */
     public void addItemVerifiedListener(ItemVerifiedListener listener) {
         if (listener != null) {
             itemVerifiedListeners.add(listener);
         }
     }
 
-    /** Menghapus data (remove item verified listener). */
+    /** Melepas pemantau verifikasi laporan. */
     public void removeItemVerifiedListener(ItemVerifiedListener listener) {
         itemVerifiedListeners.remove(listener);
     }
 
-    /** Mengirim notifikasi atau pesan (notify item verified). */
+    /** Memberi tahu pemantau setelah laporan berhasil diverifikasi. */
     private void notifyItemVerified(Item item) {
         for (ItemVerifiedListener listener : itemVerifiedListeners) {
             try {
@@ -292,7 +292,7 @@ public class PetugasService {
         }
     }
 
-    /** Menyimpan data (catat log). */
+    /** Mencatat tindakan petugas sebagai riwayat audit barang. */
     private void catatLog(String itemId, String aksi, String pelaku) {
         if (auditRepository != null) {
             auditRepository.simpanLog(itemId, aksi, pelaku);
@@ -302,14 +302,14 @@ public class PetugasService {
         }
     }
 
-    /** Memvalidasi validasi hak akses. */
+    /** Memastikan petugas memiliki hak akses yang dibutuhkan. */
     private void validasiHakAkses(User aktor, HakAkses hakDibutuhkan) {
         if (aktor == null || !aktor.punyaHak(hakDibutuhkan)) {
             throw new AksesDitolakException("Akses Ditolak: Anda tidak memiliki hak akses " + hakDibutuhkan + ".");
         }
     }
 
-    /** Mengirim notifikasi atau pesan (kirim notif pelapor). */
+    /** Mengirim notifikasi kepada pelapor mengenai perubahan laporannya. */
     private void kirimNotifPelapor(Item item, NotificationType tipe, String judul, String pesan) {
         if (notificationService != null && item.getPelapor() != null && item.getPelapor().getNomorIdentitas() != null) {
             notificationService.kirim(
@@ -358,7 +358,7 @@ public class PetugasService {
         );
     }
 
-    /** Menjalankan fungsi pastikan data awal lengkap. */
+    /** Melengkapi data awal yang diperlukan untuk proses serah terima. */
     public void pastikanDataAwalLengkap(KlaimRepository klaimRepo) {
         if (itemRepository.findAll().size() >= 3) {
             return;

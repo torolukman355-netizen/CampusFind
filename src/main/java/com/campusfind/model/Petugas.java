@@ -38,13 +38,13 @@ public class Petugas extends User {
         daftarHakAkses.add(HakAkses.LIHAT_SEMUA_BARANG);
     }
 
-    /** Menangani aksi tampil dashboard. */
+    /** Memilih halaman beranda sesuai role pengguna. */
     @Override
     public String tampilDashboard() {
         return "Dashboard Petugas: Antrean Verifikasi Laporan, Pemeriksaan Klaim, Smart Matching & Serah Terima.";
     }
 
-    /** Mengambil role. */
+    /** Mengembalikan role akun ini. */
     @Override
     public Role getRole() {
         return Role.PETUGAS;

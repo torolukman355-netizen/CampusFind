@@ -88,7 +88,7 @@ public class ClickableChart extends JComponent {
         return (int) Math.round(PAD_X + lebarKolom * (i + 0.5));
     }
 
-    /** Menjalankan fungsi kolom di. */
+    /** Menghitung jarak horizontal antara titik data pada grafik. */
     private int kolomDi(int x) {
         int terdekat = -1;
         for (int i = 0; i < label.size(); i++) {
@@ -99,7 +99,7 @@ public class ClickableChart extends JComponent {
         return terdekat;
     }
 
-    /** Menjalankan fungsi deret terdekat. */
+    /** Memilih titik data terdekat dengan posisi klik pengguna. */
     private int deretTerdekat(int kolom, int y) {
         int terdekat = 0;
         for (int s = 1; s < deret.size(); s++) {

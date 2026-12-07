@@ -30,13 +30,13 @@ public class Admin extends User implements Serializable {
         daftarHakAkses.add(HakAkses.LIHAT_STATISTIK);
     }
 
-    /** Mengambil role. */
+    /** Mengembalikan role akun ini. */
     @Override
     public Role getRole() {
         return Role.ADMIN;
     }
 
-    /** Menangani aksi tampil dashboard. */
+    /** Memilih halaman beranda sesuai role pengguna. */
     public String tampilDashboard() {
         return "Dashboard Admin: Ringkasan Statistik Sistem, Return Rate, & Manajemen Pengguna.";
     }

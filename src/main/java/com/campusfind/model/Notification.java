@@ -51,7 +51,7 @@ public class Notification implements Serializable {
         this(id, penerimaNomorIdentitas, NotificationType.KLAIM_DITERIMA, judul, isi, null, dibuatPada, dibaca);
     }
 
-    /** Mengambil id. */
+    /** Mengembalikan ID objek ini. */
     public String getId() {
         return id;
     }
@@ -91,7 +91,7 @@ public class Notification implements Serializable {
         return isi;
     }
 
-    /** Mengambil dibuat pada. */
+    /** Mengembalikan waktu pembuatan data. */
     public LocalDateTime getDibuatPada() {
         return dibuatPada;
     }
@@ -106,7 +106,7 @@ public class Notification implements Serializable {
         this.dibaca = dibaca;
     }
 
-    /** Membandingkan kesetaraan objek ini dengan objek lain. */
+    /** Memeriksa apakah data objek ini sama dengan objek lain. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -115,7 +115,7 @@ public class Notification implements Serializable {
         return Objects.equals(id, that.id);
     }
 
-    /** Menghasilkan nilai hash untuk objek ini. */
+    /** Membuat nilai hash berdasarkan data objek ini. */
     @Override
     public int hashCode() {
         return Objects.hash(id);

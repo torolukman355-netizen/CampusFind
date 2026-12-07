@@ -30,7 +30,7 @@ public final class Integration {
             // utility class
         }
 
-        /** Menjalankan fungsi to status item. */
+        /** Mengubah status database menjadi status barang di aplikasi. */
         public static StatusItem toStatusItem(String statusTeman, JenisLaporan jenis) {
             if (statusTeman == null || statusTeman.isBlank()) {
                 return (jenis == JenisLaporan.TEMUAN) ? StatusItem.TERSEDIA : StatusItem.DICARI;
@@ -51,7 +51,7 @@ public final class Integration {
             return (jenis == JenisLaporan.TEMUAN) ? StatusItem.TERSEDIA : StatusItem.DICARI;
         }
 
-        /** Menjalankan fungsi to status teman. */
+        /** Mengubah status database menjadi status klaim di aplikasi. */
         public static String toStatusTeman(StatusItem status) {
             if (status == null) {
                 return "DIVERIFIKASI";

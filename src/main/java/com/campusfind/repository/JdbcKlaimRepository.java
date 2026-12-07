@@ -66,7 +66,7 @@ public class JdbcKlaimRepository implements KlaimRepository {
         this.databaseManager = Objects.requireNonNull(databaseManager, "databaseManager");
     }
 
-    /** Menyimpan data (save). */
+    /** Menyimpan perubahan data ke penyimpanan. */
     @Override
     public void save(Klaim klaim) {
         Objects.requireNonNull(klaim, "klaim");
@@ -105,7 +105,7 @@ public class JdbcKlaimRepository implements KlaimRepository {
         }
     }
 
-    /** Mencari atau memuat data (find by id). */
+    /** Mencari satu data berdasarkan ID. */
     @Override
     public Optional<Klaim> findById(String id) {
         String sql = "SELECT " + COLUMNS + " FROM klaim WHERE id = ?";
@@ -120,13 +120,13 @@ public class JdbcKlaimRepository implements KlaimRepository {
         }
     }
 
-    /** Mencari atau memuat data (find all). */
+    /** Mengambil seluruh data yang tersimpan. */
     @Override
     public List<Klaim> findAll() {
         return query("SELECT " + COLUMNS + " FROM klaim ORDER BY diajukan_pada ASC, id ASC");
     }
 
-    /** Mencari atau memuat data (find by pengklaim). */
+    /** Mengambil klaim berdasarkan identitas pengklaim. */
     @Override
     public List<Klaim> findByPengklaim(String nomorIdentitas) {
         return query("SELECT " + COLUMNS + """
@@ -136,7 +136,7 @@ public class JdbcKlaimRepository implements KlaimRepository {
                 """, nomorIdentitas);
     }
 
-    /** Mencari atau memuat data (find by item id). */
+    /** Mengambil klaim yang terkait dengan ID barang. */
     @Override
     public List<Klaim> findByItemId(String itemId) {
         if (itemId == null || itemId.isBlank()) {
@@ -149,7 +149,7 @@ public class JdbcKlaimRepository implements KlaimRepository {
                 """, itemId);
     }
 
-    /** Mencari atau memuat data (find aktif by item id). */
+    /** Mengambil klaim aktif untuk ID barang tertentu. */
     @Override
     public Optional<Klaim> findAktifByItemId(String itemId) {
         String sql = "SELECT " + COLUMNS + """
@@ -169,7 +169,7 @@ public class JdbcKlaimRepository implements KlaimRepository {
         }
     }
 
-    /** Menjalankan fungsi next id. */
+    /** Membuat ID berikutnya yang belum digunakan. */
     @Override
     public String nextId(int tahun) {
         String floorSql = """
@@ -200,7 +200,7 @@ public class JdbcKlaimRepository implements KlaimRepository {
         }
     }
 
-    /** Menghapus data (delete). */
+    /** Menghapus data dari penyimpanan. */
     @Override
     public void delete(String id) {
         try (Connection connection = databaseManager.getConnection();
@@ -215,7 +215,7 @@ public class JdbcKlaimRepository implements KlaimRepository {
 
     // ── Private helpers ──────────────────────────────────────────────────
 
-    /** Menjalankan fungsi query. */
+    /** Menjalankan query lalu mengubah hasilnya menjadi daftar objek. */
     private List<Klaim> query(String sql, String... parameters) {
         try (Connection connection = databaseManager.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -234,7 +234,7 @@ public class JdbcKlaimRepository implements KlaimRepository {
         }
     }
 
-    /** Memproses dan mengolah map. */
+    /** Mengubah satu baris hasil database menjadi objek aplikasi. */
     private Klaim map(ResultSet rs) throws SQLException {
         String id = rs.getString("id");
         String itemId = rs.getString("item_id");

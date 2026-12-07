@@ -163,7 +163,7 @@ public class PetugasPage extends JPanel {
         public Item getHilang() { return hilang; }
         /** Mengambil temuan. */
         public Item getTemuan() { return temuan; }
-        /** Mengambil skor. */
+        /** Mengembalikan skor kecocokan. */
         public int getSkor() { return skor; }
     }
 
@@ -217,7 +217,7 @@ public class PetugasPage extends JPanel {
     // =========================================================================
     // 1. Top Bar Modern (Search + Quick Actions + Petugas Profile)
     // =========================================================================
-    /** Membangun atau menyiapkan init header and kpi. */
+    /** Menyiapkan judul halaman petugas dan ringkasan kinerja. */
     private void initHeaderAndKPI() {
         JPanel topBar = new JPanel(new BorderLayout(16, 0));
         topBar.setBackground(COLOR_CARD_BG);
@@ -300,7 +300,7 @@ public class PetugasPage extends JPanel {
         mainWorkspace.add(topBar, BorderLayout.NORTH);
     }
 
-    /** Membangun atau menyiapkan create kpi card. */
+    /** Membuat kartu indikator kinerja petugas. */
     private JPanel createKpiCard(String title, JLabel countLabel, String subtitle, Color accentColor) {
         JPanel card = new JPanel(new BorderLayout(6, 4)) {
             @Override
@@ -342,7 +342,7 @@ public class PetugasPage extends JPanel {
     // =========================================================================
     // 2. White Sidebar Navigation + Card Content
     // =========================================================================
-    /** Membangun atau menyiapkan init center tabs. */
+    /** Menyiapkan tab antrean dan informasi utama petugas. */
     private void initCenterTabs() {
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
@@ -404,7 +404,7 @@ public class PetugasPage extends JPanel {
         queueArea.add(contentCards, BorderLayout.CENTER);
     }
 
-    /** Membangun atau menyiapkan wrap queue card. */
+    /** Membuat kartu pembungkus daftar antrean laporan. */
     private JPanel wrapQueueCard(String title, JTable table) {
         JPanel outer = new JPanel(new BorderLayout(0, 12));
         outer.setOpaque(false);
@@ -418,7 +418,7 @@ public class PetugasPage extends JPanel {
         return outer;
     }
 
-    /** Membangun atau menyiapkan add sidebar section. */
+    /** Menambahkan bagian baru ke panel samping petugas. */
     private void addSidebarSection(JPanel sidebar, int index, String title, VectorIcon.Kind iconKind, boolean showBadge, Component content) {
         SidebarNavItem navItem = new SidebarNavItem(title, iconKind, showBadge);
         navItem.addActionListener(e -> selectTab(index));
@@ -482,7 +482,7 @@ public class PetugasPage extends JPanel {
         }
     }
 
-    /** Membangun atau menyiapkan wrap table in scroll pane. */
+    /** Menempatkan tabel dalam area yang dapat digulir. */
     private JScrollPane wrapTableInScrollPane(JTable table) {
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(new LineBorder(COLOR_CARD_BORDER, 1));
@@ -492,7 +492,7 @@ public class PetugasPage extends JPanel {
         return scroll;
     }
 
-    /** Membangun atau menyiapkan create modern table. */
+    /** Membuat tabel dengan gaya antarmuka aplikasi. */
     private JTable createModernTable(DefaultTableModel model) {
         JTable table = new JTable(model);
         table.setRowHeight(38);
@@ -615,7 +615,7 @@ public class PetugasPage extends JPanel {
         }
     }
 
-    /** Membangun atau menyiapkan create read only model. */
+    /** Membuat model tabel yang hanya dapat dibaca pengguna. */
     private DefaultTableModel createReadOnlyModel(String[] columns) {
         return new DefaultTableModel(columns, 0) {
             @Override
@@ -628,7 +628,7 @@ public class PetugasPage extends JPanel {
     // =========================================================================
     // 3. Right Detail Panel & Action Bar
     // =========================================================================
-    /** Membangun atau menyiapkan init right detail panel. */
+    /** Menyiapkan panel kanan untuk detail laporan terpilih. */
     private void initRightDetailPanel() {
         JPanel rightPanel = new JPanel(new BorderLayout(10, 10)) {
             @Override
@@ -747,7 +747,7 @@ public class PetugasPage extends JPanel {
         queueArea.add(rightDetailPanel, BorderLayout.EAST);
     }
 
-    /** Membangun atau menyiapkan create modern button. */
+    /** Membuat tombol petugas dengan gaya visual aplikasi. */
     private JButton createModernButton(String text, Color bg, Color fg) {
         JButton btn = new JButton(text) {
             @Override
@@ -794,7 +794,7 @@ public class PetugasPage extends JPanel {
     // =========================================================================
     // 4. Integrasi Polimorfisme & Rincian Baris
     // =========================================================================
-    /** Memproses dan mengolah format skor klaim. */
+    /** Mengubah skor kecocokan klaim menjadi teks yang mudah dibaca. */
     private String formatSkorKlaim(Klaim klaim) {
         boolean tanpaCiri = itemService.findById(klaim.getItemId())
                 .map(item -> !analisisCiri.analisis(item.getCiriRahasia(), klaim.getCiriKhusus()).dapatDinilai())
@@ -802,7 +802,7 @@ public class PetugasPage extends JPanel {
         return tanpaCiri ? "-" : klaim.getSkorKecocokan() + "%";
     }
 
-    /** Memproses dan mengolah format perbandingan ciri. */
+    /** Menyusun ringkasan ciri yang cocok dan tidak cocok untuk ditampilkan. */
     private String formatPerbandinganCiri(Item item, Klaim klaim) {
         String ciriPenemu = item != null ? item.getCiriRahasia() : null;
         HasilKecocokanCiri hasil = analisisCiri.analisis(ciriPenemu, klaim.getCiriKhusus());
@@ -821,7 +821,7 @@ public class PetugasPage extends JPanel {
                 .toString();
     }
 
-    /** Menjalankan fungsi gabung kata. */
+    /** Menggabungkan daftar kata menjadi teks yang ditampilkan pada antarmuka. */
     private static String gabungKata(List<String> kata) {
         return kata.isEmpty() ? "-" : String.join(", ", kata);
     }

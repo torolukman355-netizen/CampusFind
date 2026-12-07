@@ -3,6 +3,7 @@ package com.campusfind.model;
 import java.io.Serializable;
 import java.util.Objects;
 
+/** Model pos tempat barang temuan disimpan atau diserahkan. */
 public class PosPenyimpanan implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -20,12 +21,12 @@ public class PosPenyimpanan implements Serializable {
         this.labelPendek = labelPendek;
     }
 
-    /** Mengambil id. */
+    /** Mengembalikan ID objek ini. */
     public String getId() {
         return id;
     }
 
-    /** Mengambil nama. */
+    /** Mengembalikan nama objek ini. */
     public String getNama() {
         return nama;
     }
@@ -40,7 +41,7 @@ public class PosPenyimpanan implements Serializable {
         return labelPendek;
     }
 
-    /** Membandingkan kesetaraan objek ini dengan objek lain. */
+    /** Memeriksa apakah data objek ini sama dengan objek lain. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -49,7 +50,7 @@ public class PosPenyimpanan implements Serializable {
         return Objects.equals(id, that.id);
     }
 
-    /** Menghasilkan nilai hash untuk objek ini. */
+    /** Membuat nilai hash berdasarkan data objek ini. */
     @Override
     public int hashCode() {
         return Objects.hash(id);

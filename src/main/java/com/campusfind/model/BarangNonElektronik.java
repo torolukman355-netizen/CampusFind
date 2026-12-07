@@ -3,6 +3,7 @@ package com.campusfind.model;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/** Model barang non-elektronik dengan atribut tambahan seperti warna dan bahan. */
 public class BarangNonElektronik extends Item {
 
     private static final long serialVersionUID = 1L;
@@ -32,7 +33,7 @@ public class BarangNonElektronik extends Item {
         return bahan;
     }
 
-    /** Menangani aksi tampilkan detail. */
+    /** Menyediakan teks ringkas untuk menjelaskan detail barang. */
     @Override
     public String tampilkanDetail() {
         String pelaporInfo = (getPelapor() != null)

@@ -49,7 +49,7 @@ public class KandidatService {
                 ServicePolicy.MIN_SKOR_KANDIDAT, ServicePolicy.MAX_KANDIDAT_HASIL);
     }
 
-    /** Mencari atau memuat data (cari kandidat). */
+    /** Mencari laporan temuan yang paling mungkin cocok dengan laporan kehilangan. */
     public List<KandidatCocokItem> cariKandidat(String laporanHilangId,
                                                 String nomorIdentitasPeminta,
                                                 int minSkor,

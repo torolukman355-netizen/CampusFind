@@ -27,7 +27,7 @@ public final class MatchResult implements Serializable {
         return itemTemuanId;
     }
 
-    /** Mengambil skor. */
+    /** Mengembalikan skor kecocokan. */
     public int getSkor() {
         return skor;
     }
@@ -37,7 +37,7 @@ public final class MatchResult implements Serializable {
         return alasan;
     }
 
-    /** Membandingkan kesetaraan objek ini dengan objek lain. */
+    /** Memeriksa apakah data objek ini sama dengan objek lain. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -48,13 +48,13 @@ public final class MatchResult implements Serializable {
                 Objects.equals(alasan, that.alasan);
     }
 
-    /** Menghasilkan nilai hash untuk objek ini. */
+    /** Membuat nilai hash berdasarkan data objek ini. */
     @Override
     public int hashCode() {
         return Objects.hash(itemTemuanId, skor, alasan);
     }
 
-    /** Mengembalikan representasi teks dari objek ini. */
+    /** Membuat representasi teks untuk objek ini. */
     @Override
     public String toString() {
         return "MatchResult{" +

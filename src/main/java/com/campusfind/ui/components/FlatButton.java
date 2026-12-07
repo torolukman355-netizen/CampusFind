@@ -14,6 +14,7 @@ import java.awt.RenderingHints;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
+/** Tombol Swing dengan gaya datar yang mengikuti tema aplikasi. */
 public class FlatButton extends JButton {
 
     private int radius = 4;
@@ -29,7 +30,7 @@ public class FlatButton extends JButton {
         this(text, null);
     }
 
-    /** Membangun atau menyiapkan init. */
+    /** Menyiapkan komponen dan nilai awal objek ini. */
     private void init() {
         setFont(Fonts.trackedSans(11.5f, Font.BOLD, 0.12));
         setForeground(java.awt.Color.WHITE);

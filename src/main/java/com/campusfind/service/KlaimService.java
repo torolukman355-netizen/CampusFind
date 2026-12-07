@@ -406,7 +406,7 @@ public class KlaimService {
         return klaimRepository.findByPengklaim(nomorIdentitas);
     }
 
-    /** Menjalankan fungsi pastikan hak putuskan klaim. */
+    /** Memastikan aktor berhak menyetujui atau menolak klaim. */
     private void pastikanHakPutuskanKlaim(User aktor) {
         if (aktor == null || !aktor.punyaHak(HakAkses.PUTUSKAN_KLAIM)) {
             throw new SecurityException("Aksi persetujuan/penolakan klaim hanya dapat dilakukan oleh Petugas berwenang.");

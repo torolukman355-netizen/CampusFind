@@ -102,7 +102,7 @@ public final class PasswordUtil {
         }
     }
 
-    /** Menjalankan fungsi pbkdf2. */
+    /** Membuat hash kata sandi dengan algoritma PBKDF2. */
     private static byte[] pbkdf2(char[] password, byte[] salt, int iterations) {
         PBEKeySpec spec = new PBEKeySpec(password, salt, iterations, KEY_LENGTH_BITS);
         try {

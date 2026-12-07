@@ -17,7 +17,7 @@ public class Mahasiswa extends User {
         daftarHakAkses.add(HakAkses.LIHAT_LAPORAN_SENDIRI);
     }
 
-    /** Menangani aksi tampil dashboard. */
+    /** Memilih halaman beranda sesuai role pengguna. */
     @Override
     public String tampilDashboard() {
         return "Dashboard Mahasiswa: Laporan Saya, Pelacakan Status, Kandidat Cocok, & Notifikasi.";
@@ -31,7 +31,7 @@ public class Mahasiswa extends User {
         daftarHakAkses.add(HakAkses.LIHAT_LAPORAN_SENDIRI);
     }
 
-    /** Mengambil role. */
+    /** Mengembalikan role akun ini. */
     @Override
     public Role getRole() {
         return Role.MAHASISWA;

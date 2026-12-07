@@ -60,6 +60,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Pengujian perilaku dan kasus penting pada CampusFindFlow. */
 @DisplayName("Pengujian Alur End-to-End CampusFind")
 class CampusFindFlowTest {
 

@@ -25,6 +25,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pengujian perilaku dan kasus penting pada KandidatService. */
 @DisplayName("Pengujian Logika Bisnis KandidatService")
 class KandidatServiceTest {
 

@@ -20,6 +20,7 @@ import javax.swing.JPanel;
 
 import java.awt.BorderLayout;
 
+/** Jendela utama yang menampung halaman dan navigasi aplikasi. */
 public class AppFrame extends JFrame {
 
     private final NavigationController controller;
@@ -80,7 +81,7 @@ public class AppFrame extends JFrame {
         pasangPemantauSesi(appSession);
     }
 
-    /** Membangun atau menyiapkan pasang pemantau sesi. */
+    /** Memasang pemantau untuk memeriksa masa aktif sesi pengguna. */
     private void pasangPemantauSesi(AppSession appSession) {
         if (appSession == null) {
             return;

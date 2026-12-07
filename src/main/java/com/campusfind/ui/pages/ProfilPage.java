@@ -127,7 +127,7 @@ public class ProfilPage extends ResponsivePage {
         addContentStrut(32);
     }
 
-    /** Membangun atau menyiapkan build profile card. */
+    /** Membuat kartu yang menampilkan informasi profil pengguna. */
     private RoundedPanel buildProfileCard(String nama,
                                           String nomorId,
                                           String email,
@@ -321,7 +321,7 @@ public class ProfilPage extends ResponsivePage {
         dialog.setVisible(true);
     }
 
-    /** Membangun atau menyiapkan tambah field profil. */
+    /** Menambahkan kolom informasi ke formulir profil. */
     private void tambahFieldProfil(JPanel container, String label, Component field) {
         JLabel lbl = new JLabel(label);
         lbl.setFont(Fonts.sans(11.5f, Font.BOLD));
@@ -333,7 +333,7 @@ public class ProfilPage extends ResponsivePage {
         container.add(Box.createVerticalStrut(10));
     }
 
-    /** Membangun atau menyiapkan create avatar circle. */
+    /** Membuat lingkaran avatar dengan inisial pengguna. */
     private JPanel createAvatarCircle(String initials) {
         JPanel circle = new JPanel() {
             @Override
@@ -359,7 +359,7 @@ public class ProfilPage extends ResponsivePage {
         return circle;
     }
 
-    /** Membangun atau menyiapkan create badge. */
+    /** Membuat label kecil untuk menampilkan status atau role. */
     private JLabel createBadge(String text, Color bg, Color fg) {
         JLabel badge = new JLabel(text) {
             @Override
@@ -379,7 +379,7 @@ public class ProfilPage extends ResponsivePage {
         return badge;
     }
 
-    /** Membangun atau menyiapkan create info field. */
+    /** Membuat baris informasi profil dengan label dan nilai. */
     private JPanel createInfoField(String label, String value) {
         JPanel p = new JPanel();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
@@ -399,7 +399,7 @@ public class ProfilPage extends ResponsivePage {
         return p;
     }
 
-    /** Membangun atau menyiapkan build stat card. */
+    /** Membuat kartu ringkasan statistik profil. */
     private RoundedPanel buildStatCard(String judul, String nilai, String keterangan) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 4),
                 Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
@@ -423,7 +423,7 @@ public class ProfilPage extends ResponsivePage {
         return card;
     }
 
-    /** Membangun atau menyiapkan build laporan history card. */
+    /** Membuat kartu riwayat laporan milik pengguna. */
     private RoundedPanel buildLaporanHistoryCard(List<Item> laporanSaya) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 12),
                 Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
@@ -521,7 +521,7 @@ public class ProfilPage extends ResponsivePage {
         return card;
     }
 
-    /** Membangun atau menyiapkan create outline button. */
+    /** Membuat tombol sekunder dengan garis tepi. */
     private JButton createOutlineButton(String text) {
         JButton btn = new JButton(text);
         btn.setFont(Fonts.sans(12f, Font.BOLD));
@@ -546,7 +546,7 @@ public class ProfilPage extends ResponsivePage {
         return (parts[0].substring(0, 1) + parts[parts.length - 1].substring(0, 1)).toUpperCase();
     }
 
-    /** Menjalankan fungsi on content width changed. */
+    /** Menata ulang tampilan ketika lebar halaman berubah. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);

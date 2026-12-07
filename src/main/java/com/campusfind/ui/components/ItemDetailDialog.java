@@ -269,7 +269,7 @@ public final class ItemDetailDialog {
         return (value == null || value.isBlank()) ? "-" : value;
     }
 
-    /** Menjalankan fungsi escape html. */
+    /** Mengubah karakter khusus agar aman ditampilkan sebagai HTML. */
     private static String escapeHtml(String value) {
         return safe(value)
                 .replace("&", "&amp;")

@@ -60,7 +60,7 @@ public class AppSession {
         login(new Mahasiswa(namaPengguna, nomor));
     }
 
-    /** Mengambil user. */
+    /** Mengembalikan akun yang sedang menggunakan aplikasi. */
     public User getUser() {
         return user;
     }

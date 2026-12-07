@@ -113,7 +113,7 @@ public final class Validators {
             return ValidationResult.ok();
         }
 
-        /** Memeriksa apakah blank. */
+        /** Memeriksa apakah teks kosong atau hanya berisi spasi. */
         private static boolean isBlank(String value) {
             return value == null || value.trim().isEmpty();
         }
@@ -310,7 +310,7 @@ public final class Validators {
             return allErrors.isEmpty() ? ValidationResult.ok() : ValidationResult.fail(allErrors);
         }
 
-        /** Menjalankan fungsi collect errors. */
+        /** Mengumpulkan seluruh pesan validasi untuk data yang diperiksa. */
         private static void collectErrors(List<String> target, ValidationResult result) {
             if (!result.isValid()) {
                 target.addAll(result.getErrors());
@@ -532,7 +532,7 @@ public final class Validators {
             return allErrors.isEmpty() ? ValidationResult.ok() : ValidationResult.fail(allErrors);
         }
 
-        /** Menjalankan fungsi collect errors. */
+        /** Mengumpulkan seluruh pesan validasi untuk data yang diperiksa. */
         private static void collectErrors(List<String> target, ValidationResult result) {
             if (!result.isValid()) {
                 target.addAll(result.getErrors());
@@ -680,7 +680,7 @@ public final class Validators {
             return allErrors.isEmpty() ? ValidationResult.ok() : ValidationResult.fail(allErrors);
         }
 
-        /** Menjalankan fungsi collect errors. */
+        /** Mengumpulkan seluruh pesan validasi untuk data yang diperiksa. */
         private static void collectErrors(List<String> target, ValidationResult result) {
             if (!result.isValid()) {
                 target.addAll(result.getErrors());

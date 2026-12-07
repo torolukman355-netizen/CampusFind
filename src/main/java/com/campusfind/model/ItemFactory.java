@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/** Membuat objek laporan barang sesuai kategori dan jenis barangnya. */
 public class ItemFactory implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -13,7 +14,7 @@ public class ItemFactory implements Serializable {
         // utility class
     }
 
-    /** Membangun atau menyiapkan create. */
+    /** Membuat objek laporan barang sesuai data yang diberikan. */
     public static Item create(String id, JenisLaporan jenis, String namaBarang,
                               KategoriBarang kategori, String deskripsi,
                               String lokasiKejadian, LocalDate tanggalKejadian,

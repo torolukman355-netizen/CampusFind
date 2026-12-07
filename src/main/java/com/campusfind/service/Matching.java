@@ -71,7 +71,7 @@ public final class Matching {
         /** Kata tambahan yang tidak membedakan barang, di luar stopword {@link TextNormalizer}. */
         private static final Set<String> KATA_UMUM = Set.of("merk", "merek", "warna", "berwarna");
 
-        /** Menjalankan fungsi skor. */
+        /** Menghasilkan skor persentase kecocokan dua deskripsi ciri. */
         @Override
         public int skor(String ciriRahasia, String ciriKhusus) {
             return analisis(ciriRahasia, ciriKhusus).skor();
@@ -109,7 +109,7 @@ public final class Matching {
             return hasil;
         }
 
-        /** Menjalankan fungsi matches any. */
+        /** Memeriksa kecocokan token persis atau dengan toleransi satu salah ketik. */
         private boolean matchesAny(String target, Set<String> candidates) {
             if (candidates.contains(target)) {
                 return true;
@@ -125,7 +125,7 @@ public final class Matching {
             return false;
         }
 
-        /** Menjalankan fungsi levenshtein distance. */
+        /** Menghitung jumlah perubahan minimum untuk mengubah satu kata menjadi kata lain. */
         private static int levenshteinDistance(String a, String b) {
             int[] prev = new int[b.length() + 1];
             int[] curr = new int[b.length() + 1];
@@ -184,7 +184,7 @@ public final class Matching {
             return config;
         }
 
-        /** Memproses dan mengolah evaluate. */
+        /** Menghitung skor dan alasan kecocokan dari atribut kedua laporan barang. */
         @Override
         public MatchResult evaluate(Item hilang, Item temuan) {
             Objects.requireNonNull(hilang, "Item hilang tidak boleh null");
@@ -318,12 +318,12 @@ public final class Matching {
             return new MatchResult(temuan.getId(), finalSkor, alasan);
         }
 
-        /** Memeriksa apakah blank. */
+        /** Memeriksa apakah teks kosong atau hanya berisi spasi. */
         private static boolean isBlank(String text) {
             return text == null || text.trim().isEmpty();
         }
 
-        /** Menjalankan fungsi safe trim. */
+        /** Menghapus spasi tepi dan mengubah teks null menjadi teks kosong. */
         private static String safeTrim(String text) {
             return text == null ? "" : text.trim();
         }
@@ -376,7 +376,7 @@ public final class Matching {
             this.thresholdCukupCocok = thresholdCukupCocok;
         }
 
-        /** Menjalankan fungsi default config. */
+        /** Membuat konfigurasi bobot dan ambang pencocokan bawaan. */
         public static HybridMatchingConfig defaultConfig() {
             return new HybridMatchingConfig(
                     25, // Nama barang
@@ -436,7 +436,7 @@ public final class Matching {
             return thresholdCukupCocok;
         }
 
-        /** Menjalankan fungsi klasifikasi. */
+        /** Mengelompokkan skor menjadi sangat cocok, cukup cocok, atau kurang cocok. */
         public String klasifikasi(int skor) {
             if (skor >= thresholdSangatCocok) {
                 return "Sangat cocok";
@@ -534,7 +534,7 @@ public final class Matching {
             return Math.max(0.0, Math.min(1.0, (0.75 * diceHybrid) + (0.25 * phraseScore)));
         }
 
-        /** Menjalankan fungsi sum best matches. */
+        /** Menjumlahkan skor pasangan token terbaik dengan toleransi typo. */
         private static double sumBestMatches(Set<String> source, Set<String> target) {
             double sum = 0.0;
             for (String t1 : source) {

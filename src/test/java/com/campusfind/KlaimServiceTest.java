@@ -50,6 +50,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pengujian perilaku dan kasus penting pada KlaimService. */
 @DisplayName("Pengujian Logika Bisnis KlaimService")
 class KlaimServiceTest {
 

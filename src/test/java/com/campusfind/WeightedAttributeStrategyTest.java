@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pengujian perilaku dan kasus penting pada WeightedAttributeStrategy. */
 @DisplayName("Pengujian WeightedAttributeStrategy")
 class WeightedAttributeStrategyTest {
 

@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Pengujian perilaku dan kasus penting pada PasswordUtil. */
 @DisplayName("Pengujian Hash dan Verifikasi Kata Sandi")
 class PasswordUtilTest {
 

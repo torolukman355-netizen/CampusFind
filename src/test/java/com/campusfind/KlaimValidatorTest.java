@@ -21,6 +21,7 @@ import java.time.ZoneId;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pengujian perilaku dan kasus penting pada KlaimValidator. */
 @DisplayName("Pengujian KlaimValidator")
 class KlaimValidatorTest {
 

@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/** Kumpulan pengaturan dan utilitas font yang digunakan antarmuka. */
 public final class Fonts {
 
     private static final String SERIF_FAMILY;
@@ -43,17 +44,17 @@ public final class Fonts {
     /** Membuat instance Fonts. */
     private Fonts() {}
 
-    /** Menjalankan fungsi serif. */
+    /** Mengembalikan font serif yang sesuai dengan font tersedia di sistem. */
     public static Font serif(float size, int style) {
         return new Font(SERIF_FAMILY, style, (int) size).deriveFont(size);
     }
 
-    /** Menjalankan fungsi sans. */
+    /** Mengembalikan font sans-serif yang sesuai dengan font tersedia di sistem. */
     public static Font sans(float size, int style) {
         return new Font(SANS_FAMILY, style, (int) size).deriveFont(size);
     }
 
-    /** Menjalankan fungsi tracked sans. */
+    /** Membuat font sans-serif dengan jarak antarhuruf khusus. */
     public static Font trackedSans(float size, int style, double tracking) {
         Font font = sans(size, style);
         Map<TextAttribute, Object> attributes = new HashMap<>();

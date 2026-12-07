@@ -3,6 +3,7 @@ package com.campusfind.ui.theme;
 import java.awt.Color;
 import java.awt.Dimension;
 
+/** Kumpulan warna, ukuran, dan nilai gaya visual antarmuka aplikasi. */
 public final class Theme {
 
     /** Membuat instance Theme. */
@@ -61,7 +62,7 @@ public final class Theme {
         MEDIUM,
         WIDE;
 
-        /** Menjalankan fungsi of. */
+        /** Membuat nilai warna berdasarkan kode RGB yang diberikan. */
         public static ScreenSize of(int width) {
             if (width < BREAKPOINT_TINY) return TINY;
             if (width < BREAKPOINT_COMPACT) return COMPACT;

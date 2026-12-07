@@ -66,6 +66,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
+/** Halaman formulir untuk mengajukan klaim atas barang temuan. */
 public class KlaimPage extends ResponsivePage {
 
     private final NavigationController controller;
@@ -142,7 +143,7 @@ public class KlaimPage extends ResponsivePage {
         initDataAndUI();
     }
 
-    /** Membangun atau menyiapkan init data and ui. */
+    /** Memuat data barang dan menyiapkan formulir pengajuan klaim. */
     private void initDataAndUI() {
         // If itemId is null, find available found items
         if (currentItemId == null || currentItemId.isBlank()) {
@@ -263,7 +264,7 @@ public class KlaimPage extends ResponsivePage {
         repaint();
     }
 
-    /** Membangun atau menyiapkan build main view. */
+    /** Menyusun tata letak utama halaman klaim. */
     private void buildMainView() {
         isEmptyNotice = false;
         clearContent();
@@ -348,7 +349,7 @@ public class KlaimPage extends ResponsivePage {
         updateResponsiveSubcomponents(getCurrentContentWidth());
     }
 
-    /** Menjalankan fungsi on content width changed. */
+    /** Menata ulang tampilan ketika lebar halaman berubah. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         if (pageHeader != null) {
@@ -438,7 +439,7 @@ public class KlaimPage extends ResponsivePage {
         }
     }
 
-    /** Membangun atau menyiapkan create left card. */
+    /** Membuat kartu informasi dan bukti barang pada formulir klaim. */
     private JPanel createLeftCard() {
         RoundedPanel card = new RoundedPanel(new BorderLayout(), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         card.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
@@ -513,7 +514,7 @@ public class KlaimPage extends ResponsivePage {
         return card;
     }
 
-    /** Membangun atau menyiapkan create right card. */
+    /** Membuat kartu formulir identitas dan jadwal serah terima. */
     private JPanel createRightCard() {
         RoundedPanel card = new RoundedPanel(new BorderLayout(), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         card.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
@@ -612,7 +613,7 @@ public class KlaimPage extends ResponsivePage {
         return card;
     }
 
-    /** Membangun atau menyiapkan create bottom action bar. */
+    /** Membuat bilah aksi untuk mengirim atau membatalkan formulir klaim. */
     private RoundedPanel createBottomActionBar() {
         RoundedPanel bar = new RoundedPanel(new BorderLayout(), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         bar.setPreferredSize(new Dimension(Theme.MAX_CONTENT_WIDTH, 58));
@@ -659,7 +660,7 @@ public class KlaimPage extends ResponsivePage {
         return bar;
     }
 
-    /** Membangun atau menyiapkan create number circle. */
+    /** Membuat penanda nomor langkah pada alur pengajuan klaim. */
     private JComponent createNumberCircle(String number) {
         return new JComponent() {
             {
@@ -722,7 +723,7 @@ public class KlaimPage extends ResponsivePage {
         checkboxError.clearError();
     }
 
-    /** Menjalankan fungsi submit klaim. */
+    /** Memvalidasi formulir lalu mengirim pengajuan klaim ke layanan. */
     private void submitKlaim() {
         clearAllErrors();
 

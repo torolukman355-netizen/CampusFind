@@ -3,6 +3,7 @@ package com.campusfind.model;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/** Model barang elektronik dengan atribut tambahan seperti merek dan nomor seri. */
 public class BarangElektronik extends Item {
 
     private static final long serialVersionUID = 1L;
@@ -32,7 +33,7 @@ public class BarangElektronik extends Item {
         return nomorSeri;
     }
 
-    /** Menangani aksi tampilkan detail. */
+    /** Menyediakan teks ringkas untuk menjelaskan detail barang. */
     @Override
     public String tampilkanDetail() {
         String pelaporInfo = (getPelapor() != null)

@@ -68,7 +68,7 @@ public class JdbcItemRepository implements ItemRepository {
         this.databaseManager = Objects.requireNonNull(databaseManager, "databaseManager");
     }
 
-    /** Menyimpan data (save). */
+    /** Menyimpan perubahan data ke penyimpanan. */
     @Override
     public void save(Item item) {
         Objects.requireNonNull(item, "item");
@@ -119,7 +119,7 @@ public class JdbcItemRepository implements ItemRepository {
         }
     }
 
-    /** Mencari atau memuat data (find by id). */
+    /** Mencari satu data berdasarkan ID. */
     @Override
     public Optional<Item> findById(String id) {
         String sql = "SELECT " + COLUMNS + " FROM items WHERE id = ?";
@@ -134,13 +134,13 @@ public class JdbcItemRepository implements ItemRepository {
         }
     }
 
-    /** Mencari atau memuat data (find all). */
+    /** Mengambil seluruh data yang tersimpan. */
     @Override
     public List<Item> findAll() {
         return query("SELECT " + COLUMNS + " FROM items ORDER BY dibuat_pada DESC, id DESC");
     }
 
-    /** Mencari atau memuat data (find by jenis). */
+    /** Mengambil laporan berdasarkan jenisnya. */
     @Override
     public List<Item> findByJenis(JenisLaporan jenis) {
         if (jenis == null) {
@@ -150,7 +150,7 @@ public class JdbcItemRepository implements ItemRepository {
                 jenis.name());
     }
 
-    /** Mencari atau memuat data (find by status). */
+    /** Mengambil data yang memiliki status tertentu. */
     @Override
     public List<Item> findByStatus(StatusItem status) {
         if (status == null) {
@@ -160,7 +160,7 @@ public class JdbcItemRepository implements ItemRepository {
                 status.name());
     }
 
-    /** Mencari atau memuat data (search). */
+    /** Mencari data yang sesuai dengan kata kunci. */
     @Override
     public List<Item> search(String query) {
         if (query == null || query.isBlank()) {
@@ -177,7 +177,7 @@ public class JdbcItemRepository implements ItemRepository {
                 pattern, pattern, pattern);
     }
 
-    /** Menjalankan fungsi next id. */
+    /** Membuat ID berikutnya yang belum digunakan. */
     @Override
     public String nextId() {
         String floorSql = """
@@ -206,7 +206,7 @@ public class JdbcItemRepository implements ItemRepository {
         }
     }
 
-    /** Menghapus data (delete by id). */
+    /** Menghapus data berdasarkan ID. */
     @Override
     public boolean deleteById(String id) {
         if (id == null || id.isBlank()) {
@@ -224,7 +224,7 @@ public class JdbcItemRepository implements ItemRepository {
 
     // ── Private helpers ──────────────────────────────────────────────────
 
-    /** Menjalankan fungsi query. */
+    /** Menjalankan query lalu mengubah hasilnya menjadi daftar objek. */
     private List<Item> query(String sql, String... parameters) {
         try (Connection connection = databaseManager.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -243,7 +243,7 @@ public class JdbcItemRepository implements ItemRepository {
         }
     }
 
-    /** Memproses dan mengolah map. */
+    /** Mengubah satu baris hasil database menjadi objek aplikasi. */
     private Item map(ResultSet rs) throws SQLException {
         String id = rs.getString("id");
         JenisLaporan jenis = JdbcSupport.enumOr(JenisLaporan.class,

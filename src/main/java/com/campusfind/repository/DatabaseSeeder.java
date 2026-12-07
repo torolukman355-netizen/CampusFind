@@ -44,7 +44,7 @@ public final class DatabaseSeeder {
     private DatabaseSeeder() {
     }
 
-    /** Menjalankan fungsi seed if empty. */
+    /** Mengisi data contoh jika database masih kosong dan seed demo diaktifkan. */
     public static void seedIfEmpty(PosRepository posRepo,
                                   ItemRepository itemRepo,
                                   KlaimRepository klaimRepo,
@@ -57,7 +57,7 @@ public final class DatabaseSeeder {
         seedNotifications(notifRepo);
     }
 
-    /** Menjalankan fungsi seed pos. */
+    /** Menambahkan pos penyimpanan awal jika belum tersedia. */
     private static void seedPos(PosRepository posRepo) {
         if (posRepo == null || !posRepo.findAll().isEmpty()) {
             return;
@@ -69,7 +69,7 @@ public final class DatabaseSeeder {
         LOG.info("Seeder: 4 Pos Penyimpanan berhasil disimpan.");
     }
 
-    /** Menjalankan fungsi seed users. */
+    /** Menambahkan akun contoh untuk setiap role aplikasi. */
     private static void seedUsers(UserRepository userRepo) {
         if (userRepo == null) {
             return;
@@ -86,13 +86,13 @@ public final class DatabaseSeeder {
         }
     }
 
-    /** Menjalankan fungsi seed user. */
+    /** Membuat dan menyimpan satu akun contoh. */
     private static User seedUser(User user) {
         user.setHarusGantiPassword(true);
         return user;
     }
 
-    /** Menjalankan fungsi resolve initial admin password. */
+    /** Menentukan kata sandi awal admin dari konfigurasi atau nilai bawaan. */
     private static String resolveInitialAdminPassword() {
         String envPassword = System.getenv("CAMPUSFIND_ADMIN_PASSWORD");
         if (envPassword != null && !envPassword.isBlank()) {
@@ -105,7 +105,7 @@ public final class DatabaseSeeder {
         return generated;
     }
 
-    /** Menjalankan fungsi seed items and images. */
+    /** Menambahkan laporan contoh beserta gambar untuk mode demo. */
     private static void seedItemsAndImages(PosRepository posRepo, ItemRepository itemRepo, UserRepository userRepo) {
         if (itemRepo == null) {
             return;
@@ -339,7 +339,7 @@ public final class DatabaseSeeder {
         LOG.info("Seeder: 9 item dan foto berhasil disimpan ke database.");
     }
 
-    /** Menjalankan fungsi seed klaim. */
+    /** Menambahkan contoh klaim untuk data demo. */
     private static void seedKlaim(ItemRepository itemRepo, KlaimRepository klaimRepo, UserRepository userRepo) {
         if (klaimRepo == null || !klaimRepo.findAll().isEmpty()) {
             return;
@@ -372,7 +372,7 @@ public final class DatabaseSeeder {
         LOG.info("Seeder: Klaim awal berhasil disimpan ke database.");
     }
 
-    /** Menjalankan fungsi seed notifications. */
+    /** Menambahkan contoh notifikasi untuk data demo. */
     private static void seedNotifications(NotificationRepository notifRepo) {
         if (notifRepo == null || !notifRepo.findByPenerima("123456789").isEmpty()) {
             return;
@@ -425,7 +425,7 @@ public final class DatabaseSeeder {
         LOG.info("Seeder: Notifikasi awal untuk Budi Santoso berhasil disimpan ke database.");
     }
 
-    /** Menjalankan fungsi read image bytes. */
+    /** Membaca isi berkas gambar contoh jika tersedia. */
     private static byte[] readImageBytes(String filename) {
         File[] candidates = new File[]{
                 new File("data/images/" + filename),

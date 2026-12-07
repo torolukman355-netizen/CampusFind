@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+/** Kelas dasar untuk laporan barang hilang maupun barang temuan. */
 public abstract class Item implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -46,12 +47,12 @@ public abstract class Item implements Serializable {
         this.pelapor = pelapor;
     }
 
-    /** Menjalankan fungsi kode. */
+    /** Membuat kode tampilan untuk identitas laporan barang. */
     public String kode() {
         return "#" + id;
     }
 
-    /** Mengambil id. */
+    /** Mengembalikan ID objek ini. */
     public String getId() {
         return id;
     }
@@ -61,7 +62,7 @@ public abstract class Item implements Serializable {
         return jenis;
     }
 
-    /** Mengambil nama. */
+    /** Mengembalikan nama objek ini. */
     public String getNama() {
         return nama;
     }
@@ -71,7 +72,7 @@ public abstract class Item implements Serializable {
         return kategori;
     }
 
-    /** Mengambil deskripsi. */
+    /** Mengembalikan deskripsi barang. */
     public String getDeskripsi() {
         return deskripsi;
     }
@@ -86,7 +87,7 @@ public abstract class Item implements Serializable {
         return tanggalKejadian;
     }
 
-    /** Mengambil pos id. */
+    /** Mengembalikan ID pos penyimpanan terkait. */
     public String getPosId() {
         return posId;
     }
@@ -116,12 +117,12 @@ public abstract class Item implements Serializable {
         return ciriRahasia;
     }
 
-    /** Mengambil status. */
+    /** Mengembalikan status objek ini. */
     public StatusItem getStatus() {
         return status;
     }
 
-    /** Mengambil dibuat pada. */
+    /** Mengembalikan waktu pembuatan data. */
     public LocalDateTime getDibuatPada() {
         return dibuatPada;
     }
@@ -131,7 +132,7 @@ public abstract class Item implements Serializable {
         return pelapor;
     }
 
-    /** Mengatur status. */
+    /** Memperbarui status objek ini. */
     public void setStatus(StatusItem status) {
         this.status = status;
     }
@@ -187,7 +188,7 @@ public abstract class Item implements Serializable {
         return status == StatusItem.DIKEMBALIKAN || status == StatusItem.DISERAHKAN;
     }
 
-    /** Membandingkan kesetaraan objek ini dengan objek lain. */
+    /** Memeriksa apakah data objek ini sama dengan objek lain. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -196,7 +197,7 @@ public abstract class Item implements Serializable {
         return Objects.equals(id, item.id);
     }
 
-    /** Menghasilkan nilai hash untuk objek ini. */
+    /** Membuat nilai hash berdasarkan data objek ini. */
     @Override
     public int hashCode() {
         return Objects.hash(id);

@@ -8,6 +8,7 @@ import java.util.Set;
 
 import com.campusfind.util.PasswordUtil;
 
+/** Kelas dasar akun pengguna, identitas, kredensial, status, dan hak akses. */
 public abstract class User implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -34,7 +35,7 @@ public abstract class User implements Serializable {
         this.aktif = aktif;
     }
 
-    /** Menjalankan fungsi generate default email. */
+    /** Membuat alamat email bawaan dari identitas pengguna. */
     private static String generateDefaultEmail(String nomorIdentitas) {
         if (nomorIdentitas == null || nomorIdentitas.isBlank()) {
             return "user@kampus.ac";
@@ -42,7 +43,7 @@ public abstract class User implements Serializable {
         return nomorIdentitas.toLowerCase().replaceAll("[^a-z0-9]", "") + "@kampus.ac";
     }
 
-    /** Mengambil nama. */
+    /** Mengembalikan nama objek ini. */
     public String getNama() {
         return nama;
     }
@@ -78,7 +79,7 @@ public abstract class User implements Serializable {
         this.passwordHash = PasswordUtil.hash(password);
     }
 
-    /** Memeriksa apakah aktif. */
+    /** Memeriksa apakah akun atau data ini berstatus aktif. */
     public boolean isAktif() {
         return aktif;
     }
@@ -134,7 +135,7 @@ public abstract class User implements Serializable {
         return getRole() != null ? getRole().getHakAkses() : Collections.emptySet();
     }
 
-    /** Menangani aksi tampil dashboard. */
+    /** Memilih halaman beranda sesuai role pengguna. */
     public String tampilDashboard() {
         return "Dashboard Pengguna: " + getNama() + " (" + getRole().getLabel() + ")";
     }
@@ -146,13 +147,13 @@ public abstract class User implements Serializable {
         return getRole().getLabel();
     }
 
-    /** Mengembalikan representasi teks dari objek ini. */
+    /** Membuat representasi teks untuk objek ini. */
     @Override
     public String toString() {
         return nama + " (" + getRole().getLabel() + ")";
     }
 
-    /** Membandingkan kesetaraan objek ini dengan objek lain. */
+    /** Memeriksa apakah data objek ini sama dengan objek lain. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -161,7 +162,7 @@ public abstract class User implements Serializable {
         return Objects.equals(nomorIdentitas, user.nomorIdentitas);
     }
 
-    /** Menghasilkan nilai hash untuk objek ini. */
+    /** Membuat nilai hash berdasarkan data objek ini. */
     @Override
     public int hashCode() {
         return Objects.hash(nomorIdentitas);

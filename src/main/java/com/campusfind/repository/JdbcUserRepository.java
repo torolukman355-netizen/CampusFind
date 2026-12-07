@@ -32,7 +32,7 @@ public class JdbcUserRepository implements UserRepository {
         this.databaseManager = Objects.requireNonNull(databaseManager, "databaseManager tidak boleh null");
     }
 
-    /** Menyimpan data (save). */
+    /** Menyimpan perubahan data ke penyimpanan. */
     @Override
     public User save(User user) {
         Objects.requireNonNull(user, "user tidak boleh null");
@@ -74,7 +74,7 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
-    /** Mencari atau memuat data (find by id). */
+    /** Mencari satu data berdasarkan ID. */
     @Override
     public Optional<User> findById(String nomorIdentitas) {
         if (nomorIdentitas == null || nomorIdentitas.isBlank()) {
@@ -95,7 +95,7 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
-    /** Mencari atau memuat data (find by email). */
+    /** Mencari akun berdasarkan alamat email. */
     @Override
     public Optional<User> findByEmail(String email) {
         if (email == null || email.isBlank()) {
@@ -116,7 +116,7 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
-    /** Mencari atau memuat data (find all). */
+    /** Mengambil seluruh data yang tersimpan. */
     @Override
     public List<User> findAll() {
         String sql = "SELECT " + COLUMNS + " FROM users ORDER BY nama ASC";
@@ -133,7 +133,7 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
-    /** Menghapus data (delete by id). */
+    /** Menghapus data berdasarkan ID. */
     @Override
     public boolean deleteById(String nomorIdentitas) {
         if (nomorIdentitas == null || nomorIdentitas.isBlank()) {
@@ -149,7 +149,7 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
-    /** Menjalankan fungsi exists by email. */
+    /** Memeriksa apakah email sudah digunakan akun lain. */
     @Override
     public boolean existsByEmail(String email) {
         if (email == null || email.isBlank()) {
@@ -167,7 +167,7 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
-    /** Menjalankan fungsi exists by nomor identitas. */
+    /** Memeriksa apakah nomor identitas sudah terdaftar. */
     @Override
     public boolean existsByNomorIdentitas(String nomorIdentitas) {
         if (nomorIdentitas == null || nomorIdentitas.isBlank()) {
@@ -185,7 +185,7 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
-    /** Memproses dan mengolah map. */
+    /** Mengubah satu baris hasil database menjadi objek aplikasi. */
     private User map(ResultSet rs) throws SQLException {
         String nomorIdentitas = rs.getString("nomor_identitas");
         String nama = rs.getString("nama");
@@ -248,7 +248,7 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
-    /** Menyimpan data (record login failure). */
+    /** Menyimpan jumlah kegagalan login untuk membatasi percobaan masuk. */
     @Override
     public void recordLoginFailure(String email, int maxAttempts, long lockDurationMillis) {
         if (email == null || email.isBlank()) {

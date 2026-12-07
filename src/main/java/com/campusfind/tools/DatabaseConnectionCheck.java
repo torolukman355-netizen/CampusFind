@@ -58,7 +58,7 @@ public final class DatabaseConnectionCheck {
         }
     }
 
-    /** Menjalankan fungsi print hint. */
+    /** Menampilkan petunjuk untuk mengatasi kegagalan koneksi database. */
     private static void printHint(StorageException e) {
         String message = String.valueOf(e.getMessage()).toLowerCase();
 

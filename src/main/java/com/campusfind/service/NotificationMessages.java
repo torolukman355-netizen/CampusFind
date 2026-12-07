@@ -20,12 +20,12 @@ public final class NotificationMessages {
         // utility class
     }
 
-    /** Menjalankan fungsi judul klaim diterima. */
+    /** Mengembalikan judul notifikasi saat klaim baru diterima. */
     public static String judulKlaimDiterima() {
         return "Klaim Diterima";
     }
 
-    /** Memeriksa apakah i klaim diterima. */
+    /** Menyusun pesan jadwal dan lokasi penyerahan untuk klaim yang diterima. */
     public static String isiKlaimDiterima(Item item, Klaim klaim, PosPenyimpanan pos, LocalDate tanggal, SesiLayanan sesi) {
         String lokasi = (pos != null) ? pos.getLokasiPenyerahan() : (item != null && item.getTempatPenitipan() != null ? item.getTempatPenitipan() : "-");
         return String.format(
@@ -38,12 +38,12 @@ public final class NotificationMessages {
         );
     }
 
-    /** Menjalankan fungsi judul klaim disetujui. */
+    /** Mengembalikan judul notifikasi saat klaim disetujui. */
     public static String judulKlaimDisetujui() {
         return "Klaim Disetujui";
     }
 
-    /** Memeriksa apakah i klaim disetujui. */
+    /** Menyusun pesan bahwa klaim telah disetujui. */
     public static String isiKlaimDisetujui(Item item, Klaim klaim) {
         return String.format(
                 "Selamat! Pengajuan klaim Anda (%s) untuk barang %s telah disetujui. Silakan lakukan serah terima sesuai jadwal.",
@@ -52,12 +52,12 @@ public final class NotificationMessages {
         );
     }
 
-    /** Menjalankan fungsi judul klaim ditolak. */
+    /** Mengembalikan judul notifikasi saat klaim ditolak. */
     public static String judulKlaimDitolak() {
         return "Klaim Ditolak";
     }
 
-    /** Memeriksa apakah i klaim ditolak. */
+    /** Menyusun pesan penolakan klaim beserta alasannya. */
     public static String isiKlaimDitolak(Item item, Klaim klaim, String alasan) {
         String kodeItem = (item != null) ? item.kode() : "(Barang)";
         return String.format(
@@ -68,12 +68,12 @@ public final class NotificationMessages {
         );
     }
 
-    /** Menjalankan fungsi judul kandidat cocok. */
+    /** Mengembalikan judul notifikasi kandidat barang yang cocok. */
     public static String judulKandidatCocok() {
         return "Kandidat Cocok Ditemukan";
     }
 
-    /** Memeriksa apakah i kandidat cocok. */
+    /** Menyusun pesan tentang pasangan laporan hilang dan temuan yang cocok. */
     public static String isiKandidatCocok(Item hilang, Item temuan, int skor) {
         return String.format(
                 "Sistem menemukan barang temuan (%s - %s) yang cocok dengan laporan kehilangan Anda %s (%s).",

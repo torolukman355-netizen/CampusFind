@@ -95,7 +95,7 @@ public class KlaimSayaDialog extends JDialog {
         this(parent, klaimService, itemService, null, appSession, null);
     }
 
-    /** Membangun atau menyiapkan init view. */
+    /** Menyiapkan tampilan awal halaman. */
     private void initView() {
         JPanel content = new JPanel(new BorderLayout(16, 16));
         content.setBackground(Theme.PAGE_BACKGROUND);
@@ -216,7 +216,7 @@ public class KlaimSayaDialog extends JDialog {
         setContentPane(content);
     }
 
-    /** Mencari atau memuat data (load data async). */
+    /** Memuat data klaim di latar belakang agar dialog tetap responsif. */
     public void loadDataAsync() {
         segarkanBtn.setEnabled(false);
         batalkanBtn.setEnabled(false);
@@ -313,7 +313,7 @@ public class KlaimSayaDialog extends JDialog {
         batalkanBtn.setEnabled(row.status == StatusKlaim.DIAJUKAN);
     }
 
-    /** Menjalankan fungsi batalkan terpilih. */
+    /** Membatalkan klaim yang dipilih setelah konfirmasi pengguna. */
     private void batalkanTerpilih() {
         int row = table.getSelectedRow();
         if (row < 0 || row >= currentRows.size()) {

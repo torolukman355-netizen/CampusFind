@@ -24,6 +24,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pengujian perilaku dan kasus penting pada HybridSmartMatching. */
 @DisplayName("Pengujian Hybrid Smart Matching (14 Skenario & Evaluasi Akurasi)")
 class HybridSmartMatchingTest {
 

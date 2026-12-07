@@ -29,7 +29,7 @@ public class KandidatCocokItem implements Serializable {
         return matchResult;
     }
 
-    /** Mengambil skor. */
+    /** Mengembalikan skor kecocokan. */
     public int getSkor() {
         return matchResult.getSkor();
     }

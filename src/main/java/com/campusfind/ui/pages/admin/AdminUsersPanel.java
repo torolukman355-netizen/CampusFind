@@ -426,7 +426,7 @@ public class AdminUsersPanel extends RoundedPanel {
         dialog.setVisible(true);
     }
 
-    /** Membangun atau menyiapkan buat tombol sekunder. */
+    /** Membuat tombol aksi sekunder pada halaman admin. */
     private static JButton buatTombolSekunder(String teks) {
         JButton btn = new JButton(teks);
         btn.setFont(Fonts.sans(11.5f, Font.BOLD));
@@ -441,7 +441,7 @@ public class AdminUsersPanel extends RoundedPanel {
         return btn;
     }
 
-    /** Membangun atau menyiapkan buat tombol utama. */
+    /** Membuat tombol aksi utama pada halaman admin. */
     private static JButton buatTombolUtama(String teks) {
         JButton btn = new JButton(teks) {
             @Override
@@ -465,7 +465,7 @@ public class AdminUsersPanel extends RoundedPanel {
         return btn;
     }
 
-    /** Membangun atau menyiapkan tambah field dialog. */
+    /** Menambahkan kolom input ke dalam dialog formulir. */
     private static void tambahFieldDialog(JPanel container, String label, Component field) {
         JLabel lbl = new JLabel(label);
         lbl.setFont(Fonts.sans(11.5f, Font.BOLD));

@@ -63,7 +63,7 @@ public class AksesService {
         }
     }
 
-    /** Menjalankan fungsi pesan tolak. */
+    /** Menjelaskan alasan penolakan berdasarkan hak akses yang tidak terpenuhi. */
     private String pesanTolak(HakAkses hakAkses) {
         Role role = session.getRole();
         String namaRole = role == null ? "Pengguna" : role.getLabel();

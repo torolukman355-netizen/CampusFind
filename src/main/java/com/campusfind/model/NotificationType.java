@@ -20,7 +20,7 @@ public enum NotificationType {
         this.label = label;
     }
 
-    /** Mengambil label. */
+    /** Mengembalikan label yang ditampilkan kepada pengguna. */
     public String getLabel() {
         return label;
     }

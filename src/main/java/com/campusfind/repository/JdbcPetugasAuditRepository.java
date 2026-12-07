@@ -29,7 +29,7 @@ public class JdbcPetugasAuditRepository implements PetugasAuditRepository {
         this.databaseManager = Objects.requireNonNull(databaseManager, "databaseManager");
     }
 
-    /** Menyimpan data (simpan log). */
+    /** Menyimpan catatan tindakan ke riwayat audit. */
     @Override
     public void simpanLog(String itemId, String aksi, String pelaku) {
         String sql = "INSERT INTO status_log (id, item_id, aksi, pelaku, waktu) VALUES (?, ?, ?, ?, ?)";
@@ -46,7 +46,7 @@ public class JdbcPetugasAuditRepository implements PetugasAuditRepository {
         }
     }
 
-    /** Mencari atau memuat data (ambil log). */
+    /** Mengambil riwayat tindakan untuk barang. */
     @Override
     public List<String> ambilLog(String itemId) {
         String sql = "SELECT aksi, pelaku, waktu FROM status_log WHERE item_id = ? ORDER BY waktu ASC";
@@ -67,7 +67,7 @@ public class JdbcPetugasAuditRepository implements PetugasAuditRepository {
         }
     }
 
-    /** Menyimpan data (simpan serah terima). */
+    /** Menyimpan informasi serah terima barang. */
     @Override
     public void simpanSerahTerima(String itemId, String namaPenerima, LocalDate tanggal, String nipPetugas) {
         String sql = """

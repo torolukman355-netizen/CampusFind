@@ -18,6 +18,7 @@ import java.time.Clock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/** Pengujian perilaku dan kasus penting pada AdminPageSmoke. */
 @DisplayName("Smoke Test Dashboard Admin")
 class AdminPageSmokeTest {
 

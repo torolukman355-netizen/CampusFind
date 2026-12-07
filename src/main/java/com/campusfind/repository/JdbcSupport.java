@@ -27,7 +27,7 @@ final class JdbcSupport {
     private JdbcSupport() {
     }
 
-    /** Menjalankan fungsi failure. */
+    /** Membuat pengecualian penyimpanan dengan pesan dan penyebab SQL. */
     static StorageException failure(String action, SQLException e) {
         return new StorageException("Gagal " + action + ": " + e.getMessage(), e);
     }
@@ -47,19 +47,19 @@ final class JdbcSupport {
         }
     }
 
-    /** Menjalankan fungsi read date. */
+    /** Membaca tanggal dari hasil query dengan aman terhadap nilai null. */
     static LocalDate readDate(ResultSet rs, String column) throws SQLException {
         Date date = rs.getDate(column);
         return date == null ? null : date.toLocalDate();
     }
 
-    /** Menjalankan fungsi read timestamp. */
+    /** Membaca waktu dari hasil query dengan aman terhadap nilai null. */
     static LocalDateTime readTimestamp(ResultSet rs, String column) throws SQLException {
         Timestamp timestamp = rs.getTimestamp(column);
         return timestamp == null ? null : timestamp.toLocalDateTime();
     }
 
-    /** Mengatur date. */
+    /** Mengatur tanggal yang ditampilkan pada kolom ini. */
     static void setDate(PreparedStatement ps, int index, LocalDate value) throws SQLException {
         if (value == null) {
             ps.setNull(index, Types.DATE);
@@ -108,7 +108,7 @@ final class JdbcUserFactory {
     private JdbcUserFactory() {
     }
 
-    /** Menjalankan fungsi from row. */
+    /** Membuat objek pengguna dari data satu baris database. */
     static User fromRow(String role, String nama, String nomorIdentitas) {
         if (nomorIdentitas == null || nomorIdentitas.isBlank()) {
             return null;
@@ -130,17 +130,17 @@ final class JdbcUserFactory {
         };
     }
 
-    /** Menjalankan fungsi role of. */
+    /** Mengubah nilai role database menjadi enum aplikasi. */
     static String roleOf(User user) {
         return user == null ? null : user.getRole().name();
     }
 
-    /** Menjalankan fungsi nama of. */
+    /** Mengambil nama pengguna dari data database sesuai role. */
     static String namaOf(User user) {
         return user == null ? null : user.getNama();
     }
 
-    /** Menjalankan fungsi nomor of. */
+    /** Mengambil nomor identitas pengguna dari data database sesuai role. */
     static String nomorOf(User user) {
         return user == null ? null : user.getNomorIdentitas();
     }
@@ -159,7 +159,7 @@ final class JdbcSequence {
     private JdbcSequence() {
     }
 
-    /** Menjalankan fungsi next. */
+    /** Menentukan nilai urutan berikutnya untuk ID baru. */
     static int next(DatabaseManager databaseManager, String key, int floor) {
         Objects.requireNonNull(databaseManager, "databaseManager");
         String ensure = """
@@ -211,7 +211,7 @@ final class JdbcSequence {
         }
     }
 
-    /** Menjalankan fungsi floor from ids. */
+    /** Menentukan batas urutan berikutnya dari ID yang sudah tersimpan. */
     static int floorFromIds(DatabaseManager databaseManager, String sql, String parameter) {
         try (Connection connection = databaseManager.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {

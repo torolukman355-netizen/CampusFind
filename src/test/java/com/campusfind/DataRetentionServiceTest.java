@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Pengujian perilaku dan kasus penting pada DataRetentionService. */
 @DisplayName("Pengujian Kebijakan Retensi Data")
 class DataRetentionServiceTest {
 

@@ -51,6 +51,7 @@ import java.io.File;
 import java.time.Clock;
 import java.time.LocalDate;
 
+/** Halaman formulir untuk membuat laporan barang hilang atau temuan. */
 public class LaporPage extends ResponsivePage {
 
     private final NavigationController controller;
@@ -189,7 +190,7 @@ public class LaporPage extends ResponsivePage {
         noticeBanner.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
     }
 
-    /** Menjalankan fungsi on content width changed. */
+    /** Menata ulang tampilan ketika lebar halaman berubah. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);
@@ -197,7 +198,7 @@ public class LaporPage extends ResponsivePage {
         formCard.setMaximumSize(new Dimension(contentWidth, Integer.MAX_VALUE));
     }
 
-    /** Membangun atau menyiapkan create form panel. */
+    /** Membuat panel yang menampung formulir laporan barang. */
     private RoundedPanel createFormPanel() {
         RoundedPanel card = new RoundedPanel(new BorderLayout(), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         card.setBorder(BorderFactory.createEmptyBorder(28, 32, 28, 32));
@@ -359,7 +360,7 @@ public class LaporPage extends ResponsivePage {
         return card;
     }
 
-    /** Membangun atau menyiapkan create jenis segmented control. */
+    /** Membuat pilihan visual untuk jenis laporan barang. */
     private JPanel createJenisSegmentedControl() {
         JPanel segContainer = new JPanel(new GridLayout(1, 2, 4, 0)) {
             @Override
@@ -399,7 +400,7 @@ public class LaporPage extends ResponsivePage {
         return segContainer;
     }
 
-    /** Membangun atau menyiapkan create segment button. */
+    /** Membuat satu tombol pilihan pada kontrol jenis laporan. */
     private JButton createSegmentButton(String text, boolean isHilangBtn) {
         JButton btn = new JButton(text) {
             @Override
@@ -441,7 +442,7 @@ public class LaporPage extends ResponsivePage {
         }
     }
 
-    /** Membangun atau menyiapkan create two col row. */
+    /** Menata dua kolom input dalam satu baris formulir. */
     private JPanel createTwoColRow(JPanel left, JPanel right) {
         JPanel row = new JPanel(new GridLayout(1, 2, 18, 0));
         row.setOpaque(false);
@@ -452,12 +453,12 @@ public class LaporPage extends ResponsivePage {
         return row;
     }
 
-    /** Membangun atau menyiapkan create field col. */
+    /** Membuat satu kolom formulir beserta labelnya. */
     private JPanel createFieldCol(String labelText, String badgeText, JComponent field, JComponent errorBelow) {
         return createFieldCol(labelText, badgeText, field, errorBelow, Theme.TEXT_MUTED);
     }
 
-    /** Membangun atau menyiapkan create field col. */
+    /** Membuat satu kolom formulir beserta labelnya. */
     private JPanel createFieldCol(String labelText, String badgeText, JComponent field, JComponent errorBelow, Color badgeColor) {
         JPanel col = new JPanel();
         col.setLayout(new BoxLayout(col, BoxLayout.Y_AXIS));
@@ -496,7 +497,7 @@ public class LaporPage extends ResponsivePage {
         return col;
     }
 
-    /** Membangun atau menyiapkan create primary button. */
+    /** Membuat tombol utama untuk mengirim laporan. */
     private JButton createPrimaryButton(String text) {
         JButton btn = new JButton("✈  " + text) {
             @Override
@@ -528,7 +529,7 @@ public class LaporPage extends ResponsivePage {
         return btn;
     }
 
-    /** Membangun atau menyiapkan create secondary button. */
+    /** Membuat tombol sekunder untuk aksi tambahan pada formulir. */
     private JButton createSecondaryButton(String text) {
         JButton btn = new JButton(text) {
             @Override
@@ -555,7 +556,7 @@ public class LaporPage extends ResponsivePage {
         return btn;
     }
 
-    /** Menjalankan fungsi reset form. */
+    /** Mengosongkan formulir dan mengembalikan pilihan ke nilai awal. */
     private void resetForm() {
         namaBarangField.setText("");
         namaBarangField.setHasError(false);
@@ -586,7 +587,7 @@ public class LaporPage extends ResponsivePage {
         repaint();
     }
 
-    /** Menyimpan data (simpan laporan). */
+    /** Mengirim data formulir untuk membuat laporan barang baru. */
     private void simpanLaporan() {
         formError.clearError();
         namaErrorLabel.clearError();

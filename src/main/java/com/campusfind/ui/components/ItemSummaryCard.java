@@ -18,6 +18,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 
+/** Kartu ringkasan visual untuk menampilkan informasi singkat sebuah barang. */
 public class ItemSummaryCard extends JPanel {
 
     private final Item item;

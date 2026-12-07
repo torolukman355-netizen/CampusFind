@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+/** Model pengajuan klaim, termasuk bukti, jadwal, pemohon, dan status prosesnya. */
 public class Klaim implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -47,7 +48,7 @@ public class Klaim implements Serializable {
         this.catatanPetugas = catatanPetugas;
     }
 
-    /** Mengambil id. */
+    /** Mengembalikan ID objek ini. */
     public String getId() {
         return id;
     }
@@ -82,7 +83,7 @@ public class Klaim implements Serializable {
         return sesi;
     }
 
-    /** Mengambil pos id. */
+    /** Mengembalikan ID pos penyimpanan terkait. */
     public String getPosId() {
         return posId;
     }
@@ -102,7 +103,7 @@ public class Klaim implements Serializable {
         return skorKecocokan;
     }
 
-    /** Mengambil status. */
+    /** Mengembalikan status objek ini. */
     public StatusKlaim getStatus() {
         return status;
     }
@@ -122,7 +123,7 @@ public class Klaim implements Serializable {
         return catatanPetugas;
     }
 
-    /** Mengatur status. */
+    /** Memperbarui status objek ini. */
     public void setStatus(StatusKlaim status) {
         this.status = status;
     }
@@ -157,7 +158,7 @@ public class Klaim implements Serializable {
         return buktiBytes != null && buktiBytes.length > 0;
     }
 
-    /** Membandingkan kesetaraan objek ini dengan objek lain. */
+    /** Memeriksa apakah data objek ini sama dengan objek lain. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -166,7 +167,7 @@ public class Klaim implements Serializable {
         return Objects.equals(id, klaim.id);
     }
 
-    /** Menghasilkan nilai hash untuk objek ini. */
+    /** Membuat nilai hash berdasarkan data objek ini. */
     @Override
     public int hashCode() {
         return Objects.hash(id);

@@ -14,6 +14,7 @@ import java.awt.RenderingHints;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 
+/** Area teks dengan placeholder dan tampilan status validasi. */
 public class PlaceholderTextArea extends JTextArea {
 
     private String placeholder;
@@ -30,7 +31,7 @@ public class PlaceholderTextArea extends JTextArea {
         this("");
     }
 
-    /** Membangun atau menyiapkan init. */
+    /** Menyiapkan komponen dan nilai awal objek ini. */
     private void init() {
         setFont(Fonts.sans(13f, Font.PLAIN));
         setForeground(Theme.TEXT_PRIMARY);
@@ -55,19 +56,19 @@ public class PlaceholderTextArea extends JTextArea {
         });
     }
 
-    /** Mengatur placeholder. */
+    /** Mengatur teks petunjuk pada kolom input. */
     public void setPlaceholder(String placeholder) {
         this.placeholder = placeholder;
         repaint();
     }
 
-    /** Mengatur has error. */
+    /** Mengatur apakah kolom harus menampilkan kondisi error. */
     public void setHasError(boolean hasError) {
         this.hasError = hasError;
         repaint();
     }
 
-    /** Memeriksa apakah has error. */
+    /** Memeriksa apakah kolom sedang menampilkan kondisi error. */
     public boolean isHasError() {
         return hasError;
     }

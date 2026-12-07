@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Pengujian perilaku dan kasus penting pada LoginPageSmoke. */
 @DisplayName("Smoke Test Halaman Login")
 class LoginPageSmokeTest {
 

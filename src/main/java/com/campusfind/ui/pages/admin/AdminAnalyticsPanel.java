@@ -395,7 +395,7 @@ public class AdminAnalyticsPanel extends JPanel {
         return mainScroll;
     }
 
-    /** Membangun atau menyiapkan create kpi card. */
+    /** Membuat kartu indikator kinerja petugas. */
     private JPanel createKpiCard(String title, String value, String sub, Color accent, Color softBg, VectorIcon.Kind iconKind) {
         RoundedCardPanel card = new RoundedCardPanel(new BorderLayout(10, 6));
         card.setBorder(new EmptyBorder(12, 14, 12, 14));

@@ -90,12 +90,12 @@ public class PosService {
         return newPos;
     }
 
-    /** Mencari atau memuat data (find all). */
+    /** Mengambil seluruh pos penyimpanan yang terdaftar. */
     public List<PosPenyimpanan> findAll() {
         return posRepository.findAll();
     }
 
-    /** Mencari atau memuat data (find by id). */
+    /** Mencari pos penyimpanan berdasarkan ID. */
     public Optional<PosPenyimpanan> findById(String id) {
         return posRepository.findById(id);
     }

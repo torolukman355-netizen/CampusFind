@@ -38,7 +38,7 @@ public class KandidatNotifier implements ItemCreatedListener {
         this.notificationRepository = Objects.requireNonNull(notificationRepository, "notificationRepository tidak boleh null");
     }
 
-    /** Menjalankan fungsi on item created. */
+    /** Memulai pencocokan otomatis saat laporan baru dibuat. */
     @Override
     public void onItemCreated(Item item) {
         prosesPencocokan(item);
@@ -52,7 +52,7 @@ public class KandidatNotifier implements ItemCreatedListener {
         prosesPencocokan(item);
     }
 
-    /** Menangani aksi proses pencocokan. */
+    /** Memilih alur pencocokan sesuai jenis laporan yang baru aktif. */
     private void prosesPencocokan(Item item) {
         if (item == null) return;
 
@@ -73,7 +73,7 @@ public class KandidatNotifier implements ItemCreatedListener {
         }
     }
 
-    /** Menjalankan fungsi evaluasi untuk laporan hilang. */
+    /** Membandingkan laporan kehilangan dengan seluruh barang temuan yang tersedia. */
     private void evaluasiUntukLaporanHilang(Item hilang) {
         if (hilang.getPelapor() == null || hilang.getPelapor().getNomorIdentitas() == null) {
             return;
@@ -93,7 +93,7 @@ public class KandidatNotifier implements ItemCreatedListener {
         }
     }
 
-    /** Menjalankan fungsi evaluasi untuk barang temuan. */
+    /** Membandingkan barang temuan dengan laporan kehilangan yang masih dicari. */
     private void evaluasiUntukBarangTemuan(Item temuan) {
         if (temuan.getStatus() != StatusItem.TERSEDIA) {
             return;
@@ -115,7 +115,7 @@ public class KandidatNotifier implements ItemCreatedListener {
         }
     }
 
-    /** Menangani aksi proses pasangan. */
+    /** Menilai satu pasangan laporan dan mengirim notifikasi jika skornya cukup. */
     private void prosesPasangan(Item hilang, Item temuan) {
         MatchResult result = matchingStrategy.evaluate(hilang, temuan);
         if (result.getSkor() >= ServicePolicy.MIN_SKOR_KANDIDAT) {

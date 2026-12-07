@@ -227,7 +227,7 @@ public class AdminPage extends JPanel {
                 ? initialSection : "STATISTIK");
     }
 
-    /** Membangun atau menyiapkan build top bar. */
+    /** Membuat bilah atas halaman administrasi. */
     private JPanel buildTopBar(AppSession appSession, List<Item> items, List<Klaim> daftarKlaim) {
         JPanel topBar = new JPanel(new BorderLayout(16, 0));
         topBar.setBackground(new Color(0xFFFDF9));
@@ -302,7 +302,7 @@ public class AdminPage extends JPanel {
         return topBar;
     }
 
-    /** Membangun atau menyiapkan build sidebar. */
+    /** Membuat panel navigasi samping untuk halaman administrasi. */
     private JPanel buildSidebar(AppSession appSession) {
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setPreferredSize(new Dimension(232, 0));
@@ -375,7 +375,7 @@ public class AdminPage extends JPanel {
         return sidebar;
     }
 
-    /** Membangun atau menyiapkan add sidebar nav. */
+    /** Menambahkan tautan navigasi ke panel samping admin. */
     private void addSidebarNav(JPanel container, String key, String label, VectorIcon.Kind iconKind) {
         JButton btn = new JButton(label) {
             @Override
@@ -420,7 +420,7 @@ public class AdminPage extends JPanel {
         container.add(btn);
     }
 
-    /** Membangun atau menyiapkan create sidebar action button. */
+    /** Membuat tombol aksi pada panel samping admin. */
     private JButton createSidebarActionButton(String label, VectorIcon.Kind iconKind, Color textColor) {
         JButton btn = new JButton(label) {
             @Override
@@ -465,7 +465,7 @@ public class AdminPage extends JPanel {
         }
     }
 
-    /** Membangun atau menyiapkan wrap section. */
+    /** Membungkus bagian halaman dengan tata letak dan gaya yang konsisten. */
     private JScrollPane wrapSection(String title, String subtitle, Component... components) {
         JPanel body = new JPanel();
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
@@ -502,7 +502,7 @@ public class AdminPage extends JPanel {
         return scroll;
     }
 
-    /** Membangun atau menyiapkan build laporan tab bar. */
+    /** Membuat tab untuk berpindah antarjenis laporan admin. */
     private JPanel buildLaporanTabBar(CardLayout tabLayout,
                                       JPanel tabContent,
                                       int cDilaporkan,
@@ -579,7 +579,7 @@ public class AdminPage extends JPanel {
         return bar;
     }
 
-    /** Membangun atau menyiapkan buat tabel barang. */
+    /** Membuat tabel untuk menampilkan daftar barang. */
     private RoundedPanel buatTabelBarang(String judul, String keterangan, List<Item> daftarBarang) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 12),
                 Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
@@ -664,7 +664,7 @@ public class AdminPage extends JPanel {
         return card;
     }
 
-    /** Membangun atau menyiapkan buat tombol utama. */
+    /** Membuat tombol aksi utama pada halaman admin. */
     private JButton buatTombolUtama(String teks) {
         JButton btn = new JButton(teks) {
             @Override
@@ -688,7 +688,7 @@ public class AdminPage extends JPanel {
         return btn;
     }
 
-    /** Mencari atau memuat data (muat ulang laporan admin). */
+    /** Memuat ulang laporan dan statistik yang ditampilkan kepada admin. */
     private void muatUlangLaporanAdmin() {
         if (controller != null) {
             controller.navigateToAdmin("LAPORAN");
@@ -921,7 +921,7 @@ public class AdminPage extends JPanel {
         }
     }
 
-    /** Membangun atau menyiapkan tambah field dialog. */
+    /** Menambahkan kolom input ke dalam dialog formulir. */
     private void tambahFieldDialog(JPanel container, String label, Component field) {
         JLabel lbl = new JLabel(label);
         lbl.setFont(Fonts.sans(11.5f, Font.BOLD));
@@ -956,7 +956,7 @@ public class AdminPage extends JPanel {
         }
     }
 
-    /** Memproses dan mengolah konversi data kategori. */
+    /** Mengubah nilai kategori dari tabel menjadi kategori model aplikasi. */
     private Map<String, Long> konversiDataKategori(Map<KategoriBarang, Long> perKategori) {
         Map<String, Long> hasil = new LinkedHashMap<>();
         for (Map.Entry<KategoriBarang, Long> entry : perKategori.entrySet()) {
@@ -965,7 +965,7 @@ public class AdminPage extends JPanel {
         return hasil;
     }
 
-    /** Menjalankan fungsi data status. */
+    /** Menyusun data ringkasan jumlah barang per status. */
     private Object[][] dataStatus(List<Item> items) {
         Map<StatusItem, Integer> jumlah = new EnumMap<>(StatusItem.class);
         for (StatusItem status : StatusItem.values()) {
@@ -985,7 +985,7 @@ public class AdminPage extends JPanel {
         return data;
     }
 
-    /** Menjalankan fungsi data klaim. */
+    /** Menyusun data ringkasan proses klaim. */
     private Object[][] dataKlaim(List<Klaim> daftarKlaim) {
         Map<StatusKlaim, Integer> jumlah = new EnumMap<>(StatusKlaim.class);
         for (StatusKlaim status : StatusKlaim.values()) {
@@ -1005,7 +1005,7 @@ public class AdminPage extends JPanel {
         return data;
     }
 
-    /** Menjalankan fungsi data laporan terbaru. */
+    /** Mengambil laporan terbaru untuk ditampilkan pada dashboard admin. */
     private Object[][] dataLaporanTerbaru(List<Item> terbaru) {
         Object[][] data = new Object[terbaru.size()][7];
         for (int i = 0; i < terbaru.size(); i++) {
@@ -1021,7 +1021,7 @@ public class AdminPage extends JPanel {
         return data;
     }
 
-    /** Menjalankan fungsi stat card. */
+    /** Membuat kartu ringkasan statistik pada dashboard admin. */
     private RoundedPanel statCard(String judul, String nilai, String keterangan) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 4),
                 Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
@@ -1045,12 +1045,12 @@ public class AdminPage extends JPanel {
         return card;
     }
 
-    /** Membangun atau menyiapkan buat tabel. */
+    /** Membuat tabel data untuk panel administrasi. */
     private RoundedPanel buatTabel(String judul, String keterangan, String[] kolom, Object[][] data) {
         return buatTabel(judul, keterangan, kolom, data, null);
     }
 
-    /** Membangun atau menyiapkan buat tabel. */
+    /** Membuat tabel data untuk panel administrasi. */
     private RoundedPanel buatTabel(String judul, String keterangan, String[] kolom, Object[][] data,
                                    IntConsumer onRowActivated) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 10),
@@ -1119,7 +1119,7 @@ public class AdminPage extends JPanel {
         return card;
     }
 
-    /** Membangun atau menyiapkan buat kartu hak akses. */
+    /** Membuat kartu ringkasan hak akses pengguna. */
     private RoundedPanel buatKartuHakAkses(AppSession appSession) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 10),
                 Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
@@ -1149,12 +1149,12 @@ public class AdminPage extends JPanel {
         return card;
     }
 
-    /** Menjalankan fungsi escape html. */
+    /** Mengubah karakter khusus agar aman ditampilkan sebagai HTML. */
     private String escapeHtml(String teks) {
         return teks.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    /** Membangun atau menyiapkan buat tombol sekunder. */
+    /** Membuat tombol aksi sekunder pada halaman admin. */
     private JButton buatTombolSekunder(String teks) {
         JButton btn = new JButton(teks);
         btn.setFont(Fonts.sans(11.5f, Font.BOLD));

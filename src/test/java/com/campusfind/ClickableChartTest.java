@@ -12,6 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/** Pengujian perilaku dan kasus penting pada ClickableChart. */
 @DisplayName("Grafik admin yang bisa diklik")
 class ClickableChartTest {
 

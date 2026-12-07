@@ -20,6 +20,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pengujian perilaku dan kasus penting pada NotificationService. */
 @DisplayName("Pengujian Logika Bisnis NotificationService")
 class NotificationServiceTest {
 

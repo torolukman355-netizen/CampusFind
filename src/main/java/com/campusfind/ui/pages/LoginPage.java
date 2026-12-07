@@ -107,7 +107,7 @@ public class LoginPage extends JPanel {
         initComponents();
     }
 
-    /** Membangun atau menyiapkan init components. */
+    /** Membuat dan mengatur komponen antarmuka halaman. */
     private void initComponents() {
         // -------------------------------------------------------------
         // 1. PANEL KIRI (Brand, Hero, 4 Feature Cards, Footer)
@@ -439,7 +439,7 @@ public class LoginPage extends JPanel {
         }
     }
 
-    /** Membangun atau menyiapkan create register card. */
+    /** Membuat kartu formulir pendaftaran akun baru. */
     private JPanel createRegisterCard() {
         JPanel card = new JPanel() {
             @Override
@@ -651,7 +651,7 @@ public class LoginPage extends JPanel {
         return card;
     }
 
-    /** Menjalankan fungsi reset reg errors. */
+    /** Menghapus pesan kesalahan dari formulir pendaftaran. */
     private void resetRegErrors() {
         if (regNamaField != null) regNamaField.setError(false);
         if (regNimField != null) regNimField.setError(false);
@@ -835,7 +835,7 @@ public class LoginPage extends JPanel {
         }
     }
 
-    /** Membangun atau menyiapkan create feature card. */
+    /** Membuat kartu ringkasan fitur pada halaman login. */
     private JPanel createFeatureCard(Icon icon, String title, String subtitle) {
         JPanel card = new JPanel(new BorderLayout(12, 0)) {
             @Override
@@ -906,7 +906,7 @@ public class LoginPage extends JPanel {
             init();
         }
 
-        /** Membangun atau menyiapkan init. */
+        /** Menyiapkan komponen dan nilai awal objek ini. */
         private void init() {
             setFont(Fonts.sans(13.5f, Font.PLAIN));
             setForeground(TEXT_DARK);
@@ -1016,7 +1016,7 @@ public class LoginPage extends JPanel {
             init();
         }
 
-        /** Membangun atau menyiapkan init. */
+        /** Menyiapkan komponen dan nilai awal objek ini. */
         private void init() {
             this.defaultEchoChar = getEchoChar();
             if (this.defaultEchoChar == 0) {
@@ -1126,7 +1126,7 @@ public class LoginPage extends JPanel {
             g3.dispose();
         }
 
-        /** Menjalankan fungsi draw eye icon. */
+        /** Menggambar ikon untuk mengubah visibilitas kata sandi. */
         private static void drawEyeIcon(Graphics2D g2, int x, int y, boolean visible) {
             Graphics2D g = (Graphics2D) g2.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

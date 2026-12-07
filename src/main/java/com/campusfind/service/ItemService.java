@@ -104,7 +104,7 @@ public class ItemService {
         return item;
     }
 
-    /** Mencari atau memuat data (cari pos terdaftar). */
+    /** Mencari pos penyimpanan terdaftar berdasarkan nama atau lokasinya. */
     private PosPenyimpanan cariPosTerdaftar(String pos) {
         return posRepository.findById(pos)
                 .or(() -> posRepository.findAll().stream()
@@ -113,19 +113,19 @@ public class ItemService {
                 .orElseThrow(() -> new IllegalArgumentException("Pilih pos penyimpanan yang terdaftar."));
     }
 
-    /** Membangun atau menyiapkan add item created listener. */
+    /** Mendaftarkan pemantau yang akan diberi tahu saat laporan baru dibuat. */
     public void addItemCreatedListener(ItemCreatedListener listener) {
         if (listener != null) {
             itemCreatedListeners.add(listener);
         }
     }
 
-    /** Menghapus data (remove item created listener). */
+    /** Menghapus pemantau laporan baru yang sudah tidak digunakan. */
     public void removeItemCreatedListener(ItemCreatedListener listener) {
         itemCreatedListeners.remove(listener);
     }
 
-    /** Mengirim notifikasi atau pesan (notify item created). */
+    /** Memberi tahu seluruh pemantau bahwa laporan baru telah dibuat. */
     private void notifyItemCreated(Item item) {
         for (ItemCreatedListener listener : itemCreatedListeners) {
             try {
@@ -164,27 +164,27 @@ public class ItemService {
         }
     }
 
-    /** Mencari atau memuat data (find all). */
+    /** Mengambil seluruh laporan barang. */
     public List<Item> findAll() {
         return itemRepository.findAll();
     }
 
-    /** Mencari atau memuat data (find by jenis). */
+    /** Mengambil laporan berdasarkan jenis, yaitu hilang atau temuan. */
     public List<Item> findByJenis(JenisLaporan jenis) {
         return itemRepository.findByJenis(jenis);
     }
 
-    /** Mencari atau memuat data (find by status). */
+    /** Mengambil laporan yang memiliki status tertentu. */
     public List<Item> findByStatus(StatusItem status) {
         return itemRepository.findByStatus(status);
     }
 
-    /** Mencari atau memuat data (search). */
+    /** Mencari laporan berdasarkan kata kunci. */
     public List<Item> search(String keyword) {
         return itemRepository.search(keyword);
     }
 
-    /** Mencari atau memuat data (find by id). */
+    /** Mencari satu laporan berdasarkan ID-nya. */
     public Optional<Item> findById(String id) {
         return itemRepository.findById(id);
     }

@@ -41,7 +41,7 @@ public class AuthService {
         this.auditLogRepository = auditLogRepository;
     }
 
-    /** Menjalankan fungsi login with email. */
+    /** Memvalidasi kredensial email dan membuka sesi pengguna jika login berhasil. */
     public User loginWithEmail(String email, String password) {
         if (email == null || email.isBlank() || !email.contains("@")) {
             throw new AksesDitolakException("Format email tidak valid.");
@@ -87,22 +87,22 @@ public class AuthService {
         }
     }
 
-    /** Menyimpan data (catat gagal login). */
+    /** Mencatat percobaan login gagal untuk menerapkan batas percobaan masuk. */
     private void catatGagalLogin(String emailKey) {
         userRepository.recordLoginFailure(emailKey, MAX_LOGIN_ATTEMPTS, LOCK_DURATION_MILLIS);
     }
 
-    /** Menjalankan fungsi logout. */
+    /** Mengakhiri sesi pengguna yang sedang aktif. */
     public void logout() {
         session.clear();
     }
 
-    /** Memeriksa apakah logged in. */
+    /** Memeriksa apakah pengguna sudah masuk ke aplikasi. */
     public boolean isLoggedIn() {
         return session.isLoggedIn();
     }
 
-    /** Menjalankan fungsi daftar mahasiswa. */
+    /** Memvalidasi data lalu mendaftarkan akun mahasiswa baru. */
     public Mahasiswa daftarMahasiswa(String nama, String nim, String email, String password) {
         if (nama == null || nama.trim().isBlank()) {
             throw new AksesDitolakException("Nama lengkap wajib diisi.");
@@ -141,7 +141,7 @@ public class AuthService {
         return mhs;
     }
 
-    /** Membangun atau menyiapkan tambah petugas oleh admin. */
+    /** Membuat akun petugas baru setelah memastikan pemanggil adalah admin. */
     public Petugas tambahPetugasOlehAdmin(String nama, String nip, String email, String password) {
         pastikanAksesAdmin();
         if (nama == null || nama.trim().isBlank()) {
@@ -279,7 +279,7 @@ public class AuthService {
         return pengganti;
     }
 
-    /** Menyimpan data (catat audit). */
+    /** Menyimpan catatan perubahan akun ke audit log jika repositori tersedia. */
     private void catatAudit(String aksi, String targetType, String targetId, String detail) {
         if (auditLogRepository == null) {
             return;
@@ -379,24 +379,24 @@ public class AuthService {
         return aktif;
     }
 
-    /** Menjalankan fungsi pastikan akses admin. */
+    /** Menolak operasi jika pengguna yang aktif bukan admin. */
     private void pastikanAksesAdmin() {
         if (session.isLoggedIn() && !session.getUser().punyaHak(HakAkses.MANAJEMEN_PENGGUNA)) {
             throw new AksesDitolakException("Hanya Administrator yang berwenang mengelola pengguna.");
         }
     }
 
-    /** Menjalankan fungsi pengguna aktif. */
+    /** Mengembalikan pengguna aktif, atau kosong jika belum login. */
     public Optional<User> penggunaAktif() {
         return Optional.ofNullable(session.getUser());
     }
 
-    /** Mengambil user repository. */
+    /** Mengembalikan repositori akun yang dipakai layanan ini. */
     public UserRepository getUserRepository() {
         return userRepository;
     }
 
-    /** Membangun atau menyiapkan buat user. */
+    /** Membuat objek pengguna sesuai role dengan identitas dan nilai bawaan. */
     private User buatUser(Role role, String nama, String nomor) {
         return switch (role) {
             case MAHASISWA -> new Mahasiswa(nama, nomor);
@@ -405,7 +405,7 @@ public class AuthService {
         };
     }
 
-    /** Membangun atau menyiapkan buat user. */
+    /** Membuat objek Admin, Petugas, atau Mahasiswa sesuai role dan data akun. */
     private User buatUser(Role role, String nama, String nomor, String email, String password, boolean aktif) {
         return switch (role) {
             case MAHASISWA -> new Mahasiswa(nama, nomor, email, password, aktif);

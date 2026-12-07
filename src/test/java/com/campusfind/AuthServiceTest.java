@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Pengujian perilaku dan kasus penting pada AuthService. */
 @DisplayName("Pengujian Autentikasi Berbasis Role")
 class AuthServiceTest {
 

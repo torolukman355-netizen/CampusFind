@@ -14,6 +14,7 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 
+/** Halaman bantuan yang menjelaskan penggunaan CampusFind. */
 public class BantuanPage extends ResponsivePage {
 
     /** Membuat instance SuppressWarnings. */
@@ -60,7 +61,7 @@ public class BantuanPage extends ResponsivePage {
         addContentStrut(32);
     }
 
-    /** Menjalankan fungsi on content width changed. */
+    /** Menata ulang tampilan ketika lebar halaman berubah. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);
@@ -70,7 +71,7 @@ public class BantuanPage extends ResponsivePage {
         repaint();
     }
 
-    /** Membangun atau menyiapkan create card. */
+    /** Membuat kartu informasi untuk ditampilkan pada halaman bantuan. */
     private RoundedPanel createCard(String title, String htmlBody) {
         RoundedPanel card = new RoundedPanel(new BorderLayout(0, 10), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         card.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));

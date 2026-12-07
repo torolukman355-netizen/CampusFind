@@ -17,6 +17,7 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+/** Bilah bawah aplikasi untuk navigasi dan informasi halaman. */
 public class FooterBar extends JPanel {
 
     private final NavigationController controller;
@@ -46,7 +47,7 @@ public class FooterBar extends JPanel {
         });
     }
 
-    /** Membangun atau menyiapkan init components. */
+    /** Membuat dan mengatur komponen antarmuka halaman. */
     private void initComponents() {
         leftBrandPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         leftBrandPanel.setOpaque(false);

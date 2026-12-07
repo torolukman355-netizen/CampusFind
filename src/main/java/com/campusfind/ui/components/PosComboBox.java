@@ -8,6 +8,7 @@ import javax.swing.ListCellRenderer;
 import java.awt.Component;
 import java.util.List;
 
+/** Pilihan pos penyimpanan yang menampilkan nama pos kepada pengguna. */
 public class PosComboBox extends StyledComboBox<PosPenyimpanan> {
 
     /** Membuat instance PosComboBox. */

@@ -33,16 +33,16 @@ public final class Repositories {
      */
     public interface Repository<T, ID> {
 
-        /** Menyimpan data (save). */
+        /** Menyimpan perubahan data ke penyimpanan. */
         T save(T entity);
 
-        /** Mencari atau memuat data (find by id). */
+        /** Mencari satu data berdasarkan ID. */
         Optional<T> findById(ID id);
 
-        /** Mencari atau memuat data (find all). */
+        /** Mengambil seluruh data yang tersimpan. */
         List<T> findAll();
 
-        /** Menghapus data (delete by id). */
+        /** Menghapus data berdasarkan ID. */
         boolean deleteById(ID id);
     }
 
@@ -51,19 +51,19 @@ public final class Repositories {
      */
     public interface ItemRepository {
 
-        /** Menyimpan data (save). */
+        /** Menyimpan perubahan data ke penyimpanan. */
         void save(Item item);
 
-        /** Mencari atau memuat data (find by id). */
+        /** Mencari satu data berdasarkan ID. */
         Optional<Item> findById(String id);
 
-        /** Mencari atau memuat data (find all). */
+        /** Mengambil seluruh data yang tersimpan. */
         List<Item> findAll();
 
-        /** Mencari atau memuat data (find by jenis). */
+        /** Mengambil laporan berdasarkan jenisnya. */
         List<Item> findByJenis(JenisLaporan jenis);
 
-        /** Mencari atau memuat data (find by status). */
+        /** Mengambil data yang memiliki status tertentu. */
         List<Item> findByStatus(StatusItem status);
 
         /**
@@ -80,7 +80,7 @@ public final class Repositories {
         /** Memperbarui data atau tampilan (update status). */
         void updateStatus(String id, StatusItem status);
 
-        /** Menghapus data (delete by id). */
+        /** Menghapus data berdasarkan ID. */
         boolean deleteById(String id);
     }
 
@@ -89,16 +89,16 @@ public final class Repositories {
      */
     public interface KlaimRepository {
 
-        /** Menyimpan data (save). */
+        /** Menyimpan perubahan data ke penyimpanan. */
         void save(Klaim klaim);
 
-        /** Mencari atau memuat data (find by id). */
+        /** Mencari satu data berdasarkan ID. */
         Optional<Klaim> findById(String id);
 
-        /** Mencari atau memuat data (find all). */
+        /** Mengambil seluruh data yang tersimpan. */
         List<Klaim> findAll();
 
-        /** Mencari atau memuat data (find by pengklaim). */
+        /** Mengambil klaim berdasarkan identitas pengklaim. */
         List<Klaim> findByPengklaim(String nomorIdentitas);
 
         /**
@@ -120,7 +120,7 @@ public final class Repositories {
         /** Memperbarui data atau tampilan (update status). */
         void updateStatus(String id, StatusKlaim status);
 
-        /** Menghapus data (delete). */
+        /** Menghapus data dari penyimpanan. */
         void delete(String id);
     }
 
@@ -129,25 +129,25 @@ public final class Repositories {
      */
     public interface NotificationRepository {
 
-        /** Menyimpan data (save). */
+        /** Menyimpan perubahan data ke penyimpanan. */
         void save(Notification notification);
 
-        /** Mencari atau memuat data (find by id). */
+        /** Mencari satu data berdasarkan ID. */
         Optional<Notification> findById(String id);
 
-        /** Mencari atau memuat data (find by penerima). */
+        /** Mengambil notifikasi berdasarkan identitas penerima. */
         List<Notification> findByPenerima(String nomorIdentitas);
 
-        /** Menjalankan fungsi count belum dibaca. */
+        /** Menghitung notifikasi yang belum dibaca. */
         int countBelumDibaca(String nomorIdentitas);
 
-        /** Menjalankan fungsi mark as read. */
+        /** Menandai notifikasi sebagai sudah dibaca. */
         void markAsRead(String id, String nomorIdentitas);
 
-        /** Menjalankan fungsi mark all as read. */
+        /** Menandai seluruh notifikasi pengguna sebagai sudah dibaca. */
         void markAllAsRead(String nomorIdentitas);
 
-        /** Menjalankan fungsi mark as read. */
+        /** Menandai notifikasi sebagai sudah dibaca. */
         @Deprecated
         void markAsRead(String id);
     }
@@ -157,13 +157,13 @@ public final class Repositories {
      */
     public interface PosRepository {
 
-        /** Menyimpan data (save). */
+        /** Menyimpan perubahan data ke penyimpanan. */
         void save(PosPenyimpanan pos);
 
-        /** Mencari atau memuat data (find by id). */
+        /** Mencari satu data berdasarkan ID. */
         Optional<PosPenyimpanan> findById(String id);
 
-        /** Mencari atau memuat data (find all). */
+        /** Mengambil seluruh data yang tersimpan. */
         List<PosPenyimpanan> findAll();
 
         /**
@@ -182,13 +182,13 @@ public final class Repositories {
      */
     public interface PetugasAuditRepository {
 
-        /** Menyimpan data (simpan log). */
+        /** Menyimpan catatan tindakan ke riwayat audit. */
         void simpanLog(String itemId, String aksi, String pelaku);
 
-        /** Mencari atau memuat data (ambil log). */
+        /** Mengambil riwayat tindakan untuk barang. */
         List<String> ambilLog(String itemId);
 
-        /** Menyimpan data (simpan serah terima). */
+        /** Menyimpan informasi serah terima barang. */
         void simpanSerahTerima(String itemId, String namaPenerima, LocalDate tanggal, String nipPetugas);
     }
 
@@ -197,13 +197,13 @@ public final class Repositories {
      */
     public interface UserRepository extends Repository<User, String> {
 
-        /** Mencari atau memuat data (find by email). */
+        /** Mencari akun berdasarkan alamat email. */
         Optional<User> findByEmail(String email);
 
-        /** Menjalankan fungsi exists by email. */
+        /** Memeriksa apakah email sudah digunakan akun lain. */
         boolean existsByEmail(String email);
 
-        /** Menjalankan fungsi exists by nomor identitas. */
+        /** Memeriksa apakah nomor identitas sudah terdaftar. */
         boolean existsByNomorIdentitas(String nomorIdentitas);
 
         /**

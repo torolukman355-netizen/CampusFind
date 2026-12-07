@@ -46,17 +46,17 @@ public enum HakAkses {
         this.label = label;
     }
 
-    /** Mengambil label. */
+    /** Mengembalikan label yang ditampilkan kepada pengguna. */
     public String getLabel() {
         return label;
     }
 
-    /** Mengambil deskripsi. */
+    /** Mengembalikan deskripsi barang. */
     public String getDeskripsi() {
         return label;
     }
 
-    /** Mengembalikan representasi teks dari objek ini. */
+    /** Membuat representasi teks untuk objek ini. */
     @Override
     public String toString() {
         return label;

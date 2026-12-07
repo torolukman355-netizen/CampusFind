@@ -121,7 +121,7 @@ public class TemuanPage extends ResponsivePage {
         loadDataAsync();
     }
 
-    /** Membangun atau menyiapkan create header panel. */
+    /** Membuat bagian judul dan ringkasan halaman temuan. */
     private JPanel createHeaderPanel() {
         JPanel panel = new JPanel(new BorderLayout(16, 8));
         panel.setOpaque(false);
@@ -169,7 +169,7 @@ public class TemuanPage extends ResponsivePage {
         return panel;
     }
 
-    /** Membangun atau menyiapkan create category pills panel. */
+    /** Membuat pilihan kategori berbentuk label tombol. */
     private JPanel createCategoryPillsPanel() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         panel.setOpaque(false);
@@ -193,7 +193,7 @@ public class TemuanPage extends ResponsivePage {
         return panel;
     }
 
-    /** Membangun atau menyiapkan create category button. */
+    /** Membuat tombol filter untuk satu kategori barang. */
     private JButton createCategoryButton(String key, String label) {
         JButton btn = new JButton(label) {
             @Override
@@ -243,7 +243,7 @@ public class TemuanPage extends ResponsivePage {
         }
     }
 
-    /** Membangun atau menyiapkan create sub filter row. */
+    /** Membuat baris filter tambahan untuk daftar barang. */
     private JPanel createSubFilterRow() {
         JPanel row = new JPanel(new BorderLayout(16, 0));
         row.setOpaque(false);
@@ -299,7 +299,7 @@ public class TemuanPage extends ResponsivePage {
         return row;
     }
 
-    /** Membangun atau menyiapkan create type segment button. */
+    /** Membuat tombol filter berdasarkan jenis laporan. */
     private JButton createTypeSegmentButton(String text, String typeKey) {
         JButton btn = new JButton(text) {
             @Override
@@ -338,7 +338,7 @@ public class TemuanPage extends ResponsivePage {
         return btn;
     }
 
-    /** Menjalankan fungsi on content width changed. */
+    /** Menata ulang tampilan ketika lebar halaman berubah. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         if (headerPanel != null) {
@@ -356,7 +356,7 @@ public class TemuanPage extends ResponsivePage {
         repaint();
     }
 
-    /** Mencari atau memuat data (load data async). */
+    /** Memuat data klaim di latar belakang agar dialog tetap responsif. */
     private void loadDataAsync() {
         SwingWorker<List<Item>, Void> worker = new SwingWorker<>() {
             @Override
@@ -385,7 +385,7 @@ public class TemuanPage extends ResponsivePage {
         worker.execute();
     }
 
-    /** Menjalankan fungsi apply filter and search. */
+    /** Menerapkan pilihan filter dan kata kunci pencarian ke daftar barang. */
     private void applyFilterAndSearch() {
         String query = (searchField != null) ? searchField.getText().trim().toLowerCase() : "";
         if (query.startsWith("🔍")) {
@@ -451,7 +451,7 @@ public class TemuanPage extends ResponsivePage {
         renderItems(filtered, getCurrentContentWidth());
     }
 
-    /** Menjalankan fungsi render items. */
+    /** Menampilkan kartu untuk daftar barang yang ditemukan. */
     private void renderItems(List<Item> items, int contentWidth) {
         cardsGridContainer.removeAll();
 
@@ -502,7 +502,7 @@ public class TemuanPage extends ResponsivePage {
         }
     }
 
-    /** Menjalankan fungsi render empty. */
+    /** Menampilkan petunjuk saat tidak ada barang yang sesuai filter. */
     private void renderEmpty() {
         cardsGridContainer.removeAll();
 

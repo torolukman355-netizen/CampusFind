@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+/** Pengujian perilaku dan kasus penting pada ItemFactory. */
 @DisplayName("Pengujian ItemFactory")
 class ItemFactoryTest {
 

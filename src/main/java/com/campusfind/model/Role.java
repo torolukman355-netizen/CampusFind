@@ -30,7 +30,7 @@ public enum Role {
         this.hakAkses = Collections.unmodifiableSet(hak);
     }
 
-    /** Menjalankan fungsi hak mahasiswa. */
+    /** Mengembalikan daftar hak akses bawaan mahasiswa. */
     private static HakAkses[] hakMahasiswa() {
         return new HakAkses[]{
                 HakAkses.LIHAT_TEMUAN,
@@ -41,7 +41,7 @@ public enum Role {
         };
     }
 
-    /** Menjalankan fungsi hak petugas. */
+    /** Mengembalikan daftar hak akses bawaan petugas. */
     private static HakAkses[] hakPetugas() {
         return new HakAkses[]{
                 HakAkses.LIHAT_TEMUAN,
@@ -61,7 +61,7 @@ public enum Role {
         };
     }
 
-    /** Menjalankan fungsi hak admin. */
+    /** Mengembalikan daftar hak akses bawaan administrator. */
     private static HakAkses[] hakAdmin() {
         EnumSet<HakAkses> hak = EnumSet.noneOf(HakAkses.class);
         Collections.addAll(hak, hakPetugas());
@@ -72,7 +72,7 @@ public enum Role {
         return hak.toArray(new HakAkses[0]);
     }
 
-    /** Mengambil label. */
+    /** Mengembalikan label yang ditampilkan kepada pengguna. */
     public String getLabel() {
         return label;
     }
@@ -107,7 +107,7 @@ public enum Role {
         return MAHASISWA;
     }
 
-    /** Mengembalikan representasi teks dari objek ini. */
+    /** Membuat representasi teks untuk objek ini. */
     @Override
     public String toString() {
         return label;

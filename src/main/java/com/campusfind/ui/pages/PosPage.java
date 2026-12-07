@@ -24,6 +24,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.util.List;
 
+/** Halaman untuk melihat dan mengelola daftar pos penyimpanan. */
 public class PosPage extends ResponsivePage {
 
     /** Membuat instance SuppressWarnings. */
@@ -67,7 +68,7 @@ public class PosPage extends ResponsivePage {
         loadPosList();
     }
 
-    /** Menjalankan fungsi on content width changed. */
+    /** Menata ulang tampilan ketika lebar halaman berubah. */
     @Override
     protected void onContentWidthChanged(int contentWidth) {
         header.updateWidth(contentWidth);
@@ -76,7 +77,7 @@ public class PosPage extends ResponsivePage {
         repaint();
     }
 
-    /** Membangun atau menyiapkan create info card. */
+    /** Membuat kartu informasi pos penyimpanan. */
     private RoundedPanel createInfoCard() {
         RoundedPanel card = new RoundedPanel(new BorderLayout(14, 0), Theme.CARD_BACKGROUND, Theme.CARD_BORDER, Theme.CARD_RADIUS);
         card.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
@@ -106,7 +107,7 @@ public class PosPage extends ResponsivePage {
         return card;
     }
 
-    /** Mencari atau memuat data (load pos list). */
+    /** Memuat ulang daftar pos penyimpanan dari layanan. */
     private void loadPosList() {
         posListContainer.removeAll();
         List<PosPenyimpanan> list = posService.findAll();

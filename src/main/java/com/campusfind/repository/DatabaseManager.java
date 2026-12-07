@@ -125,7 +125,7 @@ public class DatabaseManager {
 
     // ── Private helpers ──────────────────────────────────────────────────
 
-    /** Menjalankan fungsi query database version. */
+    /** Mengambil versi PostgreSQL yang sedang terhubung. */
     private static String queryDatabaseVersion(Connection connection) {
         try (Statement statement = connection.createStatement();
              ResultSet rs = statement.executeQuery("SELECT version()")) {
@@ -136,7 +136,7 @@ public class DatabaseManager {
         }
     }
 
-    /** Mencari atau memuat data (load config). */
+    /** Membaca konfigurasi koneksi database dari berkas dan lingkungan. */
     private static Properties loadConfig() {
         Properties props = new Properties();
 
@@ -159,7 +159,7 @@ public class DatabaseManager {
         return props;
     }
 
-    /** Menjalankan fungsi apply env. */
+    /** Menerapkan nilai konfigurasi koneksi yang tersedia di environment. */
     private static void applyEnv(Properties props, String key, String... envNames) {
         for (String envName : envNames) {
             String value = System.getenv(envName);

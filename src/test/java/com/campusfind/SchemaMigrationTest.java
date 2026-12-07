@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pengujian perilaku dan kasus penting pada SchemaMigration. */
 @DisplayName("Pengujian Migrasi Skema DataStore (schemaVersion 1 -> 2)")
 class SchemaMigrationTest {
 

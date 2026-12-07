@@ -41,6 +41,7 @@ import java.time.Clock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/** Titik masuk aplikasi: menyiapkan database, layanan, dan jendela utama CampusFind. */
 public class App {
 
     private static final Logger LOG = Logger.getLogger(App.class.getName());

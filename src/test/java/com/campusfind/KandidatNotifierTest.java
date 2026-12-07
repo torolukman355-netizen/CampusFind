@@ -34,6 +34,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pengujian perilaku dan kasus penting pada KandidatNotifier. */
 @DisplayName("Pengujian KandidatNotifier (Notifikasi Otomatis US-026)")
 class KandidatNotifierTest {
 

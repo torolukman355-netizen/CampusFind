@@ -38,7 +38,7 @@ public class JdbcPosRepository implements PosRepository {
         this.databaseManager = Objects.requireNonNull(databaseManager, "databaseManager");
     }
 
-    /** Menyimpan data (save). */
+    /** Menyimpan perubahan data ke penyimpanan. */
     @Override
     public void save(PosPenyimpanan pos) {
         Objects.requireNonNull(pos, "pos");
@@ -55,7 +55,7 @@ public class JdbcPosRepository implements PosRepository {
         }
     }
 
-    /** Mencari atau memuat data (find by id). */
+    /** Mencari satu data berdasarkan ID. */
     @Override
     public Optional<PosPenyimpanan> findById(String id) {
         String sql = "SELECT " + COLUMNS + " FROM pos WHERE id = ?";
@@ -70,7 +70,7 @@ public class JdbcPosRepository implements PosRepository {
         }
     }
 
-    /** Mencari atau memuat data (find all). */
+    /** Mengambil seluruh data yang tersimpan. */
     @Override
     public List<PosPenyimpanan> findAll() {
         String sql = "SELECT " + COLUMNS + " FROM pos ORDER BY id ASC";
@@ -87,7 +87,7 @@ public class JdbcPosRepository implements PosRepository {
         }
     }
 
-    /** Menjalankan fungsi exists by nama. */
+    /** Memeriksa apakah pos dengan nama tersebut sudah terdaftar. */
     @Override
     public boolean existsByNama(String nama) {
         if (nama == null) {
@@ -105,7 +105,7 @@ public class JdbcPosRepository implements PosRepository {
         }
     }
 
-    /** Menjalankan fungsi next id. */
+    /** Membuat ID berikutnya yang belum digunakan. */
     @Override
     public String nextId() {
         String floorSql = """
@@ -117,7 +117,7 @@ public class JdbcPosRepository implements PosRepository {
         return String.format("POS-%04d", next);
     }
 
-    /** Memproses dan mengolah map. */
+    /** Mengubah satu baris hasil database menjadi objek aplikasi. */
     private PosPenyimpanan map(ResultSet rs) throws SQLException {
         return new PosPenyimpanan(
                 rs.getString("id"),

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pengujian perilaku dan kasus penting pada KlaimStatusFormatter. */
 @DisplayName("Pengujian KlaimStatusFormatter (Adapter Status Gabungan Teman)")
 class KlaimStatusFormatterTest {
 

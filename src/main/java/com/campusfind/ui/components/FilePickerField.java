@@ -23,6 +23,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
 
+/** Komponen formulir untuk memilih dan menampilkan berkas. */
 public class FilePickerField extends JPanel {
 
     private File selectedFile;
@@ -165,13 +166,13 @@ public class FilePickerField extends JPanel {
         updateDisplay();
     }
 
-    /** Mengatur has error. */
+    /** Mengatur apakah kolom harus menampilkan kondisi error. */
     public void setHasError(boolean hasError) {
         this.hasError = hasError;
         repaint();
     }
 
-    /** Memeriksa apakah has error. */
+    /** Memeriksa apakah kolom sedang menampilkan kondisi error. */
     public boolean isHasError() {
         return hasError;
     }

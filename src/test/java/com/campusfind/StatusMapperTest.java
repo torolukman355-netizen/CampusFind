@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/** Pengujian perilaku dan kasus penting pada StatusMapper. */
 @DisplayName("Pengujian StatusMapper (Adapter Integrasi Status Teman)")
 class StatusMapperTest {
 

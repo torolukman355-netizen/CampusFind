@@ -12,6 +12,7 @@ import java.awt.Insets;
 import java.awt.LayoutManager;
 import java.awt.RenderingHints;
 
+/** Panel Swing dengan latar dan tepi membulat. */
 public class RoundedPanel extends JPanel {
 
     private Color backgroundColor;

@@ -54,7 +54,7 @@ public final class Icons {
         /** Menggambar komponen beserta seluruh elemennya. */
         protected abstract void paint(Graphics2D g2, float s);
 
-        /** Menjalankan fungsi stroke width. */
+        /** Mengatur ketebalan garis tepi komponen. */
         protected float strokeWidth() {
             return 1.3f;
         }
@@ -79,7 +79,7 @@ public final class Icons {
             super(size, color, 16.0f);
         }
 
-        /** Menjalankan fungsi stroke width. */
+        /** Mengatur ketebalan garis tepi komponen. */
         @Override
         protected float strokeWidth() {
             return 1.6f;
@@ -104,7 +104,7 @@ public final class Icons {
             super(size, color, 14.0f);
         }
 
-        /** Menjalankan fungsi stroke width. */
+        /** Mengatur ketebalan garis tepi komponen. */
         @Override
         protected float strokeWidth() {
             return 1.8f;
@@ -128,7 +128,7 @@ public final class Icons {
             super(size, color, 16.0f);
         }
 
-        /** Menjalankan fungsi stroke width. */
+        /** Mengatur ketebalan garis tepi komponen. */
         @Override
         protected float strokeWidth() {
             return 1.5f;
@@ -176,7 +176,7 @@ public final class Icons {
             super(size, color, 20.0f);
         }
 
-        /** Menjalankan fungsi stroke width. */
+        /** Mengatur ketebalan garis tepi komponen. */
         @Override
         protected float strokeWidth() {
             return 2.0f;
@@ -204,7 +204,7 @@ public final class Icons {
             super(size, color, 16.0f);
         }
 
-        /** Menjalankan fungsi stroke width. */
+        /** Mengatur ketebalan garis tepi komponen. */
         @Override
         protected float strokeWidth() {
             return 1.2f;

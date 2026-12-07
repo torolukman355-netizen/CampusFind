@@ -1,5 +1,6 @@
 package com.campusfind.model;
 
+/** Daftar status yang menggambarkan tahapan penanganan laporan barang. */
 public enum StatusItem {
     /** Membuat instance DILAPORKAN. */
     DILAPORKAN("Dilaporkan"),
@@ -20,7 +21,7 @@ public enum StatusItem {
         this.label = label;
     }
 
-    /** Mengambil label. */
+    /** Mengembalikan label yang ditampilkan kepada pengguna. */
     public String getLabel() {
         return label;
     }
@@ -37,7 +38,7 @@ public enum StatusItem {
         };
     }
 
-    /** Menjalankan fungsi berikutnya. */
+    /** Mengembalikan status berikutnya dalam alur penanganan barang. */
     public StatusItem berikutnya() {
         return switch (this) {
             case DILAPORKAN -> DIVERIFIKASI;

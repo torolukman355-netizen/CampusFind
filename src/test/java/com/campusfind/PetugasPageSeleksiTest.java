@@ -38,6 +38,7 @@ import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Pengujian perilaku dan kasus penting pada PetugasPageSeleksi. */
 @DisplayName("Pemilihan baris tabel Panel Petugas")
 class PetugasPageSeleksiTest {
 

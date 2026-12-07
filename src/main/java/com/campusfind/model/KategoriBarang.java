@@ -18,7 +18,7 @@ public enum KategoriBarang implements Serializable {
         this.label = label;
     }
 
-    /** Mengambil label. */
+    /** Mengembalikan label yang ditampilkan kepada pengguna. */
     public String getLabel() {
         return label;
     }

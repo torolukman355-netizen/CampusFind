@@ -55,7 +55,7 @@ public final class FileRepositories {
             this.dataStore = dataStore;
         }
 
-        /** Menyimpan data (save). */
+        /** Menyimpan perubahan data ke penyimpanan. */
         @Override
         public void save(Item item) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -64,14 +64,14 @@ public final class FileRepositories {
             LOG.fine("Item disimpan: " + item.getId());
         }
 
-        /** Mencari atau memuat data (find by id). */
+        /** Mencari satu data berdasarkan ID. */
         @Override
         public Optional<Item> findById(String id) {
             DataSnapshot snap = dataStore.getSnapshot();
             return Optional.ofNullable(snap.getItems().get(id));
         }
 
-        /** Mencari atau memuat data (find all). */
+        /** Mengambil seluruh data yang tersimpan. */
         @Override
         public List<Item> findAll() {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -80,7 +80,7 @@ public final class FileRepositories {
             return List.copyOf(all);
         }
 
-        /** Mencari atau memuat data (find by jenis). */
+        /** Mengambil laporan berdasarkan jenisnya. */
         @Override
         public List<Item> findByJenis(JenisLaporan jenis) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -93,7 +93,7 @@ public final class FileRepositories {
             return List.copyOf(result);
         }
 
-        /** Mencari atau memuat data (find by status). */
+        /** Mengambil data yang memiliki status tertentu. */
         @Override
         public List<Item> findByStatus(StatusItem status) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -106,7 +106,7 @@ public final class FileRepositories {
             return List.copyOf(result);
         }
 
-        /** Mencari atau memuat data (search). */
+        /** Mencari data yang sesuai dengan kata kunci. */
         @Override
         public List<Item> search(String query) {
             if (query == null || query.isBlank()) {
@@ -125,7 +125,7 @@ public final class FileRepositories {
             return List.copyOf(result);
         }
 
-        /** Menjalankan fungsi next id. */
+        /** Membuat ID berikutnya yang belum digunakan. */
         @Override
         public String nextId() {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -149,7 +149,7 @@ public final class FileRepositories {
             }
         }
 
-        /** Menghapus data (delete by id). */
+        /** Menghapus data berdasarkan ID. */
         @Override
         public boolean deleteById(String id) {
             if (id == null || id.isBlank()) {
@@ -165,7 +165,7 @@ public final class FileRepositories {
             return false;
         }
 
-        /** Menjalankan fungsi contains ignore case. */
+        /** Memeriksa apakah teks memuat kata kunci tanpa membedakan huruf besar kecil. */
         private boolean containsIgnoreCase(String text, String lowerQuery) {
             return text != null && text.toLowerCase().contains(lowerQuery);
         }
@@ -186,13 +186,13 @@ public final class FileRepositories {
             this.dataStore = dataStore;
         }
 
-        /** Memeriksa apakah aktif. */
+        /** Memeriksa apakah akun atau data ini berstatus aktif. */
         private boolean isAktif(StatusKlaim status) {
             return status == StatusKlaim.DIAJUKAN
                     || status == StatusKlaim.DISETUJUI;
         }
 
-        /** Menyimpan data (save). */
+        /** Menyimpan perubahan data ke penyimpanan. */
         @Override
         public void save(Klaim klaim) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -207,21 +207,21 @@ public final class FileRepositories {
             LOG.fine("Klaim disimpan: " + klaim.getId());
         }
 
-        /** Mencari atau memuat data (find by id). */
+        /** Mencari satu data berdasarkan ID. */
         @Override
         public Optional<Klaim> findById(String id) {
             DataSnapshot snap = dataStore.getSnapshot();
             return Optional.ofNullable(snap.getKlaim().get(id));
         }
 
-        /** Mencari atau memuat data (find all). */
+        /** Mengambil seluruh data yang tersimpan. */
         @Override
         public List<Klaim> findAll() {
             DataSnapshot snap = dataStore.getSnapshot();
             return List.copyOf(snap.getKlaim().values());
         }
 
-        /** Mencari atau memuat data (find by pengklaim). */
+        /** Mengambil klaim berdasarkan identitas pengklaim. */
         @Override
         public List<Klaim> findByPengklaim(String nomorIdentitas) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -234,7 +234,7 @@ public final class FileRepositories {
             return List.copyOf(result);
         }
 
-        /** Mencari atau memuat data (find by item id). */
+        /** Mengambil klaim yang terkait dengan ID barang. */
         @Override
         public List<Klaim> findByItemId(String itemId) {
             if (itemId == null || itemId.isBlank()) {
@@ -250,7 +250,7 @@ public final class FileRepositories {
             return List.copyOf(result);
         }
 
-        /** Mencari atau memuat data (find aktif by item id). */
+        /** Mengambil klaim aktif untuk ID barang tertentu. */
         @Override
         public Optional<Klaim> findAktifByItemId(String itemId) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -262,7 +262,7 @@ public final class FileRepositories {
             return Optional.ofNullable(snap.getKlaim().get(klaimId));
         }
 
-        /** Menjalankan fungsi next id. */
+        /** Membuat ID berikutnya yang belum digunakan. */
         @Override
         public String nextId(int tahun) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -303,7 +303,7 @@ public final class FileRepositories {
             }
         }
 
-        /** Menghapus data (delete). */
+        /** Menghapus data dari penyimpanan. */
         @Override
         public void delete(String id) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -333,7 +333,7 @@ public final class FileRepositories {
             this.dataStore = dataStore;
         }
 
-        /** Menyimpan data (save). */
+        /** Menyimpan perubahan data ke penyimpanan. */
         @Override
         public void save(Notification notification) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -342,7 +342,7 @@ public final class FileRepositories {
             LOG.fine("Notifikasi disimpan: " + notification.getId());
         }
 
-        /** Mencari atau memuat data (find by id). */
+        /** Mencari satu data berdasarkan ID. */
         @Override
         public Optional<Notification> findById(String id) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -354,7 +354,7 @@ public final class FileRepositories {
             return Optional.empty();
         }
 
-        /** Mencari atau memuat data (find by penerima). */
+        /** Mengambil notifikasi berdasarkan identitas penerima. */
         @Override
         public List<Notification> findByPenerima(String nomorIdentitas) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -367,7 +367,7 @@ public final class FileRepositories {
             return List.copyOf(result);
         }
 
-        /** Menjalankan fungsi count belum dibaca. */
+        /** Menghitung notifikasi yang belum dibaca. */
         @Override
         public int countBelumDibaca(String nomorIdentitas) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -380,7 +380,7 @@ public final class FileRepositories {
             return count;
         }
 
-        /** Menjalankan fungsi mark as read. */
+        /** Menandai notifikasi sebagai sudah dibaca. */
         @Override
         public void markAsRead(String id, String nomorIdentitas) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -397,7 +397,7 @@ public final class FileRepositories {
             }
         }
 
-        /** Menjalankan fungsi mark all as read. */
+        /** Menandai seluruh notifikasi pengguna sebagai sudah dibaca. */
         @Override
         public void markAllAsRead(String nomorIdentitas) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -414,7 +414,7 @@ public final class FileRepositories {
             }
         }
 
-        /** Menjalankan fungsi mark as read. */
+        /** Menandai notifikasi sebagai sudah dibaca. */
         @Override
         @Deprecated
         public void markAsRead(String id) {
@@ -443,7 +443,7 @@ public final class FileRepositories {
             this.dataStore = Objects.requireNonNull(dataStore, "dataStore");
         }
 
-        /** Menyimpan data (simpan log). */
+        /** Menyimpan catatan tindakan ke riwayat audit. */
         @Override
         public void simpanLog(String itemId, String aksi, String pelaku) {
             dataStore.runAtomically(() -> {
@@ -454,7 +454,7 @@ public final class FileRepositories {
             });
         }
 
-        /** Mencari atau memuat data (ambil log). */
+        /** Mengambil riwayat tindakan untuk barang. */
         @Override
         public List<String> ambilLog(String itemId) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -462,7 +462,7 @@ public final class FileRepositories {
             return logs == null ? List.of() : List.copyOf(logs);
         }
 
-        /** Menyimpan data (simpan serah terima). */
+        /** Menyimpan informasi serah terima barang. */
         @Override
         public void simpanSerahTerima(String itemId, String namaPenerima, LocalDate tanggal, String nipPetugas) {
             dataStore.runAtomically(() -> {
@@ -489,7 +489,7 @@ public final class FileRepositories {
             this.dataStore = dataStore;
         }
 
-        /** Menyimpan data (save). */
+        /** Menyimpan perubahan data ke penyimpanan. */
         @Override
         public void save(PosPenyimpanan pos) {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -498,21 +498,21 @@ public final class FileRepositories {
             LOG.fine("PosPenyimpanan disimpan: " + pos.getId());
         }
 
-        /** Mencari atau memuat data (find by id). */
+        /** Mencari satu data berdasarkan ID. */
         @Override
         public Optional<PosPenyimpanan> findById(String id) {
             DataSnapshot snap = dataStore.getSnapshot();
             return Optional.ofNullable(snap.getPos().get(id));
         }
 
-        /** Mencari atau memuat data (find all). */
+        /** Mengambil seluruh data yang tersimpan. */
         @Override
         public List<PosPenyimpanan> findAll() {
             DataSnapshot snap = dataStore.getSnapshot();
             return List.copyOf(snap.getPos().values());
         }
 
-        /** Menjalankan fungsi exists by nama. */
+        /** Memeriksa apakah pos dengan nama tersebut sudah terdaftar. */
         @Override
         public boolean existsByNama(String nama) {
             if (nama == null) {
@@ -528,7 +528,7 @@ public final class FileRepositories {
             return false;
         }
 
-        /** Menjalankan fungsi next id. */
+        /** Membuat ID berikutnya yang belum digunakan. */
         @Override
         public String nextId() {
             DataSnapshot snap = dataStore.getSnapshot();
@@ -546,7 +546,7 @@ public final class FileRepositories {
 
         private final Map<String, User> userMap = Collections.synchronizedMap(new LinkedHashMap<>());
 
-        /** Menyimpan data (save). */
+        /** Menyimpan perubahan data ke penyimpanan. */
         @Override
         public User save(User user) {
             Objects.requireNonNull(user, "user tidak boleh null");
@@ -563,14 +563,14 @@ public final class FileRepositories {
             return user;
         }
 
-        /** Mencari atau memuat data (find by id). */
+        /** Mencari satu data berdasarkan ID. */
         @Override
         public Optional<User> findById(String nomorIdentitas) {
             if (nomorIdentitas == null) return Optional.empty();
             return Optional.ofNullable(userMap.get(nomorIdentitas.trim()));
         }
 
-        /** Mencari atau memuat data (find by email). */
+        /** Mencari akun berdasarkan alamat email. */
         @Override
         public Optional<User> findByEmail(String email) {
             if (email == null) return Optional.empty();
@@ -580,26 +580,26 @@ public final class FileRepositories {
                     .findFirst();
         }
 
-        /** Mencari atau memuat data (find all). */
+        /** Mengambil seluruh data yang tersimpan. */
         @Override
         public List<User> findAll() {
             return List.copyOf(userMap.values());
         }
 
-        /** Menghapus data (delete by id). */
+        /** Menghapus data berdasarkan ID. */
         @Override
         public boolean deleteById(String nomorIdentitas) {
             if (nomorIdentitas == null) return false;
             return userMap.remove(nomorIdentitas.trim()) != null;
         }
 
-        /** Menjalankan fungsi exists by email. */
+        /** Memeriksa apakah email sudah digunakan akun lain. */
         @Override
         public boolean existsByEmail(String email) {
             return findByEmail(email).isPresent();
         }
 
-        /** Menjalankan fungsi exists by nomor identitas. */
+        /** Memeriksa apakah nomor identitas sudah terdaftar. */
         @Override
         public boolean existsByNomorIdentitas(String nomorIdentitas) {
             return findById(nomorIdentitas).isPresent();

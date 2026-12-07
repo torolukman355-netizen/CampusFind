@@ -46,7 +46,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
         this.databaseManager = Objects.requireNonNull(databaseManager, "databaseManager");
     }
 
-    /** Menyimpan data (save). */
+    /** Menyimpan perubahan data ke penyimpanan. */
     @Override
     public void save(Notification notification) {
         Objects.requireNonNull(notification, "notification");
@@ -68,7 +68,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
         }
     }
 
-    /** Mencari atau memuat data (find by id). */
+    /** Mencari satu data berdasarkan ID. */
     @Override
     public Optional<Notification> findById(String id) {
         String sql = "SELECT " + COLUMNS + " FROM notifications WHERE id = ?";
@@ -83,7 +83,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
         }
     }
 
-    /** Mencari atau memuat data (find by penerima). */
+    /** Mengambil notifikasi berdasarkan identitas penerima. */
     @Override
     public List<Notification> findByPenerima(String nomorIdentitas) {
         String sql = "SELECT " + COLUMNS + """
@@ -106,7 +106,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
         }
     }
 
-    /** Menjalankan fungsi count belum dibaca. */
+    /** Menghitung notifikasi yang belum dibaca. */
     @Override
     public int countBelumDibaca(String nomorIdentitas) {
         String sql = """
@@ -124,7 +124,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
         }
     }
 
-    /** Menjalankan fungsi mark as read. */
+    /** Menandai notifikasi sebagai sudah dibaca. */
     @Override
     public void markAsRead(String id, String nomorIdentitas) {
         String sql = "SELECT penerima_nomor_identitas FROM notifications WHERE id = ?";
@@ -154,7 +154,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
         }
     }
 
-    /** Menjalankan fungsi mark all as read. */
+    /** Menandai seluruh notifikasi pengguna sebagai sudah dibaca. */
     @Override
     public void markAllAsRead(String nomorIdentitas) {
         String sql = """
@@ -170,7 +170,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
         }
     }
 
-    /** Menjalankan fungsi mark as read. */
+    /** Menandai notifikasi sebagai sudah dibaca. */
     @Override
     @Deprecated
     public void markAsRead(String id) {
@@ -184,7 +184,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
         }
     }
 
-    /** Memproses dan mengolah map. */
+    /** Mengubah satu baris hasil database menjadi objek aplikasi. */
     private Notification map(ResultSet rs) throws SQLException {
         NotificationType tipe = JdbcSupport.enumOr(NotificationType.class,
                 rs.getString("tipe"), NotificationType.KLAIM_DITERIMA);

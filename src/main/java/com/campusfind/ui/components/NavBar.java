@@ -31,6 +31,7 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+/** Bilah navigasi utama dan menu akun pengguna. */
 public class NavBar extends JPanel {
 
     private final NavigationController controller;
@@ -64,7 +65,7 @@ public class NavBar extends JPanel {
         });
     }
 
-    /** Membangun atau menyiapkan init components. */
+    /** Membuat dan mengatur komponen antarmuka halaman. */
     private void initComponents() {
         leftBrandPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 16));
         leftBrandPanel.setOpaque(false);

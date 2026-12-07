@@ -86,7 +86,7 @@ public final class MigrateFileDataToDatabase {
         }
     }
 
-    /** Menjalankan fungsi database sudah berisi. */
+    /** Memeriksa apakah database sudah memiliki data. */
     private static boolean databaseSudahBerisi(DatabaseManager databaseManager) {
         String sql = """
                 SELECT (SELECT COUNT(*) FROM pos)

@@ -32,7 +32,7 @@ public class StatistikService {
     private static final DateTimeFormatter MONTH_LABEL_FMT =
             DateTimeFormatter.ofPattern("MMM yyyy", Locale.forLanguageTag("id-ID"));
 
-    /** Memproses dan mengolah hitung per kategori. */
+    /** Menghitung jumlah laporan untuk setiap kategori barang. */
     public Map<KategoriBarang, Long> hitungPerKategori(List<Item> items) {
         Map<KategoriBarang, Long> hasil = new EnumMap<>(KategoriBarang.class);
         for (KategoriBarang kategori : KategoriBarang.values()) {
@@ -49,7 +49,7 @@ public class StatistikService {
         return hasil;
     }
 
-    /** Memproses dan mengolah hitung per bulan. */
+    /** Menghitung jumlah laporan per bulan kejadian. */
     public Map<String, Long> hitungPerBulan(List<Item> items) {
         if (items == null || items.isEmpty()) {
             return Collections.emptyMap();
@@ -69,7 +69,7 @@ public class StatistikService {
         return hasil;
     }
 
-    /** Memproses dan mengolah hitung per jenis. */
+    /** Menghitung jumlah laporan hilang atau temuan sesuai jenis yang diminta. */
     public long hitungPerJenis(List<Item> items, JenisLaporan jenis) {
         if (items == null || jenis == null) {
             return 0L;
@@ -137,7 +137,7 @@ public class StatistikService {
         return jumlahSelesai == 0 ? 0.0 : (double) totalJam / jumlahSelesai;
     }
 
-    /** Memproses dan mengolah format rata rata waktu pengembalian. */
+    /** Mengubah rata-rata waktu pengembalian menjadi teks jam atau hari. */
     public String formatRataRataWaktuPengembalian(List<Item> items, List<Klaim> daftarKlaim) {
         double rataJam = hitungRataRataWaktuPengembalianJam(items, daftarKlaim);
         if (rataJam <= 0.0) {
@@ -150,7 +150,7 @@ public class StatistikService {
         return String.format(Locale.US, "%.1f hari", hari);
     }
 
-    /** Menjalankan fungsi peta tanggal serah terima. */
+    /** Memetakan ID barang ke tanggal serah terima klaimnya. */
     private Map<String, LocalDate> petaTanggalSerahTerima(List<Klaim> daftarKlaim) {
         Map<String, LocalDate> hasil = new HashMap<>();
         if (daftarKlaim == null) {
@@ -165,7 +165,7 @@ public class StatistikService {
         return hasil;
     }
 
-    /** Menjalankan fungsi ekstrak bulan. */
+    /** Mengambil bulan kejadian, atau bulan pembuatan jika tanggal kejadian kosong. */
     private YearMonth ekstrakBulan(Item item) {
         if (item.getTanggalKejadian() != null) {
             return YearMonth.from(item.getTanggalKejadian());
@@ -221,7 +221,7 @@ public class StatistikService {
         return outputFile;
     }
 
-    /** Menjalankan fungsi csv escape. */
+    /** Mengapit dan menggandakan tanda kutip agar teks aman ditulis ke CSV. */
     private static String csvEscape(String value) {
         if (value == null) {
             return "";

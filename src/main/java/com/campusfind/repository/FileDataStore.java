@@ -141,7 +141,7 @@ public class FileDataStore {
 
     // ── Private helpers ──────────────────────────────────────────────────
 
-    /** Membangun atau menyiapkan init directories. */
+    /** Membuat direktori penyimpanan yang dibutuhkan jika belum tersedia. */
     private void initDirectories() {
         try {
             Files.createDirectories(dataDir);
@@ -218,7 +218,7 @@ public class FileDataStore {
         }
     }
 
-    /** Menjalankan fungsi move corrupt and start fresh. */
+    /** Memindahkan berkas data rusak lalu memulai penyimpanan baru. */
     private void moveCorruptAndStartFresh(String reason) {
         try {
             String timestamp = LocalDateTime.now()
@@ -234,7 +234,7 @@ public class FileDataStore {
         showCorruptWarning(reason);
     }
 
-    /** Menjalankan fungsi start fresh. */
+    /** Membuat snapshot awal untuk penyimpanan yang masih kosong. */
     private void startFresh() {
         this.snapshot = new DataSnapshot();
         this.snapshot.setSchemaVersion(CURRENT_SCHEMA_VERSION);
@@ -242,7 +242,7 @@ public class FileDataStore {
         seedDefaultPos();
     }
 
-    /** Menjalankan fungsi seed default pos. */
+    /** Menambahkan pos penyimpanan bawaan ke penyimpanan berkas. */
     private void seedDefaultPos() {
         if (snapshot.getPos().isEmpty()) {
             PosPenyimpanan defaultPos = new PosPenyimpanan(
